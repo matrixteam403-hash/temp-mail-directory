@@ -2,14 +2,28 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script>
+/* Pick language and direction before first paint: ?lang=en, then the saved choice, otherwise Persian. */
+(function () {
+  var l = "fa";
+  try {
+    var p = new URLSearchParams(location.search).get("lang");
+    var s = localStorage.getItem("tmk-lang");
+    if (p === "en" || p === "fa") l = p;
+    else if (s === "en" || s === "fa") l = s;
+  } catch (e) { /* storage blocked: keep the default */ }
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === "en" ? "ltr" : "rtl";
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TempMail Kit | لیست کامل سایت‌ها و ربات‌های ایمیل فیک (موقت)</title>
-<meta name="description" content="فهرست کامل ۷۸ سایت ایمیل موقت (ایمیل فیک) و ۱۵ ربات تلگرامی، با جستجوی فوری، کپی سریع، مرتب‌سازی و پیشنهاد تصادفی — رایگان و متن‌باز.">
+<title>TempMail Kit | لیست کامل سایت‌ها و ربات‌های ایمیل فیک (موقت) · Disposable Email Directory</title>
+<meta name="description" content="فهرست کامل ۷۸ سایت ایمیل موقت (ایمیل فیک) و ۱۵ ربات تلگرامی — رایگان و متن‌باز. · Full list of 78 temporary email sites and 15 Telegram bots — free and open source.">
 <meta name="theme-color" content="#111214">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TempMail Kit | لیست کامل ایمیل‌های فیک">
-<meta property="og:description" content="۷۸ سایت ایمیل موقت + ۱۵ ربات تلگرامی، یک‌جا با جستجو و کپی سریع.">
-<!-- بعد از دیپلوی، YOUR-USERNAME و REPO را با آدرس واقعی مخزن جایگزین کن -->
+<meta property="og:title" content="TempMail Kit | لیست کامل ایمیل‌های فیک · Disposable Email Directory">
+<meta property="og:description" content="۷۸ سایت ایمیل موقت + ۱۵ ربات تلگرامی · 78 temp-mail sites + 15 Telegram bots, with search and quick copy.">
+<meta property="og:locale" content="fa_IR">
 <meta property="og:image" content="https://matrixteam403-hash.github.io/temp-mail-directory/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -45,36 +59,40 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 </svg>
 
-<a class="skip" href="#logos">پرش به فهرست</a>
+<a class="skip" href="#logos" data-i18n="skip">پرش به فهرست</a>
 
 <!-- ================= header ================= -->
 <header class="hd" id="hd">
   <div class="hd-in">
-    <a class="logo" href="#top" aria-label="TempMail Kit — صفحه اصلی">
+    <a class="logo" href="#top" aria-label="TempMail Kit — صفحه اصلی" data-i18n-attr="aria-label=brand.aria">
       <img class="logo-mark" src="icon.svg" alt="" width="38" height="38">
-      <span class="logo-txt"><b>تمپ‌میل کیت</b><small>TEMPMAIL KIT · DIRECTORY</small></span>
+      <span class="logo-txt"><b data-i18n="brand.name">تمپ‌میل کیت</b><small data-i18n="brand.sub">TEMPMAIL KIT · DIRECTORY</small></span>
     </a>
 
     <div class="hd-search" id="hd-search">
-      <label class="sr-only" for="q">جستجو در فهرست ایمیل‌های فیک</label>
-      <input id="q" type="search" placeholder="جستجو… (مثلاً mail یا yop)" autocomplete="off" enterkeyhint="search">
-      <button class="hs-btn" id="q-clear" type="button" aria-label="پاک کردن جستجو" hidden>
+      <label class="sr-only" for="q" data-i18n="search.label">جستجو در فهرست ایمیل‌های فیک</label>
+      <input id="q" type="search" placeholder="جستجو… (مثلاً mail یا yop)" data-i18n-attr="placeholder=search.placeholder" autocomplete="off" enterkeyhint="search">
+      <button class="hs-btn" id="q-clear" type="button" aria-label="پاک کردن جستجو" data-i18n-attr="aria-label=search.clear" hidden>
         <svg aria-hidden="true"><use href="#i-x"/></svg>
       </button>
       <span class="hs-kbd" aria-hidden="true">/</span>
     </div>
 
-    <nav class="hd-nav" aria-label="ناوبری">
-      <a href="#logos"><svg aria-hidden="true"><use href="#i-layers"/></svg>گالری</a>
+    <nav class="hd-nav" aria-label="ناوبری" data-i18n-attr="aria-label=nav.aria">
+      <a href="#logos"><svg aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="nav.gallery">گالری</span></a>
     </nav>
 
     <div class="hd-end">
-      <!-- بعد از دیپلوی، آدرس مخزن واقعی را اینجا بگذار -->
       <a class="gh-pill" href="https://github.com/matrixteam403-hash/temp-mail-directory" target="_blank" rel="noopener noreferrer">
         <svg aria-hidden="true"><use href="#i-github"/></svg>
-        <b>GitHub</b><span>· متن‌باز</span>
+        <b>GitHub</b><span data-i18n="gh.open">· متن‌باز</span>
       </a>
-      <button class="hd-burger" id="burger" type="button" aria-label="باز کردن منو" aria-expanded="false">
+      <div class="lang" role="group" aria-label="زبان" data-i18n-attr="aria-label=lang.group">
+        <svg class="lang-ic" aria-hidden="true"><use href="#i-globe"/></svg>
+        <button type="button" class="lang-btn" data-lang="fa" aria-label="فارسی" title="فارسی" aria-pressed="true">FA</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-label="English" title="English" aria-pressed="false">EN</button>
+      </div>
+      <button class="hd-burger" id="burger" type="button" aria-label="باز کردن منو" data-i18n-attr="aria-label=menu.open" aria-expanded="false">
         <svg aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
     </div>
@@ -82,12 +100,12 @@
 
   <div class="drawer hidden" id="drawer">
     <div class="drawer-in wrap">
-      <p class="drawer-t">دسته‌بندی</p>
+      <p class="drawer-t" data-i18n="drawer.cats">دسته‌بندی</p>
       <div class="drawer-cats" id="drawer-cats"></div>
-      <p class="drawer-t">پیوندها</p>
+      <p class="drawer-t" data-i18n="drawer.links">پیوندها</p>
       <div class="drawer-links">
-        <a href="#logos"><svg aria-hidden="true"><use href="#i-layers"/></svg>گالری ایمیل‌های فیک</a>
-        <a href="https://github.com/matrixteam403-hash/temp-mail-directory" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg>مخزن گیت‌هاب</a>
+        <a href="#logos"><svg aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="drawer.gallery">گالری ایمیل‌های فیک</span></a>
+        <a href="https://github.com/matrixteam403-hash/temp-mail-directory" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="drawer.github">مخزن گیت‌هاب</span></a>
       </div>
     </div>
   </div>
@@ -101,16 +119,15 @@
       <div class="promo-bg" aria-hidden="true"></div>
       <div class="promo-body">
         <div class="chips">
-          <span class="chip"><b id="chip-sites">۰</b> سایت ایمیل موقت</span>
-          <span class="chip"><b id="chip-bots">۰</b> ربات تلگرام</span>
-          <span class="chip"><b id="chip-all">۰</b> مجموع · رایگان</span>
+          <span class="chip"><b id="chip-sites">۰</b> <span data-i18n="chip.sites">سایت ایمیل موقت</span></span>
+          <span class="chip"><b id="chip-bots">۰</b> <span data-i18n="chip.bots">ربات تلگرام</span></span>
+          <span class="chip"><b id="chip-all">۰</b> <span data-i18n="chip.all">مجموع · رایگان</span></span>
         </div>
-        <h1 id="hero-title">همه‌ی ایمیل‌های فیک، یک‌جا!</h1>
-        <p>مجموعه‌ای رایگان و متن‌باز از <strong>سایت‌ها و ربات‌های تلگرامی</strong> ساخت ایمیل موقت؛
-          با جستجوی فوری، کپی سریع آدرس، مرتب‌سازی و پیشنهاد تصادفی — بدون ثبت‌نام.</p>
+        <h1 id="hero-title" data-i18n="hero.title">همه‌ی ایمیل‌های فیک، یک‌جا!</h1>
+        <p data-i18n="hero.text">مجموعه‌ای رایگان و متن‌باز از <strong>سایت‌ها و ربات‌های تلگرامی</strong> ساخت ایمیل موقت؛ با جستجوی فوری، کپی سریع آدرس، مرتب‌سازی و پیشنهاد تصادفی — بدون ثبت‌نام.</p>
         <div class="actions">
-          <a class="btn btn-white" href="#logos"><svg aria-hidden="true"><use href="#i-layers"/></svg>مرور فهرست</a>
-          <button class="btn btn-glass" id="random" type="button"><svg aria-hidden="true"><use href="#i-dice"/></svg>ایمیل تصادفی</button>
+          <a class="btn btn-white" href="#logos"><svg aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="hero.browse">مرور فهرست</span></a>
+          <button class="btn btn-glass" id="random" type="button"><svg aria-hidden="true"><use href="#i-dice"/></svg><span data-i18n="hero.random">ایمیل تصادفی</span></button>
         </div>
       </div>
       <div class="promo-art" aria-hidden="true">
@@ -129,23 +146,23 @@
   <section class="sec wrap" id="logos" aria-labelledby="gal-title">
     <div class="sec-head">
       <div>
-        <h2 id="gal-title">گالری ایمیل‌های فیک</h2>
-        <p>روی هر کارت بزنید تا سایت باز شود؛ آیکون کپی، آدرس را سریع کپی می‌کند.</p>
+        <h2 id="gal-title" data-i18n="gal.title">گالری ایمیل‌های فیک</h2>
+        <p data-i18n="gal.sub">روی هر کارت بزنید تا سایت باز شود؛ آیکون کپی، آدرس را سریع کپی می‌کند.</p>
       </div>
     </div>
 
     <div class="gal-bar">
-      <div class="cats" id="cats" role="tablist" aria-label="فیلتر دسته‌بندی"></div>
+      <div class="cats" id="cats" role="tablist" aria-label="فیلتر دسته‌بندی" data-i18n-attr="aria-label=cats.aria"></div>
       <div class="gal-end">
-        <select class="select" id="sort" aria-label="مرتب‌سازی">
-          <option value="default">مرتب‌سازی: پیش‌فرض</option>
-          <option value="az">نام: A تا Z</option>
-          <option value="za">نام: Z تا A</option>
+        <select class="select" id="sort" aria-label="مرتب‌سازی" data-i18n-attr="aria-label=sort.aria">
+          <option value="default" data-i18n="sort.default">مرتب‌سازی: پیش‌فرض</option>
+          <option value="az" data-i18n="sort.az">نام: A تا Z</option>
+          <option value="za" data-i18n="sort.za">نام: Z تا A</option>
         </select>
-        <button class="btn btn-ghost btn-sm" id="copy-all" type="button" title="کپی همه‌ی موارد نمایش‌داده‌شده">
-          <svg aria-hidden="true"><use href="#i-list"/></svg><span>کپی همه</span>
+        <button class="btn btn-ghost btn-sm" id="copy-all" type="button" title="کپی همه‌ی موارد نمایش‌داده‌شده" data-i18n-attr="title=copyAll.title">
+          <svg aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="copyAll.label">کپی همه</span>
         </button>
-        <button class="icon-btn" id="random-2" type="button" title="پیشنهاد تصادفی" aria-label="پیشنهاد تصادفی">
+        <button class="icon-btn" id="random-2" type="button" title="پیشنهاد تصادفی" aria-label="پیشنهاد تصادفی" data-i18n-attr="title=random.label;aria-label=random.label">
           <svg aria-hidden="true"><use href="#i-dice"/></svg>
         </button>
       </div>
@@ -157,9 +174,9 @@
 
     <div class="empty hidden" id="empty">
       <svg aria-hidden="true"><use href="#i-empty"/></svg>
-      <b>موردی پیدا نشد</b>
-      <p>عبارت جستجو یا فیلتر دسته‌بندی را تغییر بده.</p>
-      <button class="btn" id="empty-reset" type="button">پاک کردن جستجو و فیلتر</button>
+      <b data-i18n="empty.title">موردی پیدا نشد</b>
+      <p data-i18n="empty.text">عبارت جستجو یا فیلتر دسته‌بندی را تغییر بده.</p>
+      <button class="btn" id="empty-reset" type="button" data-i18n="empty.reset">پاک کردن جستجو و فیلتر</button>
     </div>
   </section>
 
@@ -168,11 +185,9 @@
     <div class="band">
       <div class="band-ic"><svg aria-hidden="true"><use href="#i-warn"/></svg></div>
       <div class="band-txt">
-        <h2 id="warn-title">نکته‌ی امنیتی مهم</h2>
-        <p>از ایمیل موقت برای اطلاعات حساس (بانک، حساب‌های مهم، بازیابی رمز عبور) استفاده نکنید؛
-          صندوق ورودی این سرویس‌ها معمولاً عمومی است و هر کسی با داشتن آدرس می‌تواند پیام‌ها را ببیند.
-          همچنین برخی سایت‌ها ممکن است موقتاً در دسترس نباشند یا دامنه‌شان توسط بعضی سرویس‌ها مسدود شده باشد.</p>
-        <span class="chip">صندوق ورودی عمومی = بدون رمز</span>
+        <h2 id="warn-title" data-i18n="warn.title">نکته‌ی امنیتی مهم</h2>
+        <p data-i18n="warn.text">از ایمیل موقت برای اطلاعات حساس (بانک، حساب‌های مهم، بازیابی رمز عبور) استفاده نکنید؛ صندوق ورودی این سرویس‌ها معمولاً عمومی است و هر کسی با داشتن آدرس می‌تواند پیام‌ها را ببیند. همچنین برخی سایت‌ها ممکن است موقتاً در دسترس نباشند یا دامنه‌شان توسط بعضی سرویس‌ها مسدود شده باشد.</p>
+        <span class="chip" data-i18n="warn.chip">صندوق ورودی عمومی = بدون رمز</span>
       </div>
     </div>
   </section>
@@ -185,31 +200,30 @@
       <div class="ft-brand">
         <a class="logo" href="#top">
           <img class="logo-mark" src="icon.svg" alt="" width="38" height="38">
-          <span class="logo-txt"><b>تمپ‌میل کیت</b><small>TEMPMAIL KIT · DIRECTORY</small></span>
+          <span class="logo-txt"><b data-i18n="brand.name">تمپ‌میل کیت</b><small data-i18n="brand.sub">TEMPMAIL KIT · DIRECTORY</small></span>
         </a>
-        <p>فهرست رایگان و متن‌بازِ سایت‌ها و ربات‌های ایمیل فیک (ایمیل موقت) —
-          مناسب دریافت کد تأیید، بدون نیاز به ثبت‌نام. آماده‌ی انتشار روی GitHub Pages.</p>
-        <div class="ft-badges"><span>RISPONSIVE</span><span>FA-IR</span><span>PWA READY</span><span>MIT</span></div>
+        <p data-i18n="ft.desc">فهرست رایگان و متن‌بازِ سایت‌ها و ربات‌های ایمیل فیک (ایمیل موقت) — مناسب دریافت کد تأیید، بدون نیاز به ثبت‌نام. آماده‌ی انتشار روی GitHub Pages.</p>
+        <div class="ft-badges"><span>RESPONSIVE</span><span>FA · EN</span><span>PWA READY</span><span>MIT</span></div>
       </div>
       <div>
-        <h3 class="ft-h">فهرست</h3>
+        <h3 class="ft-h" data-i18n="ft.browse">فهرست</h3>
         <ul class="ft-list">
-          <li><a href="#logos" data-cat-link="all">همه‌ی موارد <em id="ft-all"></em></a></li>
-          <li><a href="#logos" data-cat-link="sites"><svg aria-hidden="true"><use href="#i-globe"/></svg>سایت‌ها <em id="ft-sites"></em></a></li>
-          <li><a href="#logos" data-cat-link="bots"><svg aria-hidden="true"><use href="#i-bot"/></svg>ربات‌های تلگرام <em id="ft-bots"></em></a></li>
-          <li><a href="#logos" data-cat-link="alias"><svg aria-hidden="true"><use href="#i-mail"/></svg>ایمیل مستعار <em id="ft-alias"></em></a></li>
+          <li><a href="#logos" data-cat="all"><span data-i18n="ft.all">همه‌ی موارد</span> <em id="ft-all"></em></a></li>
+          <li><a href="#logos" data-cat="sites"><svg aria-hidden="true"><use href="#i-globe"/></svg><span data-i18n="ft.sites">سایت‌ها</span> <em id="ft-sites"></em></a></li>
+          <li><a href="#logos" data-cat="bots"><svg aria-hidden="true"><use href="#i-bot"/></svg><span data-i18n="ft.bots">ربات‌های تلگرام</span> <em id="ft-bots"></em></a></li>
+          <li><a href="#logos" data-cat="alias"><svg aria-hidden="true"><use href="#i-mail"/></svg><span data-i18n="ft.alias">ایمیل مستعار</span> <em id="ft-alias"></em></a></li>
         </ul>
       </div>
       <div>
-        <h3 class="ft-h">پیوندها</h3>
+        <h3 class="ft-h" data-i18n="ft.links">پیوندها</h3>
         <ul class="ft-list">
-          <li><a href="https://github.com/matrixteam403-hash/temp-mail-directory" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg>مخزن گیت‌هاب</a></li>
-          <li><a href="#top"><svg aria-hidden="true"><use href="#i-up"/></svg>بازگشت به بالا</a></li>
+          <li><a href="https://github.com/matrixteam403-hash/temp-mail-directory" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="ft.github">مخزن گیت‌هاب</span></a></li>
+          <li><a href="#top"><svg aria-hidden="true"><use href="#i-up"/></svg><span data-i18n="ft.top">بازگشت به بالا</span></a></li>
         </ul>
       </div>
     </div>
     <div class="ft-bottom">
-      <p>TempMail Kit — فهرست ایمیل‌های فیک و موقت · متن‌باز با لایسنس MIT</p>
+      <p data-i18n="ft.copy">TempMail Kit — فهرست ایمیل‌های فیک و موقت · متن‌باز با لایسنس MIT</p>
       <p class="ltr">TEMPMAIL KIT · GITHUB PAGES</p>
     </div>
   </div>
@@ -220,7 +234,7 @@
   <svg aria-hidden="true"><use href="#i-check"/></svg>
   <span id="toast-text">کپی شد</span>
 </div>
-<button class="fab" id="to-top" type="button" aria-label="بازگشت به بالا" hidden>
+<button class="fab" id="to-top" type="button" aria-label="بازگشت به بالا" data-i18n-attr="aria-label=fab.top" hidden>
   <svg aria-hidden="true"><use href="#i-up"/></svg>
 </button>
 
