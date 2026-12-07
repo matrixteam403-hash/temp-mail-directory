@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>۴۰۴ — صفحه پیدا نشد | TempMail Kit</title>
+<meta name="theme-color" content="#090c12">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090c12;--text:#f4f7f2;--muted:#9ba6b2;--line:rgba(229,240,255,.10);--lime:#a8ff78;--cyan:#78e7e2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;color:var(--text);
+  font-family:"Vazirmatn",Tahoma,sans-serif;line-height:1.8;text-align:center;
+  background:radial-gradient(ellipse at 80% 10%,rgba(93,167,105,.16),transparent 30rem),
+             radial-gradient(ellipse at 10% 80%,rgba(105,91,186,.14),transparent 30rem),var(--bg);
+  padding:24px}
+body::before{position:fixed;inset:0;z-index:-1;content:"";pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 85%);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 85%)}
+.card{max-width:460px;padding:44px 32px;border:1px solid var(--line);border-radius:28px;
+  background:rgba(17,22,31,.82);box-shadow:0 28px 90px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.035)}
+.code{font-size:84px;font-weight:900;line-height:1;color:transparent;
+  background-image:linear-gradient(100deg,#a8ff78 12%,#78e7e2 92%);
+  -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 6px 30px rgba(120,231,226,.2))}
+h1{margin:10px 0 6px;font-size:20px;font-weight:800}
+p{margin:0 0 26px;color:var(--muted);font-size:14px}
+a.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;
+  border:1px solid rgba(168,255,120,.42);border-radius:14px;background:var(--lime);color:#10180d;
+  font-weight:800;font-size:14px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+a.btn:hover{transform:translateY(-3px);box-shadow:0 10px 32px rgba(168,255,120,.2)}
+svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+small{display:block;margin-top:18px;color:#6d7885;font-size:11px;direction:ltr;letter-spacing:1px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="code">۴۰۴</div>
+  <h1>صفحه پیدا نشد</h1>
+  <p>آدرسی که دنبالش بودی وجود ندارد یا جابه‌جا شده است.</p>
+  <!-- اگر سایت را در مخزن پروژه (username.github.io/REPO/) منتشر می‌کنی،
+       این لینک را به "/REPO/" تغییر بده. -->
+  <a class="btn" id="home" href="/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+    بازگشت به صفحه‌ی اصلی
+  </a>
+  <small>TEMPMAIL KIT · GITHUB PAGES</small>
+</main>
+<script>
+// اگر سایت زیر یک مسیر پروژه سرو می‌شود (مثل /REPO/)، لینک خانه را به همان مسیر ببر.
+(function () {
+  var m = location.pathname.match(/^\/([^/]+)\//);
+  var home = document.getElementById("home");
+  if (m && m[1] !== "" && !/^(index\.html|404\.html)$/.test(location.pathname.split("/").pop() || "")) {
+    home.setAttribute("href", "/" + m[1] + "/");
+  }
+})();
+</script>
+</body>
+</html>
