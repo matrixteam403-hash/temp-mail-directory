@@ -50,7 +50,7 @@
    - مخزن معمولی: `https://USERNAME.github.io/REPO/`
    - مخزن `USERNAME.github.io`: `https://USERNAME.github.io/`
 
-> 💡 **بعد از دیپلوی:** در `index.html` مقدار `og:image` (و در صورت نیاز `manifest`) را از `https://YOUR-USERNAME.github.io/REPO/...` به آدرس واقعی سایت خودتان تغییر دهید تا پیش‌نمایش اشتراک‌گذاری درست کار کند.
+نسخهٔ آنلاین: https://matrixteam403-hash.github.io/temp-mail-directory/
 
 ## ✏️ افزودن مورد جدید
 
