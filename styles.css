@@ -130,6 +130,16 @@ button{cursor:pointer}
 .drawer-links{display:grid;gap:6px}
 .drawer-links a svg{width:18px;height:18px;color:var(--accent-hi)}
 
+.lang-switch{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;height:38px;padding:0 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:800;direction:ltr;transition:.2s}
+.lang-switch:hover{border-color:var(--accent-line);color:var(--accent-hi);background:var(--surface-3)}
+.lang-switch svg{width:16px;height:16px}
+html[lang="en"] body{font-family:"Vazirmatn","Segoe UI",system-ui,sans-serif}
+html[lang="en"] .logo-txt small{text-align:left}
+html[lang="en"] .card-name{direction:ltr;text-align:left}
+html[lang="en"] .promo-body{max-width:660px}
+@media(max-width:1000px){html[lang="en"] .promo-body{max-width:60%}}
+@media(max-width:720px){html[lang="en"] .promo-body{max-width:none}}
+
 /* ---------- promo banner ---------- */
 .promo{position:relative;isolation:isolate;border-radius:20px;margin:30px 0 0;min-height:360px;display:flex;align-items:center}
 .promo-bg{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;

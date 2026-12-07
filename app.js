@@ -68,7 +68,8 @@
   /* ---------- helpers ---------- */
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const faNum = (n) => Number(n).toLocaleString("fa-IR");
+  const t = (key) => window.I18N.t(key);
+  const faNum = (n) => Number(n).toLocaleString(window.I18N.lang === "en" ? "en-US" : "fa-IR");
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -86,17 +87,17 @@
   function cardHTML(it, i) {
     const figure = it.type === "bot"
       ? `<svg class="bot-ic" aria-hidden="true"><use href="#i-bot"/></svg>`
-      : `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(it.host)}&sz=128" alt="لوگوی ${esc(it.host)}" loading="lazy" decoding="async" data-letter="${esc(it.host[0].toUpperCase())}">`;
+      : `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(it.host)}&sz=128" alt="${t("logo")} ${esc(it.host)}" loading="lazy" decoding="async" data-letter="${esc(it.host[0].toUpperCase())}">`;
     return `<article class="card" data-id="${it.id}" data-name="${esc(it.display)}" data-k="${esc(it.name.toLowerCase())}" style="animation-delay:${Math.min(i * 12, 360)}ms">
-      <a class="card-link" href="${it.href}" target="_blank" rel="noopener noreferrer" aria-label="باز کردن ${esc(it.display)}"></a>
+      <a class="card-link" href="${it.href}" target="_blank" rel="noopener noreferrer" aria-label="${t("open")} ${esc(it.display)}"></a>
       <div class="tile ld">${figure}</div>
       <div class="quick">
-        <a href="${it.href}" target="_blank" rel="noopener noreferrer" title="باز کردن">${icon("i-open")} باز کردن</a>
-        <button type="button" data-copy="${esc(it.display)}" title="کپی آدرس">${icon("i-copy")} کپی</button>
+        <a href="${it.href}" target="_blank" rel="noopener noreferrer" title="${t("open")}">${icon("i-open")} ${t("open")}</a>
+        <button type="button" data-copy="${esc(it.display)}" title="${t("copy")}">${icon("i-copy")} ${t("copy")}</button>
       </div>
       <div class="card-meta">
         <span class="card-name">${esc(it.display)}</span>
-        <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${esc(it.catLabel)}</span>
+        <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${esc(t(it.type === "bot" ? "bot" : (it.alias ? "aliasSite" : "site")))}</span>
       </div>
     </article>`;
   }
@@ -134,11 +135,11 @@
     $("#cats").innerHTML = CATS.map((c) => `
       <button class="cat${state.cat === c.key ? " on" : ""}" role="tab" data-cat="${c.key}"
               aria-selected="${state.cat === c.key}" type="button">
-        ${icon(c.icon)}${c.label}<em>${faNum(counts[c.key])}</em>
+        ${icon(c.icon)}${t(c.key)}<em>${faNum(counts[c.key])}</em>
       </button>`).join("");
     $("#drawer-cats").innerHTML = CATS.map((c) => `
       <button class="${state.cat === c.key ? "on" : ""}" data-cat="${c.key}" type="button">
-        ${c.label}<em>${faNum(counts[c.key])}</em>
+        ${t(c.key)}<em>${faNum(counts[c.key])}</em>
       </button>`).join("");
     /* header / footer counters */
     $("#chip-sites").textContent = faNum(counts.sites);
@@ -151,17 +152,17 @@
   }
 
   function renderResbar(n) {
-    const parts = [`<b>${faNum(n)}</b> مورد`];
+    const parts = [`<b>${faNum(n)}</b> ${t("results")}`];
     if (state.q) {
-      parts.push(`<span class="fchip">جستجو: «${esc(state.q)}»
-        <button type="button" data-clear="q" aria-label="پاک کردن جستجو">${icon("i-x")}</button></span>`);
+      parts.push(`<span class="fchip">${t("search")} «${esc(state.q)}»
+        <button type="button" data-clear="q" aria-label="${window.I18N.lang === "en" ? "Clear search" : "پاک کردن جستجو"}">${icon("i-x")}</button></span>`);
     }
     if (state.cat !== "all") {
       const c = CATS.find((c) => c.key === state.cat);
-      parts.push(`<span class="fchip">${c.label}
-        <button type="button" data-clear="cat" aria-label="پاک کردن فیلتر">${icon("i-x")}</button></span>`);
+      parts.push(`<span class="fchip">${t(c.key)}
+        <button type="button" data-clear="cat" aria-label="${t("filter")}">${icon("i-x")}</button></span>`);
     }
-    if (state.q || state.cat !== "all") parts.push(`<button class="linkish" type="button" data-clear="all">پاک کردن همه</button>`);
+    if (state.q || state.cat !== "all") parts.push(`<button class="linkish" type="button" data-clear="all">${t("clearAll")}</button>`);
     $("#resbar").innerHTML = parts.join(" ");
   }
 
@@ -221,6 +222,9 @@
   }
 
   function init() {
+    window.I18N.apply();
+    document.getElementById("lang-toggle").addEventListener("click", () => window.I18N.toggle());
+    window.addEventListener("languagechange", () => { renderCats(); render(); });
     renderCats();
     render();
 
@@ -239,9 +243,9 @@
 
     /* category chips (header scroller + drawer + footer links) */
     document.addEventListener("click", (e) => {
-      const catBtn = e.target.closest("[data-cat]");
+      const catBtn = e.target.closest("[data-cat], [data-cat-link]");
       if (catBtn) {
-        setCat(catBtn.dataset.cat);
+        setCat(catBtn.dataset.cat || catBtn.dataset.catLink);
         $("#drawer").classList.add("hidden");
         $("#burger").setAttribute("aria-expanded", "false");
         if (catBtn.closest(".ft-list") || catBtn.closest(".drawer")) $("#logos").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
@@ -255,7 +259,7 @@
       const copyBtn = e.target.closest("[data-copy]");
       if (copyBtn) {
         copyText(copyBtn.dataset.copy).then(() => {
-          toast("کپی شد ✓ " + copyBtn.dataset.copy);
+          toast(t("copied") + " " + copyBtn.dataset.copy);
           copyBtn.classList.add("copied");
           setTimeout(() => copyBtn.classList.remove("copied"), 1200);
         });
@@ -269,11 +273,11 @@
     const randomPick = () => {
       $$(".card.hl").forEach((c) => c.classList.remove("hl"));
       const visible = $$("#grid .card");
-      if (!visible.length) { toast("اول جستجو یا فیلتر را پاک کن"); return; }
+      if (!visible.length) { toast(t("noVisible")); return; }
       const card = visible[Math.floor(Math.random() * visible.length)];
       card.classList.add("hl");
       card.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
-      toast("پیشنهاد تصادفی: " + card.dataset.name);
+      toast(t("random") + " " + card.dataset.name);
       setTimeout(() => card.classList.remove("hl"), 3200);
     };
     $("#random").addEventListener("click", randomPick);
@@ -282,8 +286,8 @@
     /* copy all visible */
     $("#copy-all").addEventListener("click", () => {
       const names = $$("#grid .card").map((c) => c.dataset.name);
-      if (!names.length) { toast("موردی برای کپی نیست"); return; }
-      copyText(names.join("\n")).then(() => toast(faNum(names.length) + " مورد کپی شد ✓"));
+      if (!names.length) { toast(t("noCopy")); return; }
+      copyText(names.join("\n")).then(() => toast(faNum(names.length) + " " + t("copiedAll")));
     });
 
     /* empty-state reset */

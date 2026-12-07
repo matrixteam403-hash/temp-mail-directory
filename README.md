@@ -1,12 +1,23 @@
+## English
+
+A free, open-source, responsive directory of **78 temporary email websites** and **15 Telegram bots**, with instant search, category filters, sorting, one-click copy, copy-all, and random suggestions. Use **EN / فا** on the website to switch between English and Persian; the language preference is saved locally.
+
+Built with dependency-free HTML, CSS, and JavaScript. No build step, backend, account, or API key is required. Temporary inboxes are often public: never use them for banking, important accounts, or password recovery. Service names and logos belong to their respective owners.
+
+[Live website](https://matrixteam403-hash.github.io/temp-mail-directory/) · Licensed under MIT.
+
+---
+
 <div dir="rtl">
 
 # ✉️ TempMail Kit — لیست کامل ایمیل‌های فیک (موقت)
 
-یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۷۸ سایت ایمیل موقت** و **۱۵ ربات تلگرامی**، با طراحی دارک به سبک **iran-logo-kit** (هدر چسبان با جستجو، بنر گرادیانی سبز با کارت‌های شناور لوگو، چیپ دسته‌بندی، کارت‌های tile لوگو با اکشن سریع) — آماده‌ی انتشار روی **GitHub Pages**.
+یک صفحه‌ی استاتیک و دوزبانه، سریع و کاملاً ریسپانسیو شامل **۷۸ سایت ایمیل موقت** و **۱۵ ربات تلگرامی**، با طراحی دارک به سبک **iran-logo-kit** (هدر چسبان با جستجو، بنر گرادیانی سبز با کارت‌های شناور لوگو، چیپ دسته‌بندی، کارت‌های tile لوگو با اکشن سریع) — آماده‌ی انتشار روی **GitHub Pages**.
 
 
 ## ✨ امکانات
 
+- 🌐 **دوزبانه فارسی / English** با تغییر جهت صفحه و ذخیره‌ی زبان انتخابی
 - 🔍 **جستجوی فوری** در هدر (با کلید میان‌بر `/`) در دامنه‌ی سایت‌ها و نام ربات‌ها
 - 🗂 **چیپ دسته‌بندی**: همه / سایت‌ها / ربات‌ها / ایمیل مستعار + **مرتب‌سازی** (پیش‌فرض، A–Z، Z–A)
 - 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلترشده)
