@@ -130,16 +130,6 @@ button{cursor:pointer}
 .drawer-links{display:grid;gap:6px}
 .drawer-links a svg{width:18px;height:18px;color:var(--accent-hi)}
 
-.lang-switch{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;height:38px;padding:0 10px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:800;direction:ltr;transition:.2s}
-.lang-switch:hover{border-color:var(--accent-line);color:var(--accent-hi);background:var(--surface-3)}
-.lang-switch svg{width:16px;height:16px}
-html[lang="en"] body{font-family:"Vazirmatn","Segoe UI",system-ui,sans-serif}
-html[lang="en"] .logo-txt small{text-align:left}
-html[lang="en"] .card-name{direction:ltr;text-align:left}
-html[lang="en"] .promo-body{max-width:660px}
-@media(max-width:1000px){html[lang="en"] .promo-body{max-width:60%}}
-@media(max-width:720px){html[lang="en"] .promo-body{max-width:none}}
-
 /* ---------- promo banner ---------- */
 .promo{position:relative;isolation:isolate;border-radius:20px;margin:30px 0 0;min-height:360px;display:flex;align-items:center}
 .promo-bg{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;
@@ -184,7 +174,7 @@ html[lang="en"] .promo-body{max-width:660px}
 
 /* ---------- category scroller + toolbar ---------- */
 .gal-bar{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:0;flex-wrap:wrap}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none;flex:1 1 auto;min-width:0;-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none;flex:1 1 auto;min-width:0;-webkit-mask-image:linear-gradient(var(--fade-dir),#000 calc(100% - 56px),transparent);mask-image:linear-gradient(var(--fade-dir),#000 calc(100% - 56px),transparent)}
 .cats.at-end{-webkit-mask-image:none;mask-image:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:700;color:var(--text-2);white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
@@ -333,3 +323,41 @@ html[lang="en"] .promo-body{max-width:660px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ============================================================
+   Language switch (FA / EN) and direction-aware details
+   ============================================================ */
+.lang{display:inline-flex;align-items:center;gap:2px;height:40px;padding:3px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line-2);flex:none}
+.lang-ic{width:15px;height:15px;margin-inline:7px 3px;color:var(--muted)}
+.lang-btn{height:32px;min-width:40px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:800;letter-spacing:.06em;transition:background .2s,color .2s}
+.lang-btn:hover{color:var(--text);background:var(--surface-3)}
+.lang-btn[aria-pressed="true"],.lang-btn[aria-pressed="true"]:hover{background:var(--accent);color:var(--accent-ink)}
+
+/* edge fade follows the reading direction */
+:root{--fade-dir:to left}
+html[dir="ltr"]{--fade-dir:to right}
+
+/* English (LTR): left-align the few items that are pinned right in Persian */
+html[dir="ltr"] .logo-txt small,
+html[dir="ltr"] .card-name{text-align:left}
+html[dir="ltr"] .select{background-position:right 10px center}
+
+/* the clear button must respect [hidden] (its own display rule would override it) */
+.hs-btn[hidden]{display:none}
+
+/* drawer links: icon and label sit together at the start edge */
+.drawer-links a{justify-content:flex-start}
+
+/* phones: logo, language switch and menu share one header row */
+@media (max-width:480px){
+  .logo-txt small{display:none}
+  .lang-ic{display:none}
+}
+@media (max-width:380px){
+  .lang{padding:3px}
+  .lang-btn{min-width:36px;padding:0 6px}
+}
+
+/* notched phones: keep the header and footer clear of the safe area (no-op elsewhere) */
+.hd{padding-top:env(safe-area-inset-top)}
+.ft{padding-bottom:env(safe-area-inset-bottom)}

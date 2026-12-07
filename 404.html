@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>۴۰۴ — صفحه پیدا نشد | TempMail Kit</title>
+<title>۴۰۴ — صفحه پیدا نشد · 404 Page not found | TempMail Kit</title>
 <meta name="theme-color" content="#111214">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -28,24 +28,25 @@ body::before{position:fixed;inset:0;z-index:-1;content:"";pointer-events:none;
 .code{font-size:84px;font-weight:900;line-height:1;color:var(--accent);text-shadow:0 6px 30px rgba(34,197,94,.35)}
 h1{margin:10px 0 6px;font-size:20px;font-weight:800}
 p{margin:0 0 26px;color:var(--muted);font-size:14px}
-a.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;
+a.btn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 24px;
   border-radius:10px;background:var(--accent);color:var(--accent-ink);
   font-weight:800;font-size:14px;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
 a.btn:hover{transform:translateY(-3px);background:var(--accent-hi);box-shadow:0 10px 32px rgba(34,197,94,.3)}
 svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 small{display:block;margin-top:18px;color:#646872;font-size:11px;direction:ltr;letter-spacing:1px}
+.en{display:block;direction:ltr;margin-top:6px;font-size:13px;color:#8c9099}
+h1 .en{font-weight:500}
+a.btn .en{margin-top:0;font-size:12px;font-weight:600;color:inherit;opacity:.8}
 </style>
 </head>
 <body>
 <main class="card">
   <div class="code">۴۰۴</div>
-  <h1>صفحه پیدا نشد</h1>
-  <p>آدرسی که دنبالش بودی وجود ندارد یا جابه‌جا شده است.</p>
-  <!-- اگر سایت را در مخزن پروژه (username.github.io/REPO/) منتشر می‌کنی،
-       این لینک را به "/REPO/" تغییر بده. -->
-  <a class="btn" id="home" href="./">
+  <h1>صفحه پیدا نشد<span class="en" lang="en" dir="ltr">Page not found</span></h1>
+  <p>آدرسی که دنبالش بودی وجود ندارد یا جابه‌جا شده است.<span class="en" lang="en" dir="ltr">The page you were looking for doesn't exist or has moved.</span></p>
+  <a class="btn" id="home" href="/">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
-    بازگشت به صفحه‌ی اصلی
+    <span class="lbl">بازگشت به صفحه‌ی اصلی<span class="en" lang="en" dir="ltr">Back to home</span></span>
   </a>
   <small>TEMPMAIL KIT · GITHUB PAGES</small>
 </main>
