@@ -1,3 +1,5 @@
+<p align="center"><img src="screenshot.png" alt="TempMail Kit website screenshot" width="100%"></p>
+
 **English** · [فارسی](#فارسی)
 
 # ✉️ TempMail Kit — Disposable Email Directory
