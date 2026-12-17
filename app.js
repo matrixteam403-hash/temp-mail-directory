@@ -19,7 +19,7 @@
     "temporarymail.com", "inboxes.com", "mailpoof.com",
     "mailnesia.com", "tempinbox.xyz", "trash-mail.com", "crazymailing.com", "tempmailo.com",
     "tempmailo.me", "incognitomail.com", "tempmail100.com",
-    "tempmail365.com", "byom.de", "tempfastmail.com", "beeinbox.com", "temporarymail.app",
+    "tempmail365.com", "byom.de", "tempfastmail.com", "beeinbox.com", "temp-mail.app",
     "tempmailbox.net", "tempmail.ing", "tempmail.rip",
     "tempmailg.com", "mailgw.com", "tememail.org", "temporaryemail.in", "tempmailmaster.io",
     "boomlify.com", "firetempmail.com", "tmpinbox.com",
@@ -72,6 +72,7 @@
       "gh.open": "· متن‌باز",
       "lang.group": "زبان",
       "menu.open": "باز کردن منو",
+      "menu.close": "بستن منو",
       "drawer.cats": "دسته‌بندی",
       "drawer.links": "پیوندها",
       "drawer.gallery": "گالری ایمیل‌های فیک",
@@ -150,6 +151,7 @@
       "gh.open": "· Open source",
       "lang.group": "Language",
       "menu.open": "Open menu",
+      "menu.close": "Close menu",
       "drawer.cats": "Categories",
       "drawer.links": "Links",
       "drawer.gallery": "Disposable email gallery",
@@ -228,14 +230,33 @@
   const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------- search normalization ----------
+     Lowercase, map Arabic letters and digits to Persian/Latin ones,
+     drop ZWNJ / direction marks / tatweel, and collapse whitespace.
+     "compact" also ignores spaces, dots, hyphens, underscores and "@",
+     so "drop mail", "DropmailBot" and "@dropmailbot" all match. */
+  const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+  const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+  const normalize = (s) => String(s).normalize("NFKC").toLowerCase()
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/[أإآٱ]/g, "ا")
+    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
+    .replace(/[\u200c\u200d\u200e\u200f\u0640\u00ad]/g, "")
+    .replace(/\s+/g, " ").trim();
+  const compact = (s) => s.replace(/[\s.\-_@]+/g, "");
+
   /* ---------- build items ---------- */
   let seq = 0;
+  const makeItem = (o) => {
+    const hay = normalize(o.name + " " + o.display);
+    return Object.assign(o, { hay, hayC: compact(hay) });
+  };
   const ITEMS = [
-    ...SITES.map((s) => ({
+    ...SITES.map((s) => makeItem({
       id: seq++, name: s, display: s, href: "https://" + s,
       type: "site", alias: ALIAS.has(s), host: s.split("/")[0]
     })),
-    ...BOTS.map((b) => ({
+    ...BOTS.map((b) => makeItem({
       id: seq++, name: b, display: "@" + b, href: "https://t.me/" + b,
       type: "bot", alias: false, host: "t.me"
     }))
@@ -258,7 +279,7 @@
     it.alias;
 
   /* ---------- state ---------- */
-  const state = { q: "", cat: "all", sort: "default" };
+  const state = { q: "", qc: "", raw: "", cat: "all", sort: "default" };
 
   /* ---------- card template ---------- */
   function cardHTML(it, i) {
@@ -274,7 +295,7 @@
         <button type="button" data-copy="${esc(it.display)}" title="${esc(t("card.copyTitle"))}">${icon("i-copy")} ${esc(t("card.copy"))}</button>
       </div>
       <div class="card-meta">
-        <span class="card-name">${esc(it.display)}</span>
+        <span class="card-name" title="${esc(it.display)}">${esc(it.display)}</span>
         <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${esc(itemLabel(it))}</span>
       </div>
     </article>`;
@@ -296,8 +317,9 @@
 
   /* ---------- render ---------- */
   function visibleItems() {
+    const q = state.q, qc = state.qc;
     let list = ITEMS.filter((it) => inCat(it, state.cat) &&
-      (!state.q || it.name.toLowerCase().includes(state.q)));
+      (!q || it.hay.includes(q) || (qc && it.hayC.includes(qc))));
     if (state.sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     if (state.sort === "za") list = [...list].sort((a, b) => b.name.localeCompare(a.name));
     return list;
@@ -319,12 +341,12 @@
       alias: ITEMS.filter((i) => i.alias).length
     };
     $("#cats").innerHTML = CATS.map((c) => `
-      <button class="cat${state.cat === c.key ? " on" : ""}" role="tab" data-cat="${c.key}"
-              aria-selected="${state.cat === c.key}" type="button">
+      <button class="cat${state.cat === c.key ? " on" : ""}" data-cat="${c.key}"
+              aria-pressed="${state.cat === c.key}" type="button">
         ${icon(c.icon)}${t("cat." + c.key)}<em>${nf(counts[c.key])}</em>
       </button>`).join("");
     $("#drawer-cats").innerHTML = CATS.map((c) => `
-      <button class="${state.cat === c.key ? "on" : ""}" data-cat="${c.key}" type="button">
+      <button class="${state.cat === c.key ? "on" : ""}" data-cat="${c.key}" aria-pressed="${state.cat === c.key}" type="button">
         ${t("cat." + c.key)}<em>${nf(counts[c.key])}</em>
       </button>`).join("");
     /* header / footer counters */
@@ -339,15 +361,15 @@
 
   function renderResbar(n) {
     const parts = [t("res.count", n)];
-    if (state.q) {
-      parts.push(`<span class="fchip">${t("res.search", esc(state.q))}
+    if (state.raw) {
+      parts.push(`<span class="fchip">${t("res.search", esc(state.raw))}
         <button type="button" data-clear="q" aria-label="${esc(t("search.clear"))}">${icon("i-x")}</button></span>`);
     }
     if (state.cat !== "all") {
       parts.push(`<span class="fchip">${esc(t("cat." + state.cat))}
         <button type="button" data-clear="cat" aria-label="${esc(t("res.clearFilter"))}">${icon("i-x")}</button></span>`);
     }
-    if (state.q || state.cat !== "all") parts.push(`<button class="linkish" type="button" data-clear="all">${t("res.clearAll")}</button>`);
+    if (state.raw || state.cat !== "all") parts.push(`<button class="linkish" type="button" data-clear="all">${t("res.clearAll")}</button>`);
     $("#resbar").innerHTML = parts.join(" ");
   }
 
@@ -391,16 +413,26 @@
     $$("#cats .cat, #drawer-cats button").forEach((b) => {
       const on = b.dataset.cat === cat;
       b.classList.toggle("on", on);
-      if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", String(on));
+      b.setAttribute("aria-pressed", String(on));
     });
     render();
   }
 
   function setQuery(q) {
-    state.q = q.trim().toLowerCase();
+    state.raw = q.trim();
+    state.q = normalize(q);
+    state.qc = compact(state.q);
     $("#hd-search").classList.toggle("has-value", q.length > 0);
     $("#q-clear").hidden = q.length === 0;
     render();
+  }
+
+  /* ---------- drawer ---------- */
+  function setDrawer(open) {
+    $("#drawer").classList.toggle("hidden", !open);
+    const burger = $("#burger");
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", t(open ? "menu.close" : "menu.open"));
   }
 
   /* ---------- language ---------- */
@@ -443,6 +475,7 @@
     setMeta('meta[property="og:locale"]', lang === "fa" ? "fa_IR" : "en_US");
 
     $$(".lang-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    setDrawer(!$("#drawer").classList.contains("hidden"));
 
     if (persist) persistLang();
 
@@ -471,20 +504,34 @@
         e.preventDefault();
         $("#q").focus();
       }
-      if (e.key === "Escape" && document.activeElement === $("#q")) {
-        $("#q").value = ""; setQuery(""); $("#q").blur();
+      if (e.key === "Escape") {
+        if (!$("#drawer").classList.contains("hidden")) {
+          setDrawer(false);
+          $("#burger").focus();
+          return;
+        }
+        if (document.activeElement === $("#q")) {
+          if ($("#q").value) { $("#q").value = ""; setQuery(""); }
+          else $("#q").blur();
+        }
       }
     });
 
     /* category chips (header scroller + drawer + footer links) */
     document.addEventListener("click", (e) => {
+      if (e.target.closest('.drawer-links a[href="#top"], .drawer-links a[href="#logos"]')) {
+        setDrawer(false);
+        const logos = $("#logos");
+        if (logos) logos.focus({ preventScroll: true });
+      }
       const catBtn = e.target.closest("[data-cat]");
       if (catBtn) {
         setCat(catBtn.dataset.cat);
-        $("#drawer").classList.add("hidden");
-        $("#burger").setAttribute("aria-expanded", "false");
+        setDrawer(false);
         if (catBtn.closest(".ft-list") || catBtn.closest(".drawer")) {
           $("#logos").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+          const chip = $(`#cats .cat[data-cat="${catBtn.dataset.cat}"]`);
+          if (chip) chip.focus({ preventScroll: true });
         }
       }
       const clear = e.target.closest("[data-clear]");
@@ -492,6 +539,13 @@
         const what = clear.dataset.clear;
         if (what === "q" || what === "all") { $("#q").value = ""; setQuery(""); }
         if (what === "cat" || what === "all") setCat("all");
+        /* the chip that had focus is gone after render: move focus to a stable control */
+        if (what === "cat") {
+          const chip = $("#cats .cat.on");
+          if (chip) chip.focus({ preventScroll: true });
+        } else {
+          $("#q").focus({ preventScroll: true });
+        }
       }
       const copyBtn = e.target.closest("[data-copy]");
       if (copyBtn) {
@@ -528,12 +582,11 @@
     });
 
     /* empty-state reset */
-    $("#empty-reset").addEventListener("click", () => { $("#q").value = ""; setQuery(""); setCat("all"); });
+    $("#empty-reset").addEventListener("click", () => { $("#q").value = ""; setQuery(""); setCat("all"); $("#q").focus({ preventScroll: true }); });
 
     /* burger drawer */
     $("#burger").addEventListener("click", () => {
-      const open = $("#drawer").classList.toggle("hidden");
-      $("#burger").setAttribute("aria-expanded", String(!open));
+      setDrawer($("#drawer").classList.contains("hidden"));
     });
 
     /* language switch (FA / EN) */
@@ -546,6 +599,7 @@
 
     /* category scroller fade */
     $("#cats").addEventListener("scroll", updateCatsMask, { passive: true });
+    window.addEventListener("resize", updateCatsMask, { passive: true });
 
     /* header shadow + back-to-top fab */
     const hd = $("#hd"), fab = $("#to-top");

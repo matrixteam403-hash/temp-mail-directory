@@ -92,7 +92,7 @@
         <button type="button" class="lang-btn" data-lang="fa" aria-label="فارسی" title="فارسی" aria-pressed="true">FA</button>
         <button type="button" class="lang-btn" data-lang="en" aria-label="English" title="English" aria-pressed="false">EN</button>
       </div>
-      <button class="hd-burger" id="burger" type="button" aria-label="باز کردن منو" data-i18n-attr="aria-label=menu.open" aria-expanded="false">
+      <button class="hd-burger" id="burger" type="button" aria-label="باز کردن منو" data-i18n-attr="aria-label=menu.open" aria-expanded="false" aria-controls="drawer">
         <svg aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
     </div>
@@ -143,7 +143,7 @@
   </section>
 
   <!-- ================= gallery ================= -->
-  <section class="sec wrap" id="logos" aria-labelledby="gal-title">
+  <section class="sec wrap" id="logos" aria-labelledby="gal-title" tabindex="-1">
     <div class="sec-head">
       <div>
         <h2 id="gal-title" data-i18n="gal.title">گالری ایمیل‌های فیک</h2>
@@ -152,7 +152,7 @@
     </div>
 
     <div class="gal-bar">
-      <div class="cats" id="cats" role="tablist" aria-label="فیلتر دسته‌بندی" data-i18n-attr="aria-label=cats.aria"></div>
+      <div class="cats" id="cats" role="group" aria-label="فیلتر دسته‌بندی" data-i18n-attr="aria-label=cats.aria"></div>
       <div class="gal-end">
         <select class="select" id="sort" aria-label="مرتب‌سازی" data-i18n-attr="aria-label=sort.aria">
           <option value="default" data-i18n="sort.default">مرتب‌سازی: پیش‌فرض</option>
