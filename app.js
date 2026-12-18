@@ -56,14 +56,14 @@
   /* plain strings, or functions for values that depend on counts or user input */
   const DICT = {
     fa: {
-      "doc.title": "TempMail Kit | لیست کامل سایت‌ها و ربات‌های ایمیل فیک (موقت)",
+      "doc.title": (s, b) => `TempMail Kit | فهرست ${nf(s)} سایت ایمیل موقت و ${nf(b)} ربات تلگرام`,
       "doc.desc": (s, b) => `فهرست کامل ${nf(s)} سایت ایمیل موقت (ایمیل فیک) و ${nf(b)} ربات تلگرامی، با جستجوی فوری، کپی سریع، مرتب‌سازی و پیشنهاد تصادفی — رایگان و متن‌باز.`,
-      "doc.ogTitle": "TempMail Kit | لیست کامل ایمیل‌های فیک",
+      "doc.ogTitle": "TempMail Kit | فهرست کامل ایمیل‌های فیک و موقت",
       "doc.ogDesc": (s, b) => `${nf(s)} سایت ایمیل موقت + ${nf(b)} ربات تلگرامی، یک‌جا با جستجو و کپی سریع.`,
       "skip": "پرش به فهرست",
       "brand.aria": "TempMail Kit — صفحه اصلی",
       "brand.name": "تمپ‌میل کیت",
-      "brand.sub": "TEMPMAIL KIT · DIRECTORY",
+      "brand.sub": "MATRIX TEAM · TEMP MAIL DIRECTORY",
       "search.label": "جستجو در فهرست ایمیل‌های فیک",
       "search.placeholder": "جستجو… (مثلاً mail یا yop)",
       "search.clear": "پاک کردن جستجو",
@@ -77,13 +77,30 @@
       "drawer.links": "پیوندها",
       "drawer.gallery": "گالری ایمیل‌های فیک",
       "drawer.github": "مخزن گیت‌هاب",
-      "chip.sites": "سایت ایمیل موقت",
-      "chip.bots": "ربات تلگرام",
-      "chip.all": "مجموع · رایگان",
-      "hero.title": "همه‌ی ایمیل‌های فیک، یک‌جا!",
-      "hero.text": "مجموعه‌ای رایگان و متن‌باز از <strong>سایت‌ها و ربات‌های تلگرامی</strong> ساخت ایمیل موقت؛ با جستجوی فوری، کپی سریع آدرس، مرتب‌سازی و پیشنهاد تصادفی — بدون ثبت‌نام.",
+      "drawer.matrix": "سایت Matrix Team",
+      "hero.kicker": "رایگان و متن‌باز · بدون ثبت‌نام",
+      "hero.title": "ایمیل موقت و فیک، <em>همه در یک جا</em>",
+      "hero.text": "فهرست زنده‌ای از <strong>سایت‌ها و ربات‌های تلگرامی</strong> ساخت ایمیل موقت. سریع جستجو کن، آدرس را با یک کلیک کپی کن و بدون ثبت‌نام شروع کن.",
       "hero.browse": "مرور فهرست",
       "hero.random": "ایمیل تصادفی",
+      "stat.all": "مجموع موارد",
+      "stat.sites": "سایت ایمیل موقت",
+      "stat.bots": "ربات تلگرام",
+      "stat.alias": "ایمیل مستعار / فوروارد",
+      "tag.search": "جستجوی فوری",
+      "tag.copy": "کپی با یک کلیک",
+      "tag.lang": "رابط فارسی و انگلیسی",
+      "warn.title": "پیش از استفاده بخوانید",
+      "warn.text": "از ایمیل موقت برای اطلاعات حساس (بانک، حساب‌های مهم، بازیابی رمز عبور) استفاده نکنید؛ صندوق ورودی این سرویس‌ها معمولاً عمومی است و هر کسی با داشتن آدرس می‌تواند پیام‌ها را ببیند. برخی سایت‌ها هم ممکن است موقتاً در دسترس نباشند یا دامنه‌شان مسدود شده باشد.",
+      "warn.chip": "صندوق ورودی عمومی است؛ اطلاعات حساس نفرستید",
+      "intro.aria": "راهنمای استفاده",
+      "intro1.t": "دنبال سرویس مناسب بگرد",
+      "intro1.d": "نام دامنه یا ربات را در جستجو بنویس یا با دسته‌بندی‌ها فهرست را باریک‌تر کن.",
+      "intro2.t": "آدرس را کپی کن",
+      "intro2.d": "با یک کلیک آدرس سایت یا نام ربات را کپی کن و مستقیم بازش کن.",
+      "intro3.t": "موقت استفاده کن",
+      "intro3.d": "برای کد تأیید یا ثبت‌نام‌های کم‌اهمیت استفاده کن و اطلاعات حساس نفرست.",
+      "gal.kicker": "کاوش در دایرکتوری",
       "gal.title": "گالری ایمیل‌های فیک",
       "gal.sub": "روی هر کارت بزنید تا سایت باز شود؛ آیکون کپی، آدرس را سریع کپی می‌کند.",
       "cats.aria": "فیلتر دسته‌بندی",
@@ -107,7 +124,7 @@
       "cat.bots": "ربات‌ها",
       "cat.alias": "ایمیل مستعار",
       "item.site": "سایت ایمیل موقت",
-      "item.alias": "سایت · ایمیل مستعار",
+      "item.alias": "سایت · ایمیل مستعار / فوروارد",
       "item.bot": "ربات تلگرام",
       "res.count": (n) => `<b>${nf(n)}</b> مورد`,
       "res.search": (q) => `جستجو: «${q}»`,
@@ -119,10 +136,7 @@
       "toast.random": (x) => "پیشنهاد تصادفی: " + x,
       "toast.clearFirst": "اول جستجو یا فیلتر را پاک کن",
       "toast.nothing": "موردی برای کپی نیست",
-      "warn.title": "نکته‌ی امنیتی مهم",
-      "warn.text": "از ایمیل موقت برای اطلاعات حساس (بانک، حساب‌های مهم، بازیابی رمز عبور) استفاده نکنید؛ صندوق ورودی این سرویس‌ها معمولاً عمومی است و هر کسی با داشتن آدرس می‌تواند پیام‌ها را ببیند. همچنین برخی سایت‌ها ممکن است موقتاً در دسترس نباشند یا دامنه‌شان توسط بعضی سرویس‌ها مسدود شده باشد.",
-      "warn.chip": "صندوق ورودی عمومی = بدون رمز",
-      "ft.desc": "فهرست رایگان و متن‌بازِ سایت‌ها و ربات‌های ایمیل فیک (ایمیل موقت) — مناسب دریافت کد تأیید، بدون نیاز به ثبت‌نام. آماده‌ی انتشار روی GitHub Pages.",
+      "ft.desc": "فهرست رایگان و متن‌باز سایت‌ها و ربات‌های ایمیل موقت — مناسب دریافت کد تأیید و ثبت‌نام‌های سریع، بدون نیاز به حساب کاربری.",
       "ft.browse": "فهرست",
       "ft.all": "همه‌ی موارد",
       "ft.sites": "سایت‌ها",
@@ -130,19 +144,20 @@
       "ft.alias": "ایمیل مستعار",
       "ft.links": "پیوندها",
       "ft.github": "مخزن گیت‌هاب",
+      "ft.matrix": "سایت Matrix Team",
       "ft.top": "بازگشت به بالا",
       "ft.copy": "TempMail Kit — فهرست ایمیل‌های فیک و موقت · متن‌باز با لایسنس MIT",
       "fab.top": "بازگشت به بالا"
     },
     en: {
-      "doc.title": (s, b) => `TempMail Kit | Disposable email directory: ${nf(s)} sites & ${nf(b)} Telegram bots`,
+      "doc.title": (s, b) => `TempMail Kit | ${nf(s)} disposable email sites & ${nf(b)} Telegram bots`,
       "doc.desc": (s, b) => `Full list of ${nf(s)} temporary (disposable) email sites and ${nf(b)} Telegram bots, with instant search, quick copy, sorting and random picks. Free and open source.`,
-      "doc.ogTitle": "TempMail Kit | Full list of disposable emails",
+      "doc.ogTitle": "TempMail Kit | Disposable and temporary email directory",
       "doc.ogDesc": (s, b) => `${nf(s)} temp-mail sites + ${nf(b)} Telegram bots in one place, with search and quick copy.`,
       "skip": "Skip to the list",
       "brand.aria": "TempMail Kit — home",
       "brand.name": "TempMail Kit",
-      "brand.sub": "TEMP EMAIL DIRECTORY",
+      "brand.sub": "MATRIX TEAM · TEMP MAIL DIRECTORY",
       "search.label": "Search the disposable email list",
       "search.placeholder": "Search… (e.g. mail or yop)",
       "search.clear": "Clear search",
@@ -156,13 +171,30 @@
       "drawer.links": "Links",
       "drawer.gallery": "Disposable email gallery",
       "drawer.github": "GitHub repository",
-      "chip.sites": "temp-mail sites",
-      "chip.bots": "Telegram bots",
-      "chip.all": "total · free",
-      "hero.title": "All disposable emails, in one place!",
-      "hero.text": "A free, open-source collection of <strong>websites and Telegram bots</strong> that create temporary email addresses. Instant search, one-click copy, sorting and random picks, with no sign-up needed.",
+      "drawer.matrix": "Matrix Team website",
+      "hero.kicker": "FREE & OPEN SOURCE · NO SIGN-UP",
+      "hero.title": "Disposable and temporary email, <em>all in one place</em>",
+      "hero.text": "A live directory of <strong>websites and Telegram bots</strong> that create temporary email addresses. Search instantly, copy an address with one click, and start without signing up or installing anything.",
       "hero.browse": "Browse the list",
       "hero.random": "Random pick",
+      "stat.all": "All items",
+      "stat.sites": "Temp-mail sites",
+      "stat.bots": "Telegram bots",
+      "stat.alias": "Alias / forwarding",
+      "tag.search": "Instant search",
+      "tag.copy": "One-click copy",
+      "tag.lang": "Persian & English UI",
+      "warn.title": "Read this before you use it",
+      "warn.text": "Never use disposable email for sensitive things such as banking, important accounts or password recovery. Inboxes on these services are usually public, so anyone who knows the address can read the messages. Some sites may also be temporarily down, or their domains may be blocked by your network or other services.",
+      "warn.chip": "Public inbox: never send sensitive data",
+      "intro.aria": "How to use",
+      "intro1.t": "Find a service",
+      "intro1.d": "Type a domain or bot name in the search box, or narrow the list with the category filters.",
+      "intro2.t": "Copy the address",
+      "intro2.d": "Copy a site address or bot username with one click, then open it straight away.",
+      "intro3.t": "Use it briefly",
+      "intro3.d": "Use it for verification codes or low-risk sign-ups. Never send personal or sensitive data.",
+      "gal.kicker": "Explore the directory",
       "gal.title": "Disposable email gallery",
       "gal.sub": "Click a card to open the site, or press Copy to copy its address instantly.",
       "cats.aria": "Filter by category",
@@ -198,10 +230,7 @@
       "toast.random": (x) => "Random pick: " + x,
       "toast.clearFirst": "Clear the search or filter first",
       "toast.nothing": "Nothing to copy",
-      "warn.title": "Important security note",
-      "warn.text": "Don't use disposable email for sensitive things such as banking, important accounts or password recovery. Inboxes on these services are usually public: anyone who knows the address can read the messages. Some sites may be temporarily unavailable, or their domains may be blocked by certain services.",
-      "warn.chip": "Public inbox = no password",
-      "ft.desc": "A free, open-source directory of disposable (temporary) email sites and Telegram bots, handy for receiving verification codes without signing up. Ready to publish on GitHub Pages.",
+      "ft.desc": "A free, open-source directory of temporary email sites and Telegram bots. Handy for verification codes and quick sign-ups, with no account needed.",
       "ft.browse": "Browse",
       "ft.all": "All items",
       "ft.sites": "Sites",
@@ -209,6 +238,7 @@
       "ft.alias": "Aliases",
       "ft.links": "Links",
       "ft.github": "GitHub repository",
+      "ft.matrix": "Matrix Team website",
       "ft.top": "Back to top",
       "ft.copy": "TempMail Kit — disposable & temporary email directory · open source under the MIT license",
       "fab.top": "Back to top"
@@ -349,14 +379,16 @@
       <button class="${state.cat === c.key ? "on" : ""}" data-cat="${c.key}" aria-pressed="${state.cat === c.key}" type="button">
         ${t("cat." + c.key)}<em>${nf(counts[c.key])}</em>
       </button>`).join("");
-    /* header / footer counters */
-    $("#chip-sites").textContent = nf(counts.sites);
-    $("#chip-bots").textContent = nf(counts.bots);
-    $("#chip-all").textContent = nf(counts.all);
-    $("#ft-all").textContent = nf(counts.all);
-    $("#ft-sites").textContent = nf(counts.sites);
-    $("#ft-bots").textContent = nf(counts.bots);
-    $("#ft-alias").textContent = nf(counts.alias);
+    /* hero / footer counters: always filled from the live data arrays */
+    const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v; };
+    setText("#chip-all", nf(counts.all));
+    setText("#chip-sites", nf(counts.sites));
+    setText("#chip-bots", nf(counts.bots));
+    setText("#chip-alias", nf(counts.alias));
+    setText("#ft-all", nf(counts.all));
+    setText("#ft-sites", nf(counts.sites));
+    setText("#ft-bots", nf(counts.bots));
+    setText("#ft-alias", nf(counts.alias));
   }
 
   function renderResbar(n) {

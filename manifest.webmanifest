@@ -1,14 +1,14 @@
 {
-  "name": "TempMail Kit — لیست کامل ایمیل‌های فیک و موقت",
+  "name": "TempMail Kit — Disposable Email Directory",
   "short_name": "TempMail Kit",
-  "description": "۷۸ سایت ایمیل موقت + ۱۵ ربات تلگرامی، با جستجو، کپی سریع و پیشنهاد تصادفی.",
+  "description": "فهرست ۷۸ سایت ایمیل موقت و ۱۵ ربات تلگرام · 78 temp-mail sites and 15 Telegram bots, with search, quick copy and random picks.",
   "lang": "fa",
   "dir": "rtl",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#111214",
-  "theme_color": "#22c55e",
+  "background_color": "#0f1012",
+  "theme_color": "#0f1012",
   "icons": [
     {
       "src": "icon.svg",
