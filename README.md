@@ -4,9 +4,9 @@
 
 # ✉️ TempMail Kit — Disposable Email Directory
 
-A fast, single-page, fully responsive directory of **78 temporary (disposable) email sites** and **15 Telegram bots**, with a dark design inspired by iran-logo-kit. Ready to publish on **GitHub Pages**.
+A fast, single-page, fully responsive directory of **78 temporary (disposable) email sites** and **15 Telegram bots**, with a charcoal dark design in the Matrix Team style: local Vazirmatn font, gradient hero with tilted icon cards, amber security note and a FA / EN switch.
 
-🔗 **Live demo:** https://matrixteam403-hash.github.io/temp-mail-directory/
+🔗 **Live site:** https://matrixteam.cv/temp-mail-directory/ · GitHub Pages: https://matrixteam403-hash.github.io/temp-mail-directory/
 
 🌐 The interface is available in **Persian** (default) and **English**. Use the **FA / EN** switch in the header, or open the page with `?lang=en`.
 
@@ -19,8 +19,11 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
 - 🎲 **Random pick** with a highlight and smooth scrolling
 - 🖼 **Real site logos** (favicons) with a letter fallback
-- 🌐 **Persian and English** interface, with your choice remembered
-- 📱 **Fully responsive**: phones, tablets and desktops, including notched screens
+- 🌐 **Persian (RTL) and English (LTR)** interface, with your choice remembered and `?lang=en` support
+- 🔢 **Live counters** for sites, bots, aliases and the total, filled from the data arrays (no hard-coded zeros)
+- 🟡 **Amber security note**, 3-step intro cards and a gradient hero with tilted icon cards
+- 🔤 **Local Vazirmatn** variable font (`fonts/Vazirmatn-VF.woff2`, OFL) — no external font CDN
+- 📱 **Fully responsive**: phones, tablets and desktops, including notched screens and 320px widths
 - ♿ **Accessible**: skip link, ARIA labels, visible focus states and `prefers-reduced-motion` support
 - 📦 **PWA-ready**: web manifest, PNG/SVG icons and an Open Graph image
 
@@ -31,7 +34,8 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 | `index.html` | Main page |
 | `styles.css` | All styles (design, responsive layout, LTR/RTL) |
 | `app.js` | Data (78 sites + 15 bots), translations, search, copy and random pick |
-| `404.html` | Not-found page |
+| `404.html` | Not-found page (same theme, local font) |
+| `fonts/Vazirmatn-VF.woff2`, `fonts/OFL.txt` | Local Vazirmatn variable font and its OFL license |
 | `icon.svg`, `icon-*.png`, `apple-touch-icon.png` | App icons |
 | `manifest.webmanifest` | PWA manifest |
 | `og-image.png` | Social sharing image (1200×630) |
@@ -72,7 +76,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## فارسی
 
-یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۷۸ سایت ایمیل موقت** و **۱۵ ربات تلگرامی**، با طراحی دارک به سبک **iran-logo-kit** (هدر چسبان با جستجو، بنر گرادیانی سبز با کارت‌های شناور لوگو، چیپ دسته‌بندی، کارت‌های tile لوگو با اکشن سریع) — آماده‌ی انتشار روی **GitHub Pages**.
+یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۷۸ سایت ایمیل موقت** و **۱۵ ربات تلگرامی**، با طراحی ذغالی تیره به سبک **Matrix Team**: فونت محلی وزیرمتن، هیرو گرادیانی با کارت‌های کج آیکون، باکس هشدار کهربایی، هدر چسبان با جستجو، چیپ دسته‌بندی و کارت‌های tile لوگو.
 
 ## ✨ امکانات
 
@@ -83,8 +87,12 @@ MIT. See [`LICENSE`](LICENSE).
 - 🖼 **لوگوی واقعی سایت‌ها** (favicon) با fallback حرف اول
 - 📱 **کاملاً ریسپانسیو** (موبایل، تبلت، دسکتاپ) + safe-area برای ناچ
 - ♿ دسترسی‌پذیری: skip-link، `aria` labels، `focus-visible`، پشتیبانی `prefers-reduced-motion`
-- 🌙 تم دارک (#111214) با اکسنت سبز به‌سبک iran-logo-kit: بنر گرادیانی با کارت‌های شناور favicon، گالری tile لوگو با اکشن سریع — کاملاً ریسپانسیو
-- 🌐 **زبان**: فارسی و انگلیسی؛ با دکمه‌ی **FA / EN** در هدر عوض می‌شود (انتخاب شما ذخیره می‌شود، و `?lang=en` هم مستقیم انگلیسی را باز می‌کند)
+- 🌙 تم ذغالی تیره با اکسنت سبز و هدر «MATRIX TEAM · TEMP MAIL DIRECTORY»
+- 🎯 هیرو گرادیانی با کارت‌های کج آیکون، آمار زنده از داده‌ها و ۳ کارت راهنمای استفاده
+- 🟡 باکس هشدار کهربایی پیش از فهرست
+- 🔤 فونت **وزیرمتن محلی** (`fonts/Vazirmatn-VF.woff2` با لایسنس OFL) — بدون CDN خارجی
+- 🌐 **زبان**: فارسی (RTL) و انگلیسی (LTR)؛ با دکمه‌ی **FA / EN** در هدر عوض می‌شود (انتخاب شما ذخیره می‌شود، و `?lang=en` هم مستقیم انگلیسی را باز می‌کند)
+- 🔢 شمارنده‌ها (سایت‌ها، ربات‌ها، مستعار و مجموع) در هیرو و فوتر از داده‌های زنده پر می‌شوند
 - 📦 PWA-ready: `manifest.webmanifest` + آیکون‌های PNG/SVG + تصویر OG
 
 ## 📁 ساختار فایل‌ها
@@ -94,7 +102,8 @@ MIT. See [`LICENSE`](LICENSE).
 | `index.html` | صفحه‌ی اصلی |
 | `styles.css` | تمام استایل‌ها (طراحی + ریسپانسیو) |
 | `app.js` | داده‌ها (۷۸ سایت + ۱۵ ربات)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/کپی/تصادفی |
-| `404.html` | صفحه‌ی ۴۰۴ هم‌شکل با تم |
+| `404.html` | صفحه‌ی ۴۰۴ هم‌شکل با تم و فونت محلی |
+| `fonts/Vazirmatn-VF.woff2` و `fonts/OFL.txt` | فونت محلی وزیرمتن و لایسنس OFL |
 | `icon.svg` / `icon-192.png` / `icon-512.png` / `icon-512-maskable.png` / `apple-touch-icon.png` | آیکون‌ها |
 | `manifest.webmanifest` | مانیفست PWA |
 | `og-image.png` | تصویر اشتراک‌گذاری (1200×630) |
@@ -119,7 +128,7 @@ MIT. See [`LICENSE`](LICENSE).
    - مخزن معمولی: `https://USERNAME.github.io/REPO/`
    - مخزن `USERNAME.github.io`: `https://USERNAME.github.io/`
 
-نسخهٔ آنلاین: https://matrixteam403-hash.github.io/temp-mail-directory/
+نسخهٔ آنلاین: https://matrixteam.cv/temp-mail-directory/ · GitHub Pages: https://matrixteam403-hash.github.io/temp-mail-directory/
 
 ## ✏️ افزودن مورد جدید
 
