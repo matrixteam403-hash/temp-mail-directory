@@ -4,13 +4,17 @@
 
 # ✉️ TempMail Kit — Disposable Email Directory
 
-A fast, single-page, fully responsive directory of **78 temporary (disposable) email sites** and **15 Telegram bots**, with a charcoal dark design in the Matrix Team style: local Vazirmatn font, gradient hero with tilted icon cards, amber security note and a FA / EN switch.
+A fast, single-page, fully responsive directory of **78 temporary (disposable) email sites** and **15 Telegram bots**, with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
+
+- Zero build step, zero framework, zero external CDN. It is plain HTML, CSS and JavaScript.
+- All counts come from the data arrays, so adding an entry updates every number.
+- Works from 320px phones up to wide desktops, in RTL and LTR.
 
 🔗 **Live site:** https://matrixteam.cv/temp-mail-directory/ · GitHub Pages: https://matrixteam403-hash.github.io/temp-mail-directory/
 
 🌐 The interface is available in **Persian** (default) and **English**. Use the **FA / EN** switch in the header, or open the page with `?lang=en`.
 
-🔗 Deep links: `?q=mail` opens the page with a search already applied. Bots also match `telegram` and `t.me`, aliases match `alias` and `forwarding`, in both languages.
+🔗 Deep links: `?q=mail` opens the page with a search already applied, and the URL keeps the search as you type. Bots also match `telegram` and `t.me`, aliases match `alias` and `forwarding`, in both languages.
 
 ## English
 
@@ -19,17 +23,20 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 - 🔍 **Instant search** in the header (press `/` to jump to it), matching site domains and bot names
 - 🗂 **Category filters**: All, Sites, Bots, Aliases, plus **sorting** (default, A–Z, Z–A)
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
-- 🎲 **Random pick** with a highlight and smooth scrolling
+- 🎲 **Random pick** with a highlight, smooth scrolling and focus that moves to the picked card
 - 🖼 **Real site logos** (favicons) with a letter fallback
 - 🌐 **Persian (RTL) and English (LTR)** interface, with your choice remembered and `?lang=en` support
 - 🔢 **Live counters** for sites, bots, aliases and the total, filled from the data arrays (no hard-coded zeros)
 - 🟡 **Amber security note**, 3-step intro cards and a gradient hero with tilted icon cards, a Matrix Team eyebrow chip and live stats
 - 🧭 **Sticky toolbar** on desktop, so the filters and sort stay in reach while you scroll the list
 - ✨ **Polished cards**: hover/focus glow, a top light line, a pulsing highlight for random picks and tabular numbers
-- 🔤 **Local Vazirmatn** variable font (`fonts/Vazirmatn-VF.woff2`, OFL) — no external font CDN
+- 🔤 **Local Vazirmatn** variable font in two smaller subsets (Arabic script + Latin, OFL) — no external font CDN
 - 📱 **Fully responsive**: phones, tablets and desktops, including notched screens and 320px widths, with no horizontal overflow from 320 to 1440
 - ♿ **Accessible**: skip link, ARIA labels, a strong focus ring on every control, `aria-pressed` filters, a polite live region for results and `prefers-reduced-motion` support
 - 📦 **PWA-ready**: web manifest, PNG/SVG icons and an Open Graph image
+- 🔎 **SEO**: canonical URL, Open Graph and Twitter tags, `WebSite` JSON-LD with a search action, and a bilingual title and description
+- 🎞 **Smooth motion**: floating hero art, slow orbit rings, card entrances, drawer open/close and toast pops, all switched off with `prefers-reduced-motion`
+- 🈶 **Friendly search**: matching ignores case, Arabic/Persian letter variants (ي/ی, ك/ک), ZWNJ and spaces, so `drop mail` finds `dropmail.me`
 
 ### 📁 Files
 
@@ -39,7 +46,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 | `styles.css` | All styles (design, responsive layout, LTR/RTL) |
 | `app.js` | Data (78 sites + 15 bots), translations, search, copy and random pick |
 | `404.html` | Not-found page (same theme, local font) |
-| `fonts/Vazirmatn-VF.woff2`, `fonts/OFL.txt` | Local Vazirmatn variable font and its OFL license |
+| `fonts/vazirmatn-arabic-wght-normal.woff2`, `fonts/vazirmatn-latin-wght-normal.woff2`, `fonts/OFL.txt` | Local Vazirmatn variable font subsets and its OFL license |
 | `icon.svg`, `icon-*.png`, `apple-touch-icon.png` | App icons |
 | `manifest.webmanifest` | PWA manifest |
 | `og-image.png` | Social sharing image (1200×630) |
@@ -64,7 +71,28 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 
 ### ✏️ Adding an entry
 
-Add the domain to the `SITES` array in `app.js`, or add a bot username (without `@`) to `BOTS`. Numbering, counts and search update automatically.
+Add the domain to the `SITES` array in `app.js`, or add a bot username (without `@`) to `BOTS`. To mark a site as alias/forwarding, add it to the `ALIAS` set. Counts, filters and search update automatically.
+
+### 🌍 Adding or changing a language
+
+All interface strings are in the `DICT` object in `app.js`, one table per language (`fa`, `en`). A missing English key falls back to Persian. Values can be plain strings or functions, for text that depends on counts or user input.
+
+### 🧪 Local test
+
+```bash
+python3 -m http.server 8000   # or: npx serve .
+```
+
+Then open http://localhost:8000. A static server is enough; no install or build is needed.
+
+### ♿ Accessibility notes
+
+- A skip link jumps straight to the list.
+- Every control has a visible focus ring, and filters expose `aria-pressed`.
+- Result changes are announced in a polite live region, but only when the result set changes.
+- The mobile menu has a dialog role, a name, and closes with `Esc` (focus returns to the button).
+- All animation is disabled when the system asks for reduced motion.
+- Text colors keep at least 4.5:1 contrast on the dark background.
 
 ### ⚠️ Warning
 
@@ -95,10 +123,14 @@ MIT. See [`LICENSE`](LICENSE).
 - 🎯 هیرو گرادیانی با کارت‌های کج آیکون، آمار زنده از داده‌ها و ۳ کارت راهنمای استفاده
 - 🟡 باکس هشدار کهربایی پیش از فهرست
 - 🎨 ظاهر تازه‌تر: گلو و نور بالای کارت‌ها، نوار ابزار چسبان در دسکتاپ، چیپ «MATRIX TEAM» در هیرو و ریتم یکدست بخش‌ها
-- 🔤 فونت **وزیرمتن محلی** (`fonts/Vazirmatn-VF.woff2` با لایسنس OFL) — بدون CDN خارجی
+- 🔤 فونت **وزیرمتن محلی** در دو زیرمجموعه‌ی سبک‌تر (خط فارسی + لاتین، با لایسنس OFL) — بدون CDN خارجی
 - 🌐 **زبان**: فارسی (RTL) و انگلیسی (LTR)؛ با دکمه‌ی **FA / EN** در هدر عوض می‌شود (انتخاب شما ذخیره می‌شود، و `?lang=en` هم مستقیم انگلیسی را باز می‌کند)
 - 🔢 شمارنده‌ها (سایت‌ها، ربات‌ها، مستعار و مجموع) در هیرو و فوتر از داده‌های زنده پر می‌شوند
 - 📦 PWA-ready: `manifest.webmanifest` + آیکون‌های PNG/SVG + تصویر OG
+- 🔎 **سئو**: آدرس canonical، تگ‌های Open Graph و Twitter، داده‌ی ساخت‌یافته‌ی `WebSite` با اکشن جستجو، و عنوان و توضیح دوزبانه
+- 🎞 **انیمیشن نرم**: شنا کردن کارت‌های هیرو، چرخش آهسته‌ی مدارها، ورود کارت‌ها، باز و بسته شدن دراور و ظاهر شدن توست — همه با `prefers-reduced-motion` خاموش می‌شوند
+- 🈶 **جستجوی دوست‌دار**: تفاوت حروف بزرگ/کوچک، شکل‌های عربی/فارسی حروف (ي/ی، ك/ک)، نیم‌فاصله و فاصله‌ها نادیده گرفته می‌شوند؛ مثلاً «drop mail» سرویس `dropmail.me` را پیدا می‌کند
+- 🔗 **لینک جستجو**: با `?q=mail` صفحه با جستجوی آماده باز می‌شود و در حین تایپ آدرس به‌روز می‌ماند
 
 ## 📁 ساختار فایل‌ها
 
@@ -108,7 +140,7 @@ MIT. See [`LICENSE`](LICENSE).
 | `styles.css` | تمام استایل‌ها (طراحی + ریسپانسیو) |
 | `app.js` | داده‌ها (۷۸ سایت + ۱۵ ربات)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/کپی/تصادفی |
 | `404.html` | صفحه‌ی ۴۰۴ هم‌شکل با تم و فونت محلی |
-| `fonts/Vazirmatn-VF.woff2` و `fonts/OFL.txt` | فونت محلی وزیرمتن و لایسنس OFL |
+| `fonts/vazirmatn-arabic-wght-normal.woff2` و `fonts/vazirmatn-latin-wght-normal.woff2` و `fonts/OFL.txt` | زیرمجموعه‌های فونت محلی وزیرمتن و لایسنس OFL |
 | `icon.svg` / `icon-192.png` / `icon-512.png` / `icon-512-maskable.png` / `apple-touch-icon.png` | آیکون‌ها |
 | `manifest.webmanifest` | مانیفست PWA |
 | `og-image.png` | تصویر اشتراک‌گذاری (1200×630) |
@@ -137,7 +169,28 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## ✏️ افزودن مورد جدید
 
-در فایل `app.js` آدرس را به آرایه‌ی `SITES` (یا نام ربات را بدون `@` به `BOTS`) اضافه کنید — شماره‌گذاری، آمار و جستجو خودکار به‌روز می‌شوند.
+در فایل `app.js` آدرس را به آرایه‌ی `SITES` (یا نام ربات را بدون `@` به `BOTS`) اضافه کنید. برای نشان‌دار کردن یک سایت به‌عنوان مستعار/فوروارد، آن را به مجموعه‌ی `ALIAS` اضافه کنید. شمارنده‌ها، فیلترها و جستجو خودکار به‌روز می‌شوند.
+
+## 🌍 تغییر یا افزودن زبان
+
+همه‌ی نوشته‌های رابط در شیء `DICT` در `app.js` هستند، یک جدول برای هر زبان (`fa`، `en`). کلید انگلیسی گم‌شده به فارسی برمی‌گردد. هر مقدار می‌تواند یک رشته یا یک تابع باشد (برای متن‌هایی که به تعداد یا ورودی کاربر بستگی دارند).
+
+## 🧪 اجرای محلی
+
+```bash
+python3 -m http.server 8000   # یا: npx serve .
+```
+
+سپس http://localhost:8000 را باز کنید. یک سرور ساده‌ی فایل کافی است؛ نصب یا بیلد لازم نیست.
+
+## ♿ نکات دسترس‌پذیری
+
+- لینک پرش (skip link) مستقیم به فهرست می‌رود.
+- همه‌ی کنترل‌ها حلقه‌ی فوکوس واضح دارند و فیلترها `aria-pressed` را نشان می‌دهند.
+- تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود.
+- منوی موبایل نقش dialog و نام دارد و با `Esc` بسته می‌شود (فوکوس به دکمه برمی‌گردد).
+- همه‌ی انیمیشن‌ها با درخواست کاهش حرکت سیستم خاموش می‌شوند.
+- حقوق متن‌ها روی پس‌زمینه‌ی تیره حداقل کنتراست 4.5:1 دارند.
 
 ## ⚠️ هشدار
 

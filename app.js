@@ -328,7 +328,7 @@
     const figure = it.type === "bot"
       ? `<svg class="bot-ic" aria-hidden="true"><use href="#i-bot"/></svg>`
       : `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(it.host)}&sz=128" alt="${esc(t("card.logoAlt", it.host))}" loading="lazy" decoding="async" data-letter="${esc(it.host[0].toUpperCase())}">`;
-    return `<article class="card" data-id="${it.id}" data-name="${esc(it.display)}" data-k="${esc(it.name.toLowerCase())}" style="animation-delay:${Math.min(i * 12, 360)}ms">
+    return `<article class="card" data-id="${it.id}" data-name="${esc(it.display)}" data-k="${esc(it.name.toLowerCase())}" tabindex="-1" style="animation-delay:${Math.min(i * 12, 360)}ms">
       <a class="card-link" href="${it.href}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("card.openAria", it.display))}"></a>
       <div class="tile ld">${figure}</div>
       <div class="quick">
@@ -402,6 +402,9 @@
     setText("#ft-alias", nf(counts.alias));
   }
 
+  /* the live region only changes when the result set changes,
+     so typing does not re-announce on every key */
+  let lastAnnounce = "";
   function renderResbar(n) {
     const parts = [t("res.count", n)];
     if (state.raw) {
@@ -414,6 +417,11 @@
     }
     if (state.raw || state.cat !== "all") parts.push(`<button class="linkish" type="button" data-clear="all">${t("res.clearAll")}</button>`);
     $("#resbar").innerHTML = parts.join(" ");
+    const sig = n + "|" + state.raw + "|" + state.cat + "|" + lang;
+    if (sig !== lastAnnounce) {
+      lastAnnounce = sig;
+      $("#announce").textContent = n === 0 ? t("empty.title") : t("res.count", n).replace(/<[^>]+>/g, "") + (state.raw ? " · " + t("res.search", state.raw) : "");
+    }
   }
 
   function render() {
@@ -468,14 +476,38 @@
     $("#hd-search").classList.toggle("has-value", q.length > 0);
     $("#q-clear").hidden = q.length === 0;
     render();
+    syncSearchUrl();
+  }
+
+  /* keep ?q= in the URL, so a reload or a shared link keeps the search */
+  function syncSearchUrl() {
+    try {
+      const u = new URL(location.href);
+      if (state.raw) u.searchParams.set("q", state.raw);
+      else u.searchParams.delete("q");
+      history.replaceState(history.state, "", u);
+    } catch (_) { /* history unavailable */ }
   }
 
   /* ---------- drawer ---------- */
+  let drawerTimer;
   function setDrawer(open) {
-    $("#drawer").classList.toggle("hidden", !open);
+    const drawer = $("#drawer");
     const burger = $("#burger");
     burger.setAttribute("aria-expanded", String(open));
     burger.setAttribute("aria-label", t(open ? "menu.close" : "menu.open"));
+    clearTimeout(drawerTimer);
+    if (open) {
+      drawer.classList.remove("hidden");
+      drawer.classList.remove("closing");
+    } else if (!drawer.classList.contains("hidden") && !reducedMotion) {
+      /* play the short close animation, then hide */
+      drawer.classList.add("closing");
+      drawerTimer = setTimeout(() => { drawer.classList.add("hidden"); drawer.classList.remove("closing"); }, 160);
+    } else {
+      drawer.classList.add("hidden");
+      drawer.classList.remove("closing");
+    }
   }
 
   /* ---------- language ---------- */
@@ -613,6 +645,7 @@
       const visible = $$("#grid .card");
       if (!visible.length) { toast(t("toast.clearFirst")); return; }
       const card = visible[Math.floor(Math.random() * visible.length)];
+      card.focus({ preventScroll: true });
       /* restart the pulse even when the same card is picked twice */
       card.classList.remove("hl");
       void card.offsetWidth;

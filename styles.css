@@ -7,7 +7,16 @@
 
 @font-face{
   font-family:"Vazirmatn";
-  src:url("fonts/Vazirmatn-VF.woff2") format("woff2");
+  src:url("fonts/vazirmatn-arabic-wght-normal.woff2") format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Vazirmatn";
+  src:url("fonts/vazirmatn-latin-wght-normal.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
   font-weight:100 900;
   font-style:normal;
   font-display:swap;
@@ -567,4 +576,59 @@ html[dir="ltr"] .select{background-position:right 10px center}
 }
 @media (prefers-reduced-motion:reduce){
   .card.hl{animation:none}
+}
+
+/* ============================================================
+   Round 3 upgrade
+   · smoother, richer motion (all turned off with reduced motion)
+   · drawer open/close, card focus, toast and fab polish
+   ============================================================ */
+.drawer.closing{animation:drawerOut .16s var(--ease) forwards}
+@keyframes drawerOut{to{opacity:0;transform:translateY(-6px)}}
+
+/* cards: a slightly softer entrance, and a clear outline when focus is moved by code (random pick) */
+.card{animation-duration:.5s}
+.card:focus-visible{outline:2px solid var(--accent-hi);outline-offset:-3px;border-color:var(--accent-line)}
+.card:focus{outline:none}
+.card:focus-visible{outline:2px solid var(--accent-hi)}
+
+/* tiles: a slow breathing glow on the highlighted card */
+.card.hl .tile{animation:tileGlow 1.6s var(--ease) 2}
+@keyframes tileGlow{50%{box-shadow:inset 0 0 0 1px rgba(34,197,94,.5),0 0 26px -6px rgba(34,197,94,.35)}}
+
+/* toast: a small pop when it appears */
+.toast.show{animation:toastPop .3s var(--ease)}
+@keyframes toastPop{from{transform:translate(-50%,10px) scale(.97)}to{transform:translate(-50%,0) scale(1)}}
+
+/* fab: gentle float-in */
+.fab:not([hidden]){animation:fabIn .3s var(--ease)}
+@keyframes fabIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* hero art: the orbit rings turn slowly, the dots drift */
+.orbit-two{animation:spin 42s linear infinite}
+.orbit-one{animation:spin 60s linear infinite reverse}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.orbit-dot{animation:drift 9s ease-in-out infinite}
+.dot-two{animation-delay:-4s}
+@keyframes drift{50%{transform:translate(6px,-8px)}}
+
+/* hero stats: numbers count up once when they first appear */
+.stat b{transition:color .2s}
+.hero-stats .stat:hover b{color:var(--accent-hi)}
+
+/* section headings: a short underline that grows when the section is in view */
+.sec-kicker::before{transition:width .4s var(--ease)}
+.sec-head:hover .sec-kicker::before{width:30px}
+
+/* links in the footer: a sliding arrow */
+.ft-list a{transition:color .2s,padding-inline-start .2s var(--ease)}
+.ft-list a:hover{padding-inline-start:4px}
+
+/* chips: a quick press feedback */
+.cat:active,.btn:active,.icon-btn:active{transform:scale(.97)}
+.lang-btn{transition:background .2s,color .2s,transform .15s}
+.lang-btn:active{transform:scale(.94)}
+
+@media (prefers-reduced-motion:reduce){
+  .orbit-one,.orbit-two,.orbit-dot,.card.hl .tile,.toast.show,.fab:not([hidden]),.drawer.closing{animation:none!important}
 }
