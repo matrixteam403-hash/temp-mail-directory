@@ -308,11 +308,18 @@
     "dropmail.me", "temp-mail.io", "tempmail.plus", "mail.cx", "emailnator.com"
   ];
   const POP_RANK = new Map(POPULAR.map((n, i) => [n, i]));
+  /* the kind word is in the search text but not shown, so a match on it
+     gets no highlight (there is nothing on the card to mark) */
   const makeItem = (o) => {
     const kind = o.type === "bot" ? "bot" : o.alias ? "alias" : "site";
-    const hay = normalize(o.name + " " + o.display + " " + KIND_WORDS[kind]);
-    return Object.assign(o, { hay, hayC: compact(hay), kind, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity });
+    /* the words a card actually shows; the label is translated at use time,
+       so a language switch keeps this correct */
+    const shown = o.name + " " + o.display + " " + (kind === "bot" ? "t.me " : "") + o.host;
+    const hay = normalize(shown + " " + KIND_WORDS[kind]);
+    return Object.assign(o, { hay, hayC: compact(hay), shown: normalize(shown), labelKey: "item." + kind, kind, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity });
   };
+  /* true when the word is part of the text on the card, so it can be marked */
+  const shownHas = (it, w) => (it.shown + " " + normalize(t(it.labelKey))).includes(w);
   const ITEMS = [
     ...SITES.map((s) => makeItem({
       id: seq++, name: s, display: s, href: "https://" + s,
@@ -331,8 +338,7 @@
     { key: "alias", icon: "i-mail"   }
   ];
 
-  const itemLabel = (it) =>
-    it.type === "bot" ? t("item.bot") : it.alias ? t("item.alias") : t("item.site");
+  const itemLabel = (it) => t(it.labelKey);
 
   const inCat = (it, cat) =>
     cat === "all" ? true :
@@ -346,12 +352,13 @@
   /* ---------- card template ---------- */
   /* wrap the typed words in <mark>, so people see why a card matched.
      Escapes every piece, and only marks literal runs of the raw query. */
-  function markMatch(text) {
+  function markMatch(text, it) {
     const raw = state.raw;
     if (!raw) return esc(text);
     /* use the same normalized words as the search (ي→ی, ك→ک, digits), so a card
-       that matched also shows why; ignore one-letter words */
-    const words = normalize(raw).split(" ").filter((w) => w.length > 1);
+       that matched also shows why; one-letter words still mark a hit, and a
+       word that only matched the hidden kind text is skipped */
+    const words = normalize(raw).split(" ").filter((w) => w.length > 0 && (!it || shownHas(it, w)));
     if (!words.length) return esc(text);
     /* match on the plain text, then escape each piece: never mark inside an entity.
        Only use the normalized text when its length is unchanged, so offsets stay valid */
@@ -380,7 +387,7 @@
         <button type="button" data-copy="${esc(it.display)}" title="${esc(t("card.copyTitle"))}" aria-label="${esc(t("card.copyTitle"))}">${icon("i-copy")}<span class="quick-t">${esc(t("card.copy"))}</span></button>
       </div>
       <div class="card-meta">
-        <span class="card-name" title="${esc(it.display)}">${markMatch(it.display)}</span>
+        <span class="card-name" title="${esc(it.display)}">${markMatch(it.display, it)}</span>
         <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${esc(itemLabel(it))}${it.pop !== Infinity ? `<span class="pop" title="${esc(t("card.popular"))}">★</span>` : ""}</span>
       </div>
     </article>`;
@@ -470,16 +477,21 @@
   }
 
   let sortDir = 0;
+  let lastRenderedQ = null;
   function render() {
     const list = visibleItems();
     const grid = $("#grid");
     /* keep keyboard focus on the same card when the list is redrawn */
     const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest("#grid .card");
     const focusId = focused ? focused.dataset.id : null;
+    /* the list fades in on a filter change; while typing it must stay still,
+       and typing means the search text changed in this render */
+    const typing = state.raw !== lastRenderedQ;
+    lastRenderedQ = state.raw;
     grid.innerHTML = list.map((it, i) => cardHTML(it, i)).join("");
     grid.classList.remove("refreshed", "from-up", "from-down");
-    void grid.offsetWidth; /* restart the short fade so a new list does not pop in */
-    grid.classList.add("refreshed");
+    if (!typing) void grid.offsetWidth; /* restart the short fade so a new list does not pop in */
+    if (!typing) grid.classList.add("refreshed");
     /* a new sort order slides in from the side it moved toward */
     if (sortDir) grid.classList.add(sortDir === 1 ? "from-down" : "from-up");
     sortDir = 0;
@@ -487,7 +499,7 @@
       const again = grid.querySelector(`.card[data-id="${focusId}"]`);
       if (again) again.focus({ preventScroll: true });
       else if (document.activeElement === document.body) $("#q").focus({ preventScroll: true });
-    };
+    }
     renderResbar(list.length);
     $("#empty").classList.toggle("hidden", list.length !== 0);
     $("#empty-why").textContent = list.length || !state.raw ? "" : t("empty.for", state.raw);
@@ -680,6 +692,11 @@
         $("#q").focus();
         $("#q").select();
       }
+      /* R: jump to a random service, unless a field or the drawer has the key */
+      if ((e.key === "r" || e.key === "R") && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && $("#drawer").classList.contains("hidden")) {
+        e.preventDefault();
+        randomPick(false);
+      }
       /* keep Tab inside the open drawer panel */
       if (e.key === "Tab" && !$("#drawer").classList.contains("hidden")) {
         const items = $$(FOCUSABLE, $("#drawer")).filter((el) => el.offsetParent !== null);
@@ -762,24 +779,26 @@
     /* back/forward restores the search, filter and sort */
     window.addEventListener("popstate", () => applyUrlState());
 
-    /* random pick from currently visible cards */
-    const randomPick = () => {
+    /* random pick from the items that are really on screen,
+       so it never jumps to a card that a filter hid.
+       scroll: false when the key R ran it and the page must not move */
+    const randomPick = (scroll = true) => {
       $$(".card.hl").forEach((c) => c.classList.remove("hl"));
-      const visible = $$("#grid .card");
-      if (!visible.length) { toast(t("toast.clearFirst"), "info"); return; }
-      const card = visible[Math.floor(Math.random() * visible.length)];
+      const cards = $$("#grid .card").filter((c) => c.offsetParent !== null && c.getBoundingClientRect().width > 0);
+      if (!cards.length) { toast(t("toast.clearFirst"), "info"); return; }
+      const card = cards[Math.floor(Math.random() * cards.length)];
       card.focus({ preventScroll: true });
       /* restart the pulse even when the same card is picked twice */
       card.classList.remove("hl");
       void card.offsetWidth;
       card.classList.add("hl");
-      card.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+      if (scroll) card.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
       toast(t("toast.random", card.dataset.name));
       clearTimeout(card._hlTimer);
       card._hlTimer = setTimeout(() => card.classList.remove("hl"), 3400);
     };
-    $("#random").addEventListener("click", randomPick);
-    $("#random-2").addEventListener("click", randomPick);
+    $("#random").addEventListener("click", () => randomPick());
+    $("#random-2").addEventListener("click", () => randomPick());
 
     /* copy all visible */
     $("#copy-all").addEventListener("click", () => {

@@ -20,7 +20,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 
 ### ✨ Features
 
-- 🔍 **Instant search** in the header (press `/` or `Ctrl+K` to jump to it, `Esc` clears it), matching site domains and bot names, with the matching text highlighted on each card
+- 🔍 **Instant search** in the header (press `/` or `Ctrl+K` to jump to it, `Esc` clears it), matching the name, the domain and the card label of each entry, with the matching text highlighted on the card name
 - 🗂 **Category filters**: All, Sites, Bots, Aliases, plus **sorting** (default, A–Z, Z–A, popular first) with a ★ badge on well-known services
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
 - 🎲 **Random pick** with a highlight, smooth scrolling and focus that moves to the picked card
@@ -90,6 +90,7 @@ Then open http://localhost:8000. A static server is enough; no install or build 
 | Key | Action |
 | --- | --- |
 | `/` or `Ctrl+K` (`Cmd+K`) | Jump to the search box |
+| `R` | Jump to a random service (the page does not scroll) |
 | `Esc` | Clear the search (also closes the menu) |
 | `Tab` | Move through cards and buttons |
 | `Enter` | Open the focused card or press the focused button |
@@ -102,6 +103,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 
 - The search box opens with `/` or `Ctrl+K` (also `Cmd+K`), and `Esc` clears it.
 - Keyboard focus stays on the same card when the list is redrawn by a filter or a new search.
+- The list fades in on a filter or sort change, but stays still while you type, so the text does not jump.
 - A skip link jumps straight to the list.
 - Every control has a visible focus ring, and filters expose `aria-pressed`.
 - Result changes are announced in a polite live region, but only when the result set changes.
@@ -127,7 +129,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## ✨ امکانات
 
-- 🔍 **جستجوی فوری** در هدر (با کلید میان‌بر `/` یا `Ctrl+K`، و پاک کردن با `Esc`) در دامنه‌ی سایت‌ها و نام ربات‌ها، با هایلایت عبارت روی هر کارت
+- 🔍 **جستجوی فوری** در هدر (با کلید میان‌بر `/` یا `Ctrl+K`، و پاک کردن با `Esc`) روی نام، دامنه و برچسب هر مورد، با هایلایت عبارت روی نام کارت
 - 🗂 **چیپ دسته‌بندی**: همه / سایت‌ها / ربات‌ها / ایمیل مستعار + **مرتب‌سازی** (پیش‌فرض، A–Z، Z–A، محبوب‌ترین‌ها اول) با نشان ★ روی سرویس‌های پرکاربرد
 - 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلترشده)
 - 🎲 **پیشنهاد تصادفی** با هایلایت و اسکرول نرم
@@ -203,6 +205,7 @@ python3 -m http.server 8000   # یا: npx serve .
 | کلید | کار |
 | --- | --- |
 | `/` یا `Ctrl+K` (`Cmd+K`) | رفتن به جعبه‌ی جستجو |
+| `R` | رفتن به یک سرویس تصادفی (صفحه جابه‌جا نمی‌شود) |
 | `Esc` | پاک کردن جستجو (و بستن منو) |
 | `Tab` | جابه‌جایی بین کارت‌ها و دکمه‌ها |
 | `Enter` | باز کردن کارت یا فشردن دکمه‌ی فوکوس‌شده |
@@ -215,6 +218,7 @@ python3 -m http.server 8000   # یا: npx serve .
 
 - جعبه‌ی جستجو با `/` یا `Ctrl+K` (و `Cmd+K`) باز می‌شود و `Esc` آن را پاک می‌کند.
 - وقتی فیلتر یا جستجوی تازه فهرست را دوباره می‌سازد، فوکوس کیبورد روی همان کارت می‌ماند.
+- فهرست با تغییر فیلتر یا مرتب‌سازی نرم ظاهر می‌شود، اما هنگام تایپ ثابت می‌ماند تا متن نپرد.
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.
 - همه‌ی کنترل‌ها حلقه‌ی فوکوس واضح دارند و فیلترها `aria-pressed` را نشان می‌دهند.
 - تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود.
