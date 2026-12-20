@@ -338,10 +338,17 @@
   function markMatch(text) {
     const raw = state.raw;
     if (!raw) return esc(text);
-    const words = normalize(raw).split(" ").filter((w) => w.length > 1).map((w) => esc(w));
+    const words = raw.trim().split(/\s+/).filter((w) => w.length > 1);
     if (!words.length) return esc(text);
+    /* match on the plain text, then escape each piece: never mark inside an entity */
     const re = new RegExp("(" + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
-    return esc(text).replace(re, "<mark>$1</mark>");
+    let out = "", last = 0, m;
+    while ((m = re.exec(text))) {
+      out += esc(text.slice(last, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
+      last = m.index + m[0].length;
+      if (m.index === re.lastIndex) re.lastIndex++;
+    }
+    return out + esc(text.slice(last));
   }
 
   function cardHTML(it, i) {
@@ -768,10 +775,13 @@
     window.addEventListener("resize", updateCatsMask, { passive: true });
 
     /* header shadow + back-to-top fab */
-    const hd = $("#hd"), fab = $("#to-top");
+    const hd = $("#hd"), fab = $("#to-top"), ring = $(".fab-ring circle");
     const onScroll = () => {
       hd.classList.toggle("scrolled", window.scrollY > 8);
       fab.hidden = window.scrollY < 600;
+      /* the ring shows how far down the page you are */
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (ring) ring.style.strokeDashoffset = String(100 - (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
