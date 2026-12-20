@@ -338,13 +338,18 @@
   function markMatch(text) {
     const raw = state.raw;
     if (!raw) return esc(text);
-    const words = raw.trim().split(/\s+/).filter((w) => w.length > 1);
+    /* use the same normalized words as the search (ي→ی, ك→ک, digits), so a card
+       that matched also shows why; ignore one-letter words */
+    const words = normalize(raw).split(" ").filter((w) => w.length > 1);
     if (!words.length) return esc(text);
-    /* match on the plain text, then escape each piece: never mark inside an entity */
+    /* match on the plain text, then escape each piece: never mark inside an entity.
+       Only use the normalized text when its length is unchanged, so offsets stay valid */
+    const norm = normalize(text);
+    const hay = norm.length === text.length ? norm : text.toLowerCase();
     const re = new RegExp("(" + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
     let out = "", last = 0, m;
-    while ((m = re.exec(text))) {
-      out += esc(text.slice(last, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
+    while ((m = re.exec(hay))) {
+      out += esc(text.slice(last, m.index)) + "<mark>" + esc(text.slice(m.index, m.index + m[0].length)) + "</mark>";
       last = m.index + m[0].length;
       if (m.index === re.lastIndex) re.lastIndex++;
     }
@@ -454,7 +459,19 @@
 
   function render() {
     const list = visibleItems();
-    $("#grid").innerHTML = list.map((it, i) => cardHTML(it, i)).join("");
+    const grid = $("#grid");
+    /* keep keyboard focus on the same card when the list is redrawn */
+    const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest("#grid .card");
+    const focusId = focused ? focused.dataset.id : null;
+    grid.innerHTML = list.map((it, i) => cardHTML(it, i)).join("");
+    grid.classList.remove("refreshed");
+    void grid.offsetWidth; /* restart the short fade so a new list does not pop in */
+    grid.classList.add("refreshed");
+    if (focusId) {
+      const again = grid.querySelector(`.card[data-id="${focusId}"]`);
+      if (again) again.focus({ preventScroll: true });
+      else if (document.activeElement === document.body) $("#q").focus({ preventScroll: true });
+    };
     renderResbar(list.length);
     $("#empty").classList.toggle("hidden", list.length !== 0);
     $("#empty-why").textContent = list.length || !state.raw ? "" : t("empty.for", state.raw);

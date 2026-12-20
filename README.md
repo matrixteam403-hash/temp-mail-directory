@@ -87,6 +87,8 @@ Then open http://localhost:8000. A static server is enough; no install or build 
 
 ### ♿ Accessibility notes
 
+- The search box opens with `/` or `Ctrl+K` (also `Cmd+K`), and `Esc` clears it.
+- Keyboard focus stays on the same card when the list is redrawn by a filter or a new search.
 - A skip link jumps straight to the list.
 - Every control has a visible focus ring, and filters expose `aria-pressed`.
 - Result changes are announced in a polite live region, but only when the result set changes.
@@ -185,6 +187,8 @@ python3 -m http.server 8000   # یا: npx serve .
 
 ## ♿ نکات دسترس‌پذیری
 
+- جعبه‌ی جستجو با `/` یا `Ctrl+K` (و `Cmd+K`) باز می‌شود و `Esc` آن را پاک می‌کند.
+- وقتی فیلتر یا جستجوی تازه فهرست را دوباره می‌سازد، فوکوس کیبورد روی همان کارت می‌ماند.
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.
 - همه‌ی کنترل‌ها حلقه‌ی فوکوس واضح دارند و فیلترها `aria-pressed` را نشان می‌دهند.
 - تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود.

@@ -720,6 +720,11 @@ html[dir="ltr"] .select{background-position:right 10px center}
   .toast,.drawer,.card{animation:none!important;transition:none!important}
 }
 
+/* --- list refresh: a short fade so a filtered list does not pop in --- */
+#grid.refreshed{animation:listIn .28s var(--ease) both}
+@keyframes listIn{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#grid.refreshed{animation:none}}
+
 /* --- back-to-top progress ring --- */
 .fab{overflow:visible}
 .fab-ring{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);pointer-events:none}
