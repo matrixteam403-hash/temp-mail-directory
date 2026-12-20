@@ -469,6 +469,7 @@
     }
   }
 
+  let sortDir = 0;
   function render() {
     const list = visibleItems();
     const grid = $("#grid");
@@ -476,9 +477,12 @@
     const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest("#grid .card");
     const focusId = focused ? focused.dataset.id : null;
     grid.innerHTML = list.map((it, i) => cardHTML(it, i)).join("");
-    grid.classList.remove("refreshed");
+    grid.classList.remove("refreshed", "from-up", "from-down");
     void grid.offsetWidth; /* restart the short fade so a new list does not pop in */
     grid.classList.add("refreshed");
+    /* a new sort order slides in from the side it moved toward */
+    if (sortDir) grid.classList.add(sortDir === 1 ? "from-down" : "from-up");
+    sortDir = 0;
     if (focusId) {
       const again = grid.querySelector(`.card[data-id="${focusId}"]`);
       if (again) again.focus({ preventScroll: true });
@@ -492,8 +496,11 @@
 
   /* ---------- toast ---------- */
   let toastTimer;
-  function toast(msg) {
+  /* kind: "ok" (default, check icon) or "info" (for messages that are not a success) */
+  function toast(msg, kind) {
     $("#toast-text").textContent = msg;
+    const ic = $("#toast-ic use");
+    if (ic) ic.setAttribute("href", kind === "info" ? "#i-info" : "#i-check");
     const tEl = $("#toast");
     tEl.classList.add("show");
     clearTimeout(toastTimer);
@@ -731,7 +738,7 @@
       const copyBtn = e.target.closest("[data-copy]");
       if (copyBtn) {
         copyText(copyBtn.dataset.copy).then((ok) => {
-          if (!ok) { toast(t("toast.copyFail")); return; }
+          if (!ok) { toast(t("toast.copyFail"), "info"); return; }
           toast(t("toast.copiedItem", copyBtn.dataset.copy));
           /* a short flash on the button and on its card, so the copy is easy to see */
           const card = copyBtn.closest(".card");
@@ -743,7 +750,14 @@
     });
 
     /* sort */
-    $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); syncUrl("push"); });
+    $("#sort").addEventListener("change", (e) => {
+      const order = ["default", "popular", "az", "za"];
+      const from = order.indexOf(state.sort), to = order.indexOf(e.target.value);
+      sortDir = to > from ? 1 : to < from ? -1 : 0;
+      state.sort = e.target.value;
+      render();
+      syncUrl("push");
+    });
 
     /* back/forward restores the search, filter and sort */
     window.addEventListener("popstate", () => applyUrlState());
@@ -752,7 +766,7 @@
     const randomPick = () => {
       $$(".card.hl").forEach((c) => c.classList.remove("hl"));
       const visible = $$("#grid .card");
-      if (!visible.length) { toast(t("toast.clearFirst")); return; }
+      if (!visible.length) { toast(t("toast.clearFirst"), "info"); return; }
       const card = visible[Math.floor(Math.random() * visible.length)];
       card.focus({ preventScroll: true });
       /* restart the pulse even when the same card is picked twice */
@@ -770,8 +784,8 @@
     /* copy all visible */
     $("#copy-all").addEventListener("click", () => {
       const names = $$("#grid .card").map((c) => c.dataset.name);
-      if (!names.length) { toast(t("toast.nothing")); return; }
-      copyText(names.join("\n")).then((ok) => toast(ok ? t("toast.copiedN", names.length) : t("toast.copyFail")));
+      if (!names.length) { toast(t("toast.nothing"), "info"); return; }
+      copyText(names.join("\n")).then((ok) => toast(ok ? t("toast.copiedN", names.length) : t("toast.copyFail"), ok ? "ok" : "info"));
     });
 
     /* empty-state reset */
