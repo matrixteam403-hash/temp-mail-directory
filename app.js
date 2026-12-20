@@ -110,6 +110,8 @@
       "sort.default": "مرتب‌سازی: پیش‌فرض",
       "sort.az": "نام: A تا Z",
       "sort.za": "نام: Z تا A",
+      "sort.popular": "محبوب‌ترین‌ها اول",
+      "card.popular": "پرکاربرد",
       "copyAll.title": "کپی همه‌ی موارد نمایش‌داده‌شده",
       "copyAll.label": "کپی همه",
       "random.label": "پیشنهاد تصادفی",
@@ -211,6 +213,8 @@
       "sort.default": "Sort: default",
       "sort.az": "Name: A to Z",
       "sort.za": "Name: Z to A",
+      "sort.popular": "Popular first",
+      "card.popular": "Popular",
       "copyAll.title": "Copy all visible items",
       "copyAll.label": "Copy all",
       "random.label": "Random pick",
@@ -297,10 +301,17 @@
     alias: "alias forwarding مستعار فوروارد",
     site: "site website سایت وب‌سایت"
   };
+  /* well-known services: they get a small badge and come first in the
+     "popular" sort. The list order is the ranking, so it stays stable. */
+  const POPULAR = [
+    "mail.tm", "temp-mail.org", "guerrillamail.com", "10minutemail.com", "yopmail.com",
+    "dropmail.me", "temp-mail.io", "tempmail.plus", "mail.cx", "emailnator.com"
+  ];
+  const POP_RANK = new Map(POPULAR.map((n, i) => [n, i]));
   const makeItem = (o) => {
     const kind = o.type === "bot" ? "bot" : o.alias ? "alias" : "site";
     const hay = normalize(o.name + " " + o.display + " " + KIND_WORDS[kind]);
-    return Object.assign(o, { hay, hayC: compact(hay), kind });
+    return Object.assign(o, { hay, hayC: compact(hay), kind, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity });
   };
   const ITEMS = [
     ...SITES.map((s) => makeItem({
@@ -370,7 +381,7 @@
       </div>
       <div class="card-meta">
         <span class="card-name" title="${esc(it.display)}">${markMatch(it.display)}</span>
-        <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${esc(itemLabel(it))}</span>
+        <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${esc(itemLabel(it))}${it.pop !== Infinity ? `<span class="pop" title="${esc(t("card.popular"))}">★</span>` : ""}</span>
       </div>
     </article>`;
   }
@@ -396,6 +407,7 @@
       (!q || it.hay.includes(q) || (qc && it.hayC.includes(qc))));
     if (state.sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     if (state.sort === "za") list = [...list].sort((a, b) => b.name.localeCompare(a.name));
+    if (state.sort === "popular") list = [...list].sort((a, b) => a.pop - b.pop || a.name.localeCompare(b.name));
     return list;
   }
 
@@ -553,7 +565,7 @@
     const p = new URLSearchParams(location.search);
     const cat = p.get("cat"), sort = p.get("sort"), q = p.get("q") || "";
     state.cat = ["all", "sites", "bots", "alias"].includes(cat) ? cat : "all";
-    state.sort = ["default", "az", "za"].includes(sort) ? sort : "default";
+    state.sort = ["default", "az", "za", "popular"].includes(sort) ? sort : "default";
     $("#sort").value = state.sort;
     $("#q").value = q.slice(0, 120);
     setQuery($("#q").value, "silent");
@@ -721,8 +733,11 @@
         copyText(copyBtn.dataset.copy).then((ok) => {
           if (!ok) { toast(t("toast.copyFail")); return; }
           toast(t("toast.copiedItem", copyBtn.dataset.copy));
+          /* a short flash on the button and on its card, so the copy is easy to see */
+          const card = copyBtn.closest(".card");
           copyBtn.classList.add("copied");
-          setTimeout(() => copyBtn.classList.remove("copied"), 1200);
+          card?.classList.add("copied");
+          setTimeout(() => { copyBtn.classList.remove("copied"); card?.classList.remove("copied"); }, 1200);
         });
       }
     });

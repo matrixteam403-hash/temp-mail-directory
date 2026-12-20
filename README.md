@@ -21,7 +21,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 ### ✨ Features
 
 - 🔍 **Instant search** in the header (press `/` or `Ctrl+K` to jump to it, `Esc` clears it), matching site domains and bot names, with the matching text highlighted on each card
-- 🗂 **Category filters**: All, Sites, Bots, Aliases, plus **sorting** (default, A–Z, Z–A)
+- 🗂 **Category filters**: All, Sites, Bots, Aliases, plus **sorting** (default, A–Z, Z–A, popular first) with a ★ badge on well-known services
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
 - 🎲 **Random pick** with a highlight, smooth scrolling and focus that moves to the picked card
 - 🖼 **Real site logos** (favicons) with a letter fallback
@@ -85,6 +85,17 @@ python3 -m http.server 8000   # or: npx serve .
 
 Then open http://localhost:8000. A static server is enough; no install or build is needed.
 
+### ⌨️ Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `/` or `Ctrl+K` (`Cmd+K`) | Jump to the search box |
+| `Esc` | Clear the search (also closes the menu) |
+| `Tab` | Move through cards and buttons |
+| `Enter` | Open the focused card or press the focused button |
+
+The search, category and sort are kept in the URL (`?q=`, `?cat=`, `?sort=`), so a link opens the same view and Back returns the earlier one.
+
 ### ♿ Accessibility notes
 
 - The search box opens with `/` or `Ctrl+K` (also `Cmd+K`), and `Esc` clears it.
@@ -115,7 +126,7 @@ MIT. See [`LICENSE`](LICENSE).
 ## ✨ امکانات
 
 - 🔍 **جستجوی فوری** در هدر (با کلید میان‌بر `/` یا `Ctrl+K`، و پاک کردن با `Esc`) در دامنه‌ی سایت‌ها و نام ربات‌ها، با هایلایت عبارت روی هر کارت
-- 🗂 **چیپ دسته‌بندی**: همه / سایت‌ها / ربات‌ها / ایمیل مستعار + **مرتب‌سازی** (پیش‌فرض، A–Z، Z–A)
+- 🗂 **چیپ دسته‌بندی**: همه / سایت‌ها / ربات‌ها / ایمیل مستعار + **مرتب‌سازی** (پیش‌فرض، A–Z، Z–A، محبوب‌ترین‌ها اول) با نشان ★ روی سرویس‌های پرکاربرد
 - 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلترشده)
 - 🎲 **پیشنهاد تصادفی** با هایلایت و اسکرول نرم
 - 🖼 **لوگوی واقعی سایت‌ها** (favicon) با fallback حرف اول
@@ -184,6 +195,17 @@ python3 -m http.server 8000   # یا: npx serve .
 ```
 
 سپس http://localhost:8000 را باز کنید. یک سرور ساده‌ی فایل کافی است؛ نصب یا بیلد لازم نیست.
+
+## ⌨️ میان‌برها
+
+| کلید | کار |
+| --- | --- |
+| `/` یا `Ctrl+K` (`Cmd+K`) | رفتن به جعبه‌ی جستجو |
+| `Esc` | پاک کردن جستجو (و بستن منو) |
+| `Tab` | جابه‌جایی بین کارت‌ها و دکمه‌ها |
+| `Enter` | باز کردن کارت یا فشردن دکمه‌ی فوکوس‌شده |
+
+جستجو، دسته و مرتب‌سازی در آدرس می‌مانند (`?q=`، `?cat=`، `?sort=`)، پس یک لینک همان نما را باز می‌کند و دکمه‌ی برگشت به حالت قبلی می‌رود.
 
 ## ♿ نکات دسترس‌پذیری
 
