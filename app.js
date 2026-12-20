@@ -80,7 +80,7 @@
       "drawer.matrix": "سایت Matrix Team",
       "hero.kicker": "رایگان و متن‌باز · بدون ثبت‌نام",
       "hero.title": "ایمیل موقت و فیک، <em>همه در یک جا</em>",
-      "hero.text": "فهرست زنده‌ای از <strong>سایت‌ها و ربات‌های تلگرامی</strong> ساخت ایمیل موقت. سریع جستجو کن، آدرس را با یک کلیک کپی کن و بدون ثبت‌نام شروع کن.",
+      "hero.text": "فهرست زنده‌ای از <strong>سایت‌ها و ربات‌های تلگرامی</strong> برای ساخت ایمیل موقت. سریع جستجو کن، آدرس را با یک کلیک کپی کن و بدون ثبت‌نام شروع کن.",
       "hero.browse": "مرور فهرست",
       "hero.random": "ایمیل تصادفی",
       "stat.all": "مجموع موارد",
@@ -103,6 +103,7 @@
       "gal.kicker": "کاوش در دایرکتوری",
       "gal.title": "گالری ایمیل‌های فیک",
       "gal.sub": "روی هر کارت بزنید تا سایت باز شود؛ آیکون کپی، آدرس را سریع کپی می‌کند.",
+      "gal.hint": "کلید / برای جستجو · Esc برای پاک کردن · روی موبایل کارت را لمس کنید",
       "cats.aria": "فیلتر دسته‌بندی",
       "sort.aria": "مرتب‌سازی",
       "sort.default": "مرتب‌سازی: پیش‌فرض",
@@ -197,6 +198,7 @@
       "gal.kicker": "Explore the directory",
       "gal.title": "Disposable email gallery",
       "gal.sub": "Click a card to open the site, or press Copy to copy its address instantly.",
+      "gal.hint": "Press / to search · Esc clears · on mobile, tap a card",
       "cats.aria": "Filter by category",
       "sort.aria": "Sort",
       "sort.default": "Sort: default",
@@ -598,10 +600,14 @@
       const visible = $$("#grid .card");
       if (!visible.length) { toast(t("toast.clearFirst")); return; }
       const card = visible[Math.floor(Math.random() * visible.length)];
+      /* restart the pulse even when the same card is picked twice */
+      card.classList.remove("hl");
+      void card.offsetWidth;
       card.classList.add("hl");
       card.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
       toast(t("toast.random", card.dataset.name));
-      setTimeout(() => card.classList.remove("hl"), 3200);
+      clearTimeout(card._hlTimer);
+      card._hlTimer = setTimeout(() => card.classList.remove("hl"), 3400);
     };
     $("#random").addEventListener("click", randomPick);
     $("#random-2").addEventListener("click", randomPick);

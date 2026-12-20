@@ -21,10 +21,12 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 - 🖼 **Real site logos** (favicons) with a letter fallback
 - 🌐 **Persian (RTL) and English (LTR)** interface, with your choice remembered and `?lang=en` support
 - 🔢 **Live counters** for sites, bots, aliases and the total, filled from the data arrays (no hard-coded zeros)
-- 🟡 **Amber security note**, 3-step intro cards and a gradient hero with tilted icon cards
+- 🟡 **Amber security note**, 3-step intro cards and a gradient hero with tilted icon cards, a Matrix Team eyebrow chip and live stats
+- 🧭 **Sticky toolbar** on desktop, so the filters and sort stay in reach while you scroll the list
+- ✨ **Polished cards**: hover/focus glow, a top light line, a pulsing highlight for random picks and tabular numbers
 - 🔤 **Local Vazirmatn** variable font (`fonts/Vazirmatn-VF.woff2`, OFL) — no external font CDN
-- 📱 **Fully responsive**: phones, tablets and desktops, including notched screens and 320px widths
-- ♿ **Accessible**: skip link, ARIA labels, visible focus states and `prefers-reduced-motion` support
+- 📱 **Fully responsive**: phones, tablets and desktops, including notched screens and 320px widths, with no horizontal overflow from 320 to 1440
+- ♿ **Accessible**: skip link, ARIA labels, a strong focus ring on every control, `aria-pressed` filters, a polite live region for results and `prefers-reduced-motion` support
 - 📦 **PWA-ready**: web manifest, PNG/SVG icons and an Open Graph image
 
 ### 📁 Files
@@ -90,6 +92,7 @@ MIT. See [`LICENSE`](LICENSE).
 - 🌙 تم ذغالی تیره با اکسنت سبز و هدر «MATRIX TEAM · TEMP MAIL DIRECTORY»
 - 🎯 هیرو گرادیانی با کارت‌های کج آیکون، آمار زنده از داده‌ها و ۳ کارت راهنمای استفاده
 - 🟡 باکس هشدار کهربایی پیش از فهرست
+- 🎨 ظاهر تازه‌تر: گلو و نور بالای کارت‌ها، نوار ابزار چسبان در دسکتاپ، چیپ «MATRIX TEAM» در هیرو و ریتم یکدست بخش‌ها
 - 🔤 فونت **وزیرمتن محلی** (`fonts/Vazirmatn-VF.woff2` با لایسنس OFL) — بدون CDN خارجی
 - 🌐 **زبان**: فارسی (RTL) و انگلیسی (LTR)؛ با دکمه‌ی **FA / EN** در هدر عوض می‌شود (انتخاب شما ذخیره می‌شود، و `?lang=en` هم مستقیم انگلیسی را باز می‌کند)
 - 🔢 شمارنده‌ها (سایت‌ها، ربات‌ها، مستعار و مجموع) در هیرو و فوتر از داده‌های زنده پر می‌شوند
