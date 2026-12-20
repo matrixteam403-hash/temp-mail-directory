@@ -632,3 +632,69 @@ html[dir="ltr"] .select{background-position:right 10px center}
 @media (prefers-reduced-motion:reduce){
   .orbit-one,.orbit-two,.orbit-dot,.card.hl .tile,.toast.show,.fab:not([hidden]),.drawer.closing{animation:none!important}
 }
+
+/* ============================================================
+   Round 4 upgrade: UX + responsive
+   · touch targets of 44px on touch screens
+   · wider hit areas for quick actions, chips and footer links
+   · no clipped sticky toolbar on short or landscape phones
+   · a calmer, wider grid on ultra-wide screens
+   ============================================================ */
+
+/* --- touch: every control is at least 44px in the short direction --- */
+@media (hover:none){
+  .lang-btn{min-width:44px;height:44px}
+  .hd-burger{width:44px;height:44px}
+  .icon-btn{min-width:44px;min-height:44px}
+  .cat{height:44px}
+  .gal-bar .btn-sm,.gal-bar .select{min-height:44px}
+  #copy-all,#random-2{min-height:44px}
+  .quick a,.quick button{height:32px;padding:0 10px}
+  .ft-list a{padding:8px 0;min-height:44px}
+  .resbar .fchip button,.linkish{min-height:32px;padding-block:6px}
+  #to-top{width:48px;height:48px}
+  .drawer-links a,.drawer-cats button{min-height:44px}
+}
+@media (max-width:600px){
+  /* narrow cards: the actions sit in their own row under the name,
+     so they never cover it, and they stay big enough to tap */
+  .card{display:flex;flex-direction:column}
+  .card-meta{order:1}
+  .quick{order:2;position:static;inset:auto;opacity:1;transform:none;gap:6px;margin-top:8px}
+  .quick a,.quick button{flex:1;justify-content:center;height:36px;padding:0 6px;font-size:11px;gap:4px}
+  .quick a svg,.quick button svg{width:14px;height:14px}
+}
+@media (max-width:400px){
+  /* very narrow cards: icon-only buttons, the labels stay for screen readers */
+  .quick-t{display:none}
+  .quick a,.quick button{height:38px}
+  .quick a svg,.quick button svg{width:16px;height:16px}
+  /* a card is a link: give the whole card a clear press state */
+  .card:active{background:var(--surface-hi)}
+}
+@media (min-width:481px) and (max-width:760px){
+  .quick a,.quick button{height:32px;padding:0 10px}
+}
+
+/* --- sticky toolbar: never taller than the viewport, scrolls away on short screens --- */
+@media (max-height:560px){
+  .gal-bar{position:static}
+}
+
+/* --- ultra-wide: the content keeps a calm measure, the grid can use more columns --- */
+@media (min-width:1700px){
+  .wrap{max-width:1520px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .promo-body{max-width:760px}
+  .ft-top{grid-template-columns:1.6fr repeat(3,1fr)}
+}
+@media (min-width:2200px){
+  .wrap{max-width:1680px}
+}
+
+/* --- small polish --- */
+.select{min-height:38px}
+.gal-bar .select{max-width:100%}
+@media (max-width:380px){
+  .gal-bar .select{max-width:none;flex:1 1 100%}
+}

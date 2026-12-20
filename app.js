@@ -138,6 +138,7 @@
       "toast.random": (x) => "پیشنهاد تصادفی: " + x,
       "toast.clearFirst": "اول جستجو یا فیلتر را پاک کن",
       "toast.nothing": "موردی برای کپی نیست",
+      "toast.copyFail": "کپی نشد؛ مرورگر دسترسی کلیپ‌بورد را نداد. آدرس را دستی انتخاب کنید.",
       "ft.desc": "فهرست رایگان و متن‌باز سایت‌ها و ربات‌های ایمیل موقت — مناسب دریافت کد تأیید و ثبت‌نام‌های سریع، بدون نیاز به حساب کاربری.",
       "ft.browse": "فهرست",
       "ft.all": "همه‌ی موارد",
@@ -234,6 +235,7 @@
       "toast.random": (x) => "Random pick: " + x,
       "toast.clearFirst": "Clear the search or filter first",
       "toast.nothing": "Nothing to copy",
+      "toast.copyFail": "Copy failed: the browser blocked the clipboard. Select the address by hand.",
       "ft.desc": "A free, open-source directory of temporary email sites and Telegram bots. Handy for verification codes and quick sign-ups, with no account needed.",
       "ft.browse": "Browse",
       "ft.all": "All items",
@@ -332,8 +334,8 @@
       <a class="card-link" href="${it.href}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("card.openAria", it.display))}"></a>
       <div class="tile ld">${figure}</div>
       <div class="quick">
-        <a href="${it.href}" target="_blank" rel="noopener noreferrer" title="${esc(open)}">${icon("i-open")} ${esc(open)}</a>
-        <button type="button" data-copy="${esc(it.display)}" title="${esc(t("card.copyTitle"))}">${icon("i-copy")} ${esc(t("card.copy"))}</button>
+        <a href="${it.href}" target="_blank" rel="noopener noreferrer" title="${esc(open)}" aria-label="${esc(open)}">${icon("i-open")}<span class="quick-t">${esc(open)}</span></a>
+        <button type="button" data-copy="${esc(it.display)}" title="${esc(t("card.copyTitle"))}" aria-label="${esc(t("card.copyTitle"))}">${icon("i-copy")}<span class="quick-t">${esc(t("card.copy"))}</span></button>
       </div>
       <div class="card-meta">
         <span class="card-name" title="${esc(it.display)}">${esc(it.display)}</span>
@@ -443,19 +445,25 @@
   }
 
   /* ---------- clipboard ---------- */
+  /* resolves to true only when the text really reached the clipboard,
+     so the toast never says "copied" when nothing was copied */
   function copyText(v) {
-    return (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject())
-      .catch(() => {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = v;
-          ta.style.cssText = "position:fixed;opacity:0";
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          ta.remove();
-        } catch (_) { /* clipboard unavailable */ }
-      });
+    const fallback = () => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = v;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch (_) { return false; }
+    };
+    return (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(v).then(() => true) : Promise.resolve(false))
+      .catch(() => false)
+      .then((ok) => (ok ? true : fallback()));
   }
 
   /* ---------- events ---------- */
@@ -467,26 +475,50 @@
       b.setAttribute("aria-pressed", String(on));
     });
     render();
+    syncUrl("push");
   }
 
-  function setQuery(q) {
+  function setQuery(q, mode) {
     state.raw = q.trim();
     state.q = normalize(q);
     state.qc = compact(state.q);
     $("#hd-search").classList.toggle("has-value", q.length > 0);
     $("#q-clear").hidden = q.length === 0;
     render();
-    syncSearchUrl();
+    if (mode !== "silent") syncUrl();
   }
 
-  /* keep ?q= in the URL, so a reload or a shared link keeps the search */
-  function syncSearchUrl() {
+  /* keep the search, filter and sort in the URL, so reload,
+     back/forward and a shared link all restore the same view */
+  function syncUrl(mode) {
     try {
       const u = new URL(location.href);
-      if (state.raw) u.searchParams.set("q", state.raw);
-      else u.searchParams.delete("q");
-      history.replaceState(history.state, "", u);
+      if (state.raw) u.searchParams.set("q", state.raw); else u.searchParams.delete("q");
+      if (state.cat !== "all") u.searchParams.set("cat", state.cat); else u.searchParams.delete("cat");
+      if (state.sort !== "default") u.searchParams.set("sort", state.sort); else u.searchParams.delete("sort");
+      const next = u.pathname + u.search + u.hash;
+      if (next === location.pathname + location.search + location.hash) return;
+      /* a filter change is a step worth remembering; typing just updates the current entry */
+      if (mode === "push") history.pushState(null, "", u);
+      else history.replaceState(history.state, "", u);
     } catch (_) { /* history unavailable */ }
+  }
+
+  /* apply the state stored in the current URL (used at start and on back/forward) */
+  function applyUrlState() {
+    const p = new URLSearchParams(location.search);
+    const cat = p.get("cat"), sort = p.get("sort"), q = p.get("q") || "";
+    state.cat = ["all", "sites", "bots", "alias"].includes(cat) ? cat : "all";
+    state.sort = ["default", "az", "za"].includes(sort) ? sort : "default";
+    $("#sort").value = state.sort;
+    $("#q").value = q.slice(0, 120);
+    setQuery($("#q").value, "silent");
+    $$("#cats .cat, #drawer-cats button").forEach((b) => {
+      const on = b.dataset.cat === state.cat;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    render();
   }
 
   /* ---------- drawer ---------- */
@@ -571,10 +603,6 @@
 
   /* ---------- init ---------- */
   function init() {
-    /* a shared link can carry the search: ?q=mail */
-    const fromUrl = new URLSearchParams(location.search).get("q");
-    if (fromUrl) { $("#q").value = fromUrl.slice(0, 120); setQuery($("#q").value); }
-
     /* search */
     $("#q").addEventListener("input", (e) => setQuery(e.target.value));
     $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus(); });
@@ -628,7 +656,8 @@
       }
       const copyBtn = e.target.closest("[data-copy]");
       if (copyBtn) {
-        copyText(copyBtn.dataset.copy).then(() => {
+        copyText(copyBtn.dataset.copy).then((ok) => {
+          if (!ok) { toast(t("toast.copyFail")); return; }
           toast(t("toast.copiedItem", copyBtn.dataset.copy));
           copyBtn.classList.add("copied");
           setTimeout(() => copyBtn.classList.remove("copied"), 1200);
@@ -637,7 +666,10 @@
     });
 
     /* sort */
-    $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
+    $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); syncUrl("push"); });
+
+    /* back/forward restores the search, filter and sort */
+    window.addEventListener("popstate", () => applyUrlState());
 
     /* random pick from currently visible cards */
     const randomPick = () => {
@@ -662,7 +694,7 @@
     $("#copy-all").addEventListener("click", () => {
       const names = $$("#grid .card").map((c) => c.dataset.name);
       if (!names.length) { toast(t("toast.nothing")); return; }
-      copyText(names.join("\n")).then(() => toast(t("toast.copiedN", names.length)));
+      copyText(names.join("\n")).then((ok) => toast(ok ? t("toast.copiedN", names.length) : t("toast.copyFail")));
     });
 
     /* empty-state reset */
@@ -671,6 +703,13 @@
     /* burger drawer */
     $("#burger").addEventListener("click", () => {
       setDrawer($("#drawer").classList.contains("hidden"));
+    });
+    /* tap outside the drawer closes it, as people expect on a phone */
+    document.addEventListener("click", (e) => {
+      if ($("#drawer").classList.contains("hidden")) return;
+      if (e.target.closest(".drawer-in") || e.target.closest("#burger")) return;
+      setDrawer(false);
+      $("#burger").focus({ preventScroll: true });
     });
 
     /* language switch (FA / EN) */
@@ -696,6 +735,9 @@
     fab.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" }));
 
     applyLang(initialLang(), false);
+
+    /* a shared link can carry the search, filter and sort: ?q=mail&cat=sites */
+    applyUrlState();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
