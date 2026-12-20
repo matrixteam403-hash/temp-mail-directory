@@ -150,7 +150,10 @@
       "ft.matrix": "سایت Matrix Team",
       "ft.top": "بازگشت به بالا",
       "ft.copy": "TempMail Kit — فهرست ایمیل‌های فیک و موقت · متن‌باز با لایسنس MIT",
-      "fab.top": "بازگشت به بالا"
+      "fab.top": "بازگشت به بالا",
+      "net.offline": "آفلاین هستید؛ شاید لوگوها و فونت‌ها بارگذاری نشوند.",
+      "net.online": "دوباره آنلاین شدید.",
+      "net.loading": "در حال بارگذاری لوگوها…"
     },
     en: {
       "doc.title": (s, b) => `TempMail Kit | ${nf(s)} disposable email sites & ${nf(b)} Telegram bots`,
@@ -247,7 +250,10 @@
       "ft.matrix": "Matrix Team website",
       "ft.top": "Back to top",
       "ft.copy": "TempMail Kit — disposable & temporary email directory · open source under the MIT license",
-      "fab.top": "Back to top"
+      "fab.top": "Back to top",
+      "net.offline": "You are offline; logos and fonts may not load.",
+      "net.online": "You are back online.",
+      "net.loading": "Loading logos…"
     }
   };
 
@@ -523,6 +529,7 @@
 
   /* ---------- drawer ---------- */
   let drawerTimer;
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
   function setDrawer(open) {
     const drawer = $("#drawer");
     const burger = $("#burger");
@@ -532,6 +539,9 @@
     if (open) {
       drawer.classList.remove("hidden");
       drawer.classList.remove("closing");
+      /* move focus into the panel, so Tab starts inside it */
+      const first = drawer.querySelector(FOCUSABLE);
+      if (first) first.focus({ preventScroll: true });
     } else if (!drawer.classList.contains("hidden") && !reducedMotion) {
       /* play the short close animation, then hide */
       drawer.classList.add("closing");
@@ -610,6 +620,18 @@
       if (e.key === "/" && !/^(input|textarea|select)$/i.test(document.activeElement.tagName)) {
         e.preventDefault();
         $("#q").focus();
+      }
+      /* keep Tab inside the open drawer panel */
+      if (e.key === "Tab" && !$("#drawer").classList.contains("hidden")) {
+        const items = $$(FOCUSABLE, $("#drawer")).filter((el) => el.offsetParent !== null);
+        if (items.length) {
+          const first = items[0], last = items[items.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !$("#drawer").contains(document.activeElement))) {
+            e.preventDefault(); last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault(); first.focus();
+          }
+        }
       }
       if (e.key === "Escape") {
         if (!$("#drawer").classList.contains("hidden")) {
@@ -719,6 +741,11 @@
       if (btn.dataset.lang === lang) persistLang();   /* already active: just remember it */
       else applyLang(btn.dataset.lang, true);
     });
+
+    /* connection state: a clear message instead of a silent half-loaded page */
+    window.addEventListener("offline", () => toast(t("net.offline")));
+    window.addEventListener("online", () => toast(t("net.online")));
+    if (!navigator.onLine) setTimeout(() => toast(t("net.offline")), 600);
 
     /* category scroller fade */
     $("#cats").addEventListener("scroll", updateCatsMask, { passive: true });

@@ -692,6 +692,34 @@ html[dir="ltr"] .select{background-position:right 10px center}
   .wrap{max-width:1680px}
 }
 
+/* ============================================================
+   Round 5 upgrade: softer, richer motion + focus polish
+   ============================================================ */
+
+/* toast: a soft rise with a slight scale, then a calm fade out */
+.toast{transition:opacity .3s var(--ease),transform .34s var(--ease),box-shadow .3s}
+.toast.show{box-shadow:var(--shadow),0 0 0 1px rgba(34,197,94,.15)}
+@keyframes toastPop{from{transform:translate(-50%,14px) scale(.96);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}
+
+/* drawer: slide + fade, a touch slower so it reads as one motion */
+.drawer{animation:drawerIn .26s var(--ease)}
+@keyframes drawerIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.drawer.closing{animation-duration:.2s}
+
+/* cards: a softer stagger, and the entrance does not fight the hover lift */
+.card{animation-timing-function:cubic-bezier(.16,.84,.28,1);will-change:transform,opacity}
+.card:not(.hl):hover{animation-play-state:paused}
+
+/* keyboard focus in the drawer and on drawer buttons stays visible */
+.drawer :focus-visible{outline:2px solid var(--accent-hi);outline-offset:1px}
+
+/* loading: the logo shimmer keeps a calm rhythm */
+.tile.ld::after{animation-duration:1.6s}
+
+@media (prefers-reduced-motion:reduce){
+  .toast,.drawer,.card{animation:none!important;transition:none!important}
+}
+
 /* --- small polish --- */
 .select{min-height:38px}
 .gal-bar .select{max-width:100%}
