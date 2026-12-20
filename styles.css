@@ -720,6 +720,11 @@ html[dir="ltr"] .select{background-position:right 10px center}
   .toast,.drawer,.card{animation:none!important;transition:none!important}
 }
 
+/* --- search highlight + empty-state reason --- */
+.card-name mark{background:rgba(34,197,94,.28);color:inherit;border-radius:4px;padding:0 1px;box-shadow:0 0 0 1px rgba(34,197,94,.35) inset}
+.empty-why{margin:6px auto 0;font-size:12.5px;color:var(--text-2);max-width:420px;overflow-wrap:anywhere}
+.empty-why:empty{display:none}
+
 /* --- small polish --- */
 .select{min-height:38px}
 .gal-bar .select{max-width:100%}

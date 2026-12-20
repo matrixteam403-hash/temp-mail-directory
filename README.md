@@ -20,7 +20,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 
 ### ✨ Features
 
-- 🔍 **Instant search** in the header (press `/` to jump to it), matching site domains and bot names
+- 🔍 **Instant search** in the header (press `/` or `Ctrl+K` to jump to it, `Esc` clears it), matching site domains and bot names, with the matching text highlighted on each card
 - 🗂 **Category filters**: All, Sites, Bots, Aliases, plus **sorting** (default, A–Z, Z–A)
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
 - 🎲 **Random pick** with a highlight, smooth scrolling and focus that moves to the picked card
@@ -112,7 +112,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## ✨ امکانات
 
-- 🔍 **جستجوی فوری** در هدر (با کلید میان‌بر `/`) در دامنه‌ی سایت‌ها و نام ربات‌ها
+- 🔍 **جستجوی فوری** در هدر (با کلید میان‌بر `/` یا `Ctrl+K`، و پاک کردن با `Esc`) در دامنه‌ی سایت‌ها و نام ربات‌ها، با هایلایت عبارت روی هر کارت
 - 🗂 **چیپ دسته‌بندی**: همه / سایت‌ها / ربات‌ها / ایمیل مستعار + **مرتب‌سازی** (پیش‌فرض، A–Z، Z–A)
 - 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلترشده)
 - 🎲 **پیشنهاد تصادفی** با هایلایت و اسکرول نرم

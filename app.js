@@ -104,7 +104,7 @@
       "gal.kicker": "کاوش در دایرکتوری",
       "gal.title": "گالری ایمیل‌های فیک",
       "gal.sub": "روی هر کارت بزنید تا سایت باز شود؛ آیکون کپی، آدرس را سریع کپی می‌کند.",
-      "gal.hint": "کلید / برای جستجو · Esc برای پاک کردن · روی موبایل کارت را لمس کنید",
+      "gal.hint": "کلید / یا Ctrl+K برای جستجو · Esc برای پاک کردن · روی موبایل کارت را لمس کنید",
       "cats.aria": "فیلتر دسته‌بندی",
       "sort.aria": "مرتب‌سازی",
       "sort.default": "مرتب‌سازی: پیش‌فرض",
@@ -116,6 +116,7 @@
       "empty.title": "موردی پیدا نشد",
       "empty.text": "عبارت جستجو یا فیلتر دسته‌بندی را تغییر بده.",
       "empty.reset": "پاک کردن جستجو و فیلتر",
+      "empty.for": (q) => `چیزی برای «${q}» پیدا نشد.`,
       "card.open": "باز کردن",
       "card.copy": "کپی",
       "card.copyTitle": "کپی آدرس",
@@ -204,7 +205,7 @@
       "gal.kicker": "Explore the directory",
       "gal.title": "Disposable email gallery",
       "gal.sub": "Click a card to open the site, or press Copy to copy its address instantly.",
-      "gal.hint": "Press / to search · Esc clears · on mobile, tap a card",
+      "gal.hint": "Press / or Ctrl+K to search · Esc clears · on mobile, tap a card",
       "cats.aria": "Filter by category",
       "sort.aria": "Sort",
       "sort.default": "Sort: default",
@@ -216,6 +217,7 @@
       "empty.title": "Nothing found",
       "empty.text": "Try a different search term or category filter.",
       "empty.reset": "Clear search and filters",
+      "empty.for": (q) => `Nothing matches “${q}”.`,
       "card.open": "Open",
       "card.copy": "Copy",
       "card.copyTitle": "Copy address",
@@ -331,6 +333,17 @@
   const state = { q: "", qc: "", raw: "", cat: "all", sort: "default" };
 
   /* ---------- card template ---------- */
+  /* wrap the typed words in <mark>, so people see why a card matched.
+     Escapes every piece, and only marks literal runs of the raw query. */
+  function markMatch(text) {
+    const raw = state.raw;
+    if (!raw) return esc(text);
+    const words = normalize(raw).split(" ").filter((w) => w.length > 1).map((w) => esc(w));
+    if (!words.length) return esc(text);
+    const re = new RegExp("(" + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+    return esc(text).replace(re, "<mark>$1</mark>");
+  }
+
   function cardHTML(it, i) {
     const open = t("card.open");
     const figure = it.type === "bot"
@@ -344,7 +357,7 @@
         <button type="button" data-copy="${esc(it.display)}" title="${esc(t("card.copyTitle"))}" aria-label="${esc(t("card.copyTitle"))}">${icon("i-copy")}<span class="quick-t">${esc(t("card.copy"))}</span></button>
       </div>
       <div class="card-meta">
-        <span class="card-name" title="${esc(it.display)}">${esc(it.display)}</span>
+        <span class="card-name" title="${esc(it.display)}">${markMatch(it.display)}</span>
         <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${esc(itemLabel(it))}</span>
       </div>
     </article>`;
@@ -437,6 +450,7 @@
     $("#grid").innerHTML = list.map((it, i) => cardHTML(it, i)).join("");
     renderResbar(list.length);
     $("#empty").classList.toggle("hidden", list.length !== 0);
+    $("#empty-why").textContent = list.length || !state.raw ? "" : t("empty.for", state.raw);
     updateCatsMask();
   }
 
@@ -617,9 +631,11 @@
     $("#q").addEventListener("input", (e) => setQuery(e.target.value));
     $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus(); });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && !/^(input|textarea|select)$/i.test(document.activeElement.tagName)) {
+      const typing = /^(input|textarea|select)$/i.test(document.activeElement.tagName);
+      if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
         e.preventDefault();
         $("#q").focus();
+        $("#q").select();
       }
       /* keep Tab inside the open drawer panel */
       if (e.key === "Tab" && !$("#drawer").classList.contains("hidden")) {
