@@ -10,6 +10,8 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 
 🌐 The interface is available in **Persian** (default) and **English**. Use the **FA / EN** switch in the header, or open the page with `?lang=en`.
 
+🔗 Deep links: `?q=mail` opens the page with a search already applied. Bots also match `telegram` and `t.me`, aliases match `alias` and `forwarding`, in both languages.
+
 ## English
 
 ### ✨ Features

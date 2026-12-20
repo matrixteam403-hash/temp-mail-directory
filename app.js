@@ -73,6 +73,7 @@
       "lang.group": "زبان",
       "menu.open": "باز کردن منو",
       "menu.close": "بستن منو",
+      "drawer.aria": "منوی موبایل",
       "drawer.cats": "دسته‌بندی",
       "drawer.links": "پیوندها",
       "drawer.gallery": "گالری ایمیل‌های فیک",
@@ -168,6 +169,7 @@
       "lang.group": "Language",
       "menu.open": "Open menu",
       "menu.close": "Close menu",
+      "drawer.aria": "Mobile menu",
       "drawer.cats": "Categories",
       "drawer.links": "Links",
       "drawer.gallery": "Disposable email gallery",
@@ -279,9 +281,16 @@
 
   /* ---------- build items ---------- */
   let seq = 0;
+  /* extra search words per kind, in both languages */
+  const KIND_WORDS = {
+    bot: "telegram t.me ربات تلگرام",
+    alias: "alias forwarding مستعار فوروارد",
+    site: "site website سایت وب‌سایت"
+  };
   const makeItem = (o) => {
-    const hay = normalize(o.name + " " + o.display);
-    return Object.assign(o, { hay, hayC: compact(hay) });
+    const kind = o.type === "bot" ? "bot" : o.alias ? "alias" : "site";
+    const hay = normalize(o.name + " " + o.display + " " + KIND_WORDS[kind]);
+    return Object.assign(o, { hay, hayC: compact(hay), kind });
   };
   const ITEMS = [
     ...SITES.map((s) => makeItem({
@@ -530,6 +539,10 @@
 
   /* ---------- init ---------- */
   function init() {
+    /* a shared link can carry the search: ?q=mail */
+    const fromUrl = new URLSearchParams(location.search).get("q");
+    if (fromUrl) { $("#q").value = fromUrl.slice(0, 120); setQuery($("#q").value); }
+
     /* search */
     $("#q").addEventListener("input", (e) => setQuery(e.target.value));
     $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus(); });
