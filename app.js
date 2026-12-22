@@ -820,15 +820,18 @@
     $("#q").addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       e.preventDefault();
-      const first = $("#grid .card");
-      if (!first) { toast(t("empty.title"), "info"); return; }
-      first.focus({ preventScroll: true });
-      first.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+      /* ArrowUp lands on the last card, ArrowDown and Enter on the first */
+      const cards = $$("#grid .card");
+      const target = e.key === "ArrowUp" ? cards[cards.length - 1] : cards[0];
+      if (!target) { toast(t("empty.title"), "info"); return; }
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
     });
     $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus({ preventScroll: true }); });
     document.addEventListener("keydown", (e) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement.tagName);
-      if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+      /* e.code, not e.key: on a Persian layout the K key produces a different letter */
+      if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.code === "KeyK")) {
         e.preventDefault();
         /* with the drawer open, close it first, so a keyboard user is
            never stuck inside the menu when they ask for the search box */
