@@ -106,7 +106,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 - The list fades in on a filter or sort change, but stays still while you type: cards do not re-animate on every key, including a trailing space, so the text does not jump.
 - A skip link jumps straight to the list.
 - Every control has a visible focus ring, and filters expose `aria-pressed`.
-- Result changes are announced in a polite live region, but only when the result set changes. When the list is empty, the empty state says why: the search term, or the category.
+- Result changes are announced in a polite live region, but only when the result set changes. The announcement names the active search term and category. When the list is empty, the empty state (and the announcement) says why: the search term, the category, or both together.
 - The mobile menu has a dialog role, a name, and closes with `Esc` (focus returns to the button).
 - All animation is disabled when the system asks for reduced motion.
 - Text colors keep at least 4.5:1 contrast on the dark background.
@@ -221,7 +221,7 @@ python3 -m http.server 8000   # یا: npx serve .
 - فهرست با تغییر فیلتر یا مرتب‌سازی نرم ظاهر می‌شود، اما هنگام تایپ ثابت می‌ماند: کارت‌ها با هر کلید، حتی فاصله‌ی انتهایی، دوباره انیمیشن نمی‌خورند تا متن نپرد.
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.
 - همه‌ی کنترل‌ها حلقه‌ی فوکوس واضح دارند و فیلترها `aria-pressed` را نشان می‌دهند.
-- تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود. وقتی فهرست خالی است، حالت خالی دلیلش را می‌گوید: عبارت جستجو یا دسته.
+- تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود. اعلام، عبارت جستجو و دسته‌ی فعال را هم می‌گوید. وقتی فهرست خالی است، حالت خالی (و اعلام) دلیلش را می‌گوید: عبارت جستجو، دسته، یا هر دو با هم.
 - منوی موبایل نقش dialog و نام دارد و با `Esc` بسته می‌شود (فوکوس به دکمه برمی‌گردد).
 - همه‌ی انیمیشن‌ها با درخواست کاهش حرکت سیستم خاموش می‌شوند.
 - حقوق متن‌ها روی پس‌زمینه‌ی تیره حداقل کنتراست 4.5:1 دارند.

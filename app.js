@@ -119,6 +119,7 @@
       "empty.text": "عبارت جستجو یا فیلتر دسته‌بندی را تغییر بده.",
       "empty.reset": "پاک کردن جستجو و فیلتر",
       "empty.for": (q) => `چیزی برای «${q}» پیدا نشد.`,
+      "empty.forCat": (q) => `در این دسته چیزی برای «${q}» پیدا نشد.`,
       "empty.cat": "در این دسته موردی نیست.",
       "card.open": "باز کردن",
       "card.copy": "کپی",
@@ -223,6 +224,7 @@
       "empty.text": "Try a different search term or category filter.",
       "empty.reset": "Clear search and filters",
       "empty.for": (q) => `Nothing matches “${q}”.`,
+      "empty.forCat": (q) => `Nothing matches “${q}” in this category.`,
       "empty.cat": "Nothing in this category.",
       "card.open": "Open",
       "card.copy": "Copy",
@@ -487,6 +489,14 @@
     requestAnimationFrame(step);
   }
 
+  /* why the list is empty: the search term, the category, both, or nothing */
+  function emptyWhy() {
+    if (state.raw && state.cat !== "all") return t("empty.forCat", state.raw);
+    if (state.raw) return t("empty.for", state.raw);
+    if (state.cat !== "all") return t("empty.cat");
+    return "";
+  }
+
   /* the live region only changes when the result set changes,
      so typing does not re-announce on every key */
   let lastAnnounce = "";
@@ -505,7 +515,7 @@
     const sig = n + "|" + state.raw + "|" + state.cat + "|" + lang;
     if (sig !== lastAnnounce) {
       lastAnnounce = sig;
-      $("#announce").textContent = n === 0 ? t("empty.title") : t("res.count", n).replace(/<[^>]+>/g, "") + (state.raw ? " · " + t("res.search", state.raw) : "");
+      $("#announce").textContent = n === 0 ? emptyWhy() || t("empty.title") : t("res.count", n).replace(/<[^>]+>/g, "") + (state.raw ? " · " + t("res.search", state.raw) : "") + (state.cat !== "all" ? " · " + t("cat." + state.cat) : "");
     }
   }
 
@@ -545,8 +555,8 @@
     }
     renderResbar(list.length);
     $("#empty").classList.toggle("hidden", list.length !== 0);
-    /* say why the list is empty: the search term, the category, or nothing */
-    $("#empty-why").textContent = list.length ? "" : state.raw ? t("empty.for", state.raw) : state.cat !== "all" ? t("empty.cat") : "";
+    /* say why the list is empty: the search term, the category, both, or nothing */
+    $("#empty-why").textContent = list.length ? "" : emptyWhy();
     updateCatsMask();
   }
 
