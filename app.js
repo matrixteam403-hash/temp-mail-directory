@@ -642,6 +642,23 @@
     syncUrl("push");
   }
 
+  /* clear search, category and sort in one render and one history step,
+     instead of three renders and two pushes */
+  function clearAll() {
+    state.raw = ""; state.q = ""; state.cat = "all"; state.sort = "default";
+    $("#q").value = "";
+    $("#hd-search").classList.remove("has-value");
+    $("#q-clear").hidden = true;
+    $$("#cats .cat, #drawer-cats button").forEach((b) => {
+      const on = b.dataset.cat === "all";
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    $("#sort").value = "default";
+    render();
+    syncUrl("push");
+  }
+
   function setQuery(q, mode) {
     state.raw = q.trim();
     /* normalize the trimmed text, so the search words match state.raw exactly */
@@ -873,9 +890,10 @@
       const clear = e.target.closest("[data-clear]");
       if (clear) {
         const what = clear.dataset.clear;
-        if (what === "q" || what === "all") { $("#q").value = ""; setQuery(""); }
-        if (what === "cat" || what === "all") setCat("all");
-        if (what === "sort" || what === "all") setSort("default");
+        if (what === "all") clearAll();
+        else if (what === "q") { $("#q").value = ""; setQuery(""); }
+        else if (what === "cat") setCat("all");
+        else if (what === "sort") setSort("default");
         /* the chip that had focus is gone after render: move focus to a stable control */
         if (what === "cat") {
           const chip = $("#cats .cat.on");
@@ -957,7 +975,7 @@
 
     /* empty-state reset */
     /* clear everything: search, category and sort, back to the first view */
-    $("#empty-reset").addEventListener("click", () => { $("#q").value = ""; setQuery(""); setCat("all"); setSort("default"); $("#q").focus({ preventScroll: true }); });
+    $("#empty-reset").addEventListener("click", () => { clearAll(); $("#q").focus({ preventScroll: true }); });
 
     /* burger drawer */
     $("#burger").addEventListener("click", () => {
