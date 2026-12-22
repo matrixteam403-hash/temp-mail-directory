@@ -347,7 +347,7 @@
     it.alias;
 
   /* ---------- state ---------- */
-  const state = { q: "", qc: "", raw: "", cat: "all", sort: "default" };
+  const state = { q: "", raw: "", cat: "all", sort: "default" };
 
   /* ---------- card template ---------- */
   /* wrap the typed words in <mark>, so people see why a card matched.
@@ -409,9 +409,11 @@
 
   /* ---------- render ---------- */
   function visibleItems() {
-    const q = state.q, qc = state.qc;
+    /* every typed word must match (AND): "guerrilla mail" finds guerrillamail.com,
+       and each word may match in the plain text or in the compact form ("drop mail" -> dropmail) */
+    const words = state.q.split(" ").filter(Boolean);
     let list = ITEMS.filter((it) => inCat(it, state.cat) &&
-      (!q || it.hay.includes(q) || (qc && it.hayC.includes(qc))));
+      words.every((w) => it.hay.includes(w) || it.hayC.includes(compact(w))));
     if (state.sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
     if (state.sort === "za") list = [...list].sort((a, b) => b.name.localeCompare(a.name));
     if (state.sort === "popular") list = [...list].sort((a, b) => a.pop - b.pop || a.name.localeCompare(b.name));
@@ -556,7 +558,6 @@
   function setQuery(q, mode) {
     state.raw = q.trim();
     state.q = normalize(q);
-    state.qc = compact(state.q);
     $("#hd-search").classList.toggle("has-value", q.length > 0);
     $("#q-clear").hidden = q.length === 0;
     render();
@@ -687,13 +688,14 @@
     $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus(); });
     document.addEventListener("keydown", (e) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement.tagName);
-      if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+      if (((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && $("#drawer").classList.contains("hidden")) {
         e.preventDefault();
         $("#q").focus();
         $("#q").select();
       }
-      /* R: jump to a random service, unless a field or the drawer has the key */
-      if ((e.key === "r" || e.key === "R") && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && $("#drawer").classList.contains("hidden")) {
+      /* R: jump to a random service, unless a field or the drawer has the key.
+         e.code, not e.key: on a Persian layout the R key produces a different letter */
+      if (e.code === "KeyR" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && $("#drawer").classList.contains("hidden")) {
         e.preventDefault();
         randomPick(false);
       }
@@ -731,6 +733,9 @@
       }
       const catBtn = e.target.closest("[data-cat]");
       if (catBtn) {
+        /* footer links point at #logos: keep the click in JS, so the history
+           gets one entry from setCat, not a second one from the hash jump */
+        if (catBtn.closest(".ft-list")) e.preventDefault();
         setCat(catBtn.dataset.cat);
         setDrawer(false);
         if (catBtn.closest(".ft-list") || catBtn.closest(".drawer")) {

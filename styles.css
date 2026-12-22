@@ -347,8 +347,8 @@ button{cursor:pointer}
 .lang-btn:hover{color:var(--text);background:var(--surface-3)}
 .lang-btn[aria-pressed="true"],.lang-btn[aria-pressed="true"]:hover{background:var(--accent);color:var(--accent-ink)}
 
-:root{--fade-dir:to left}
-html[dir="ltr"]{--fade-dir:to right}
+:root{--fade-dir:to left;--so:right}
+html[dir="ltr"]{--fade-dir:to right;--so:left}
 
 /* English typography */
 html[lang="en"] body{line-height:1.65}
@@ -411,6 +411,8 @@ html[dir="ltr"] .select{background-position:right 10px center}
   .ft{margin-top:56px}
   .ft-grid{grid-template-columns:1fr;gap:26px;padding-top:38px}
   .fab{left:16px;bottom:16px;width:46px;height:46px}
+  /* keep the toast clear of the back-to-top button on small screens */
+  .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
 }
 @media (max-width:480px){
   .logo-txt small{display:none}
@@ -487,7 +489,7 @@ html[dir="ltr"] .select{background-position:right 10px center}
 
 /* --- toolbar --- */
 .gal-bar{position:sticky;top:calc(var(--hd) + 10px);z-index:20;backdrop-filter:saturate(1.3) blur(14px);-webkit-backdrop-filter:saturate(1.3) blur(14px);background:linear-gradient(145deg,rgba(24,26,31,.92),rgba(14,15,18,.92));box-shadow:0 14px 30px -24px rgba(0,0,0,.9)}
-.cat::after{content:"";position:absolute;inset-inline:10px;bottom:4px;height:2px;border-radius:2px;background:var(--accent-hi);transform:scaleX(0);transform-origin:var(--fade-dir,left);transition:transform .25s var(--ease)}
+.cat::after{content:"";position:absolute;inset-inline:10px;bottom:4px;height:2px;border-radius:2px;background:var(--accent-hi);transform:scaleX(0);transform-origin:var(--so,right);transition:transform .25s var(--ease)}
 .cat:hover::after{transform:scaleX(1)}
 .cat.on::after{display:none}
 .cat em{font-variant-numeric:tabular-nums}
@@ -686,7 +688,7 @@ html[dir="ltr"] .select{background-position:right 10px center}
   .wrap{max-width:1520px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
   .promo-body{max-width:760px}
-  .ft-top{grid-template-columns:1.6fr repeat(3,1fr)}
+  .ft-grid{grid-template-columns:1.6fr 1fr 1fr}
 }
 @media (min-width:2200px){
   .wrap{max-width:1680px}

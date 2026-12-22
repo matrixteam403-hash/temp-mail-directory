@@ -36,7 +36,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 - 📦 **PWA-ready**: web manifest, PNG/SVG icons and an Open Graph image
 - 🔎 **SEO**: canonical URL, Open Graph and Twitter tags, `WebSite` JSON-LD with a search action, and a bilingual title and description
 - 🎞 **Smooth motion**: floating hero art, slow orbit rings, card entrances, drawer open/close and toast pops, all switched off with `prefers-reduced-motion`
-- 🈶 **Friendly search**: matching ignores case, Arabic/Persian letter variants (ي/ی, ك/ک), ZWNJ and spaces, so `drop mail` finds `dropmail.me`
+- 🈶 **Friendly search**: matching ignores case, Arabic/Persian letter variants (ي/ی, ك/ک), ZWNJ and spaces, so `drop mail` finds `dropmail.me`. Every word must match (AND), and each word is highlighted separately, so `guerrilla mail` finds `guerrillamail.com`
 
 ### 📁 Files
 
@@ -90,7 +90,7 @@ Then open http://localhost:8000. A static server is enough; no install or build 
 | Key | Action |
 | --- | --- |
 | `/` or `Ctrl+K` (`Cmd+K`) | Jump to the search box |
-| `R` | Jump to a random service (the page does not scroll) |
+| `R` | Jump to a random service (the page does not scroll; works on any keyboard layout) |
 | `Esc` | Clear the search (also closes the menu) |
 | `Tab` | Move through cards and buttons |
 | `Enter` | Open the focused card or press the focused button |
@@ -146,7 +146,7 @@ MIT. See [`LICENSE`](LICENSE).
 - 📦 PWA-ready: `manifest.webmanifest` + آیکون‌های PNG/SVG + تصویر OG
 - 🔎 **سئو**: آدرس canonical، تگ‌های Open Graph و Twitter، داده‌ی ساخت‌یافته‌ی `WebSite` با اکشن جستجو، و عنوان و توضیح دوزبانه
 - 🎞 **انیمیشن نرم**: شنا کردن کارت‌های هیرو، چرخش آهسته‌ی مدارها، ورود کارت‌ها، باز و بسته شدن دراور و ظاهر شدن توست — همه با `prefers-reduced-motion` خاموش می‌شوند
-- 🈶 **جستجوی دوست‌دار**: تفاوت حروف بزرگ/کوچک، شکل‌های عربی/فارسی حروف (ي/ی، ك/ک)، نیم‌فاصله و فاصله‌ها نادیده گرفته می‌شوند؛ مثلاً «drop mail» سرویس `dropmail.me` را پیدا می‌کند
+- 🈶 **جستجوی دوست‌دار**: تفاوت حروف بزرگ/کوچک، شکل‌های عربی/فارسی حروف (ي/ی، ك/ک)، نیم‌فاصله و فاصله‌ها نادیده گرفته می‌شوند؛ مثلاً «drop mail» سرویس `dropmail.me` را پیدا می‌کند. همه‌ی کلمه‌ها باید تطبیق داشته باشند و هر کلمه جدا هایلایت می‌شود؛ مثلاً «guerrilla mail» سرویس `guerrillamail.com` را پیدا می‌کند
 - 🔗 **لینک جستجو**: با `?q=mail` صفحه با جستجوی آماده باز می‌شود و در حین تایپ آدرس به‌روز می‌ماند
 
 ## 📁 ساختار فایل‌ها
@@ -205,7 +205,7 @@ python3 -m http.server 8000   # یا: npx serve .
 | کلید | کار |
 | --- | --- |
 | `/` یا `Ctrl+K` (`Cmd+K`) | رفتن به جعبه‌ی جستجو |
-| `R` | رفتن به یک سرویس تصادفی (صفحه جابه‌جا نمی‌شود) |
+| `R` | رفتن به یک سرویس تصادفی (صفحه جابه‌جا نمی‌شود؛ روی هر چیدمان کیبوردی، حتی فارسی، کار می‌کند) |
 | `Esc` | پاک کردن جستجو (و بستن منو) |
 | `Tab` | جابه‌جایی بین کارت‌ها و دکمه‌ها |
 | `Enter` | باز کردن کارت یا فشردن دکمه‌ی فوکوس‌شده |
