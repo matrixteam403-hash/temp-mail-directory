@@ -435,6 +435,11 @@
       bots: ITEMS.filter((i) => i.type === "bot").length,
       alias: ITEMS.filter((i) => i.alias).length
     };
+    /* rebuilding the chips drops keyboard focus: remember which one had it */
+    const focusEl = document.activeElement;
+    const focusCat = focusEl && focusEl.closest ? focusEl.closest("#cats .cat, #drawer-cats button") : null;
+    const focusKey = focusCat ? focusCat.dataset.cat : null;
+    const focusDrawer = !!(focusCat && focusCat.closest("#drawer-cats"));
     $("#cats").innerHTML = CATS.map((c) => `
       <button class="cat${state.cat === c.key ? " on" : ""}" data-cat="${c.key}"
               aria-pressed="${state.cat === c.key}" type="button">
@@ -444,16 +449,40 @@
       <button class="${state.cat === c.key ? "on" : ""}" data-cat="${c.key}" aria-pressed="${state.cat === c.key}" type="button">
         ${t("cat." + c.key)}<em>${nf(counts[c.key])}</em>
       </button>`).join("");
+    if (focusKey) {
+      const again = (focusDrawer ? $("#drawer-cats") : $("#cats"))?.querySelector(`[data-cat="${focusKey}"]`);
+      if (again) again.focus({ preventScroll: true });
+    }
     /* hero / footer counters: always filled from the live data arrays */
     const setText = (sel, v) => { const el = $(sel); if (el) el.textContent = v; };
-    setText("#chip-all", nf(counts.all));
-    setText("#chip-sites", nf(counts.sites));
-    setText("#chip-bots", nf(counts.bots));
-    setText("#chip-alias", nf(counts.alias));
+    /* the hero numbers count up once on first load, then set directly */
+    if (!statsCounted) {
+      statsCounted = true;
+      [["#chip-all", counts.all], ["#chip-sites", counts.sites], ["#chip-bots", counts.bots], ["#chip-alias", counts.alias]]
+        .forEach(([sel, target]) => countUp($(sel), target));
+    } else {
+      setText("#chip-all", nf(counts.all));
+      setText("#chip-sites", nf(counts.sites));
+      setText("#chip-bots", nf(counts.bots));
+      setText("#chip-alias", nf(counts.alias));
+    }
     setText("#ft-all", nf(counts.all));
     setText("#ft-sites", nf(counts.sites));
     setText("#ft-bots", nf(counts.bots));
     setText("#ft-alias", nf(counts.alias));
+  }
+
+  let statsCounted = false;
+  function countUp(el, target) {
+    if (!el) return;
+    if (reducedMotion || target <= 0) { el.textContent = nf(target); return; }
+    const t0 = performance.now(), dur = 700;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      el.textContent = nf(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   /* the live region only changes when the result set changes,

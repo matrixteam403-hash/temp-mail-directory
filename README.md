@@ -26,7 +26,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 - 🎲 **Random pick** with a highlight, smooth scrolling and focus that moves to the picked card
 - 🖼 **Real site logos** (favicons) with a letter fallback
 - 🌐 **Persian (RTL) and English (LTR)** interface, with your choice remembered and `?lang=en` support
-- 🔢 **Live counters** for sites, bots, aliases and the total, filled from the data arrays (no hard-coded zeros)
+- 🔢 **Live counters** for sites, bots, aliases and the total, filled from the data arrays (no hard-coded zeros); the hero numbers count up once on first load
 - 🟡 **Amber security note**, 3-step intro cards and a gradient hero with tilted icon cards, a Matrix Team eyebrow chip and live stats
 - 🧭 **Sticky toolbar** on desktop, so the filters and sort stay in reach while you scroll the list
 - ✨ **Polished cards**: hover/focus glow, a top light line, a pulsing highlight for random picks and tabular numbers
@@ -102,7 +102,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 ### ♿ Accessibility notes
 
 - The search box opens with `/` or `Ctrl+K` (also `Cmd+K`), and `Esc` clears it.
-- Keyboard focus stays on the same card and the same control inside it (for example, the Copy button) when the list is redrawn by a filter or a new search.
+- Keyboard focus stays on the same card and the same control inside it (for example, the Copy button) when the list is redrawn by a filter or a new search, and on the same category chip when the language changes.
 - The list fades in on a filter or sort change, but stays still while you type: cards do not re-animate on every key, so the text does not jump.
 - A skip link jumps straight to the list.
 - Every control has a visible focus ring, and filters expose `aria-pressed`.
@@ -142,7 +142,7 @@ MIT. See [`LICENSE`](LICENSE).
 - 🎨 ظاهر تازه‌تر: گلو و نور بالای کارت‌ها، نوار ابزار چسبان در دسکتاپ، چیپ «MATRIX TEAM» در هیرو و ریتم یکدست بخش‌ها
 - 🔤 فونت **وزیرمتن محلی** در دو زیرمجموعه‌ی سبک‌تر (خط فارسی + لاتین، با لایسنس OFL) — بدون CDN خارجی
 - 🌐 **زبان**: فارسی (RTL) و انگلیسی (LTR)؛ با دکمه‌ی **FA / EN** در هدر عوض می‌شود (انتخاب شما ذخیره می‌شود، و `?lang=en` هم مستقیم انگلیسی را باز می‌کند)
-- 🔢 شمارنده‌ها (سایت‌ها، ربات‌ها، مستعار و مجموع) در هیرو و فوتر از داده‌های زنده پر می‌شوند
+- 🔢 شمارنده‌ها (سایت‌ها، ربات‌ها، مستعار و مجموع) در هیرو و فوتر از داده‌های زنده پر می‌شوند؛ عددهای هیرو فقط در بارگذاری اول شمارش می‌شوند
 - 📦 PWA-ready: `manifest.webmanifest` + آیکون‌های PNG/SVG + تصویر OG
 - 🔎 **سئو**: آدرس canonical، تگ‌های Open Graph و Twitter، داده‌ی ساخت‌یافته‌ی `WebSite` با اکشن جستجو، و عنوان و توضیح دوزبانه
 - 🎞 **انیمیشن نرم**: شنا کردن کارت‌های هیرو، چرخش آهسته‌ی مدارها، ورود کارت‌ها، باز و بسته شدن دراور و ظاهر شدن توست — همه با `prefers-reduced-motion` خاموش می‌شوند
@@ -217,7 +217,7 @@ python3 -m http.server 8000   # یا: npx serve .
 ## ♿ نکات دسترس‌پذیری
 
 - جعبه‌ی جستجو با `/` یا `Ctrl+K` (و `Cmd+K`) باز می‌شود و `Esc` آن را پاک می‌کند.
-- وقتی فیلتر یا جستجوی تازه فهرست را دوباره می‌سازد، فوکوس کیبورد روی همان کارت و همان کنترل داخل آن (مثلاً دکمه‌ی کپی) می‌ماند.
+- وقتی فیلتر یا جستجوی تازه فهرست را دوباره می‌سازد، فوکوس کیبورد روی همان کارت و همان کنترل داخل آن (مثلاً دکمه‌ی کپی) می‌ماند و هنگام تغییر زبان روی همان چیپ دسته می‌ماند.
 - فهرست با تغییر فیلتر یا مرتب‌سازی نرم ظاهر می‌شود، اما هنگام تایپ ثابت می‌ماند: کارت‌ها با هر کلید دوباره انیمیشن نمی‌خورند تا متن نپرد.
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.
 - همه‌ی کنترل‌ها حلقه‌ی فوکوس واضح دارند و فیلترها `aria-pressed` را نشان می‌دهند.
