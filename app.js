@@ -764,7 +764,7 @@
     } catch (_) { /* history unavailable */ }
   }
 
-  function applyLang(next, persist) {
+  function applyLang(next, persist, renderList = true) {
     lang = LANGS.includes(next) ? next : "fa";
     const root = document.documentElement;
     root.lang = lang;
@@ -797,7 +797,8 @@
     if (persist) persistLang();
 
     renderCats();
-    render();
+    /* on first load applyUrlState renders right after, so do not render twice */
+    if (renderList) render();
   }
 
   /* ?lang=en wins, then the saved choice, then Persian */
@@ -1045,9 +1046,13 @@
        ring and the button must refresh even when the page does not scroll */
     window.addEventListener("resize", onScroll, { passive: true });
     onScroll();
-    fab.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" }));
+    fab.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+      /* the button hides at the top: move focus to the search box instead of the body */
+      $("#q").focus({ preventScroll: true });
+    });
 
-    applyLang(initialLang(), false);
+    applyLang(initialLang(), false, false);
 
     /* a shared link can carry the search, filter and sort: ?q=mail&cat=sites */
     applyUrlState();
