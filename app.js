@@ -673,7 +673,12 @@
     setMeta('meta[property="og:locale"]', lang === "fa" ? "fa_IR" : "en_US");
 
     $$(".lang-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-    setDrawer(!$("#drawer").classList.contains("hidden"));
+    /* only refresh the burger state here: setDrawer(true) would steal the
+       focus from the language button back into the open drawer */
+    const drawerOpen = !$("#drawer").classList.contains("hidden");
+    const burger = $("#burger");
+    burger.setAttribute("aria-expanded", String(drawerOpen));
+    burger.setAttribute("aria-label", t(drawerOpen ? "menu.close" : "menu.open"));
 
     if (persist) persistLang();
 
@@ -696,10 +701,10 @@
   function init() {
     /* search */
     $("#q").addEventListener("input", (e) => setQuery(e.target.value));
-    /* Enter (or ArrowDown) jumps to the first result, so typing a name
+    /* Enter (or an arrow key) jumps to the first result, so typing a name
        and pressing Enter lands on the card instead of doing nothing */
     $("#q").addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" && e.key !== "ArrowDown") return;
+      if (e.key !== "Enter" && e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       e.preventDefault();
       const first = $("#grid .card");
       if (!first) return;
@@ -814,11 +819,15 @@
     /* random pick from the items that are really on screen,
        so it never jumps to a card that a filter hid.
        scroll: false when the key R ran it and the page must not move */
+    let lastPickId = null;
     const randomPick = (scroll = true) => {
       $$(".card.hl").forEach((c) => c.classList.remove("hl"));
       const cards = $$("#grid .card").filter((c) => c.offsetParent !== null && c.getBoundingClientRect().width > 0);
       if (!cards.length) { toast(t("toast.clearFirst"), "info"); return; }
-      const card = cards[Math.floor(Math.random() * cards.length)];
+      /* never pick the same card twice in a row when there is a choice */
+      const pool = cards.length > 1 ? cards.filter((c) => c.dataset.id !== String(lastPickId)) : cards;
+      const card = pool[Math.floor(Math.random() * pool.length)];
+      lastPickId = card.dataset.id;
       card.focus({ preventScroll: true });
       /* restart the pulse even when the same card is picked twice */
       card.classList.remove("hl");
