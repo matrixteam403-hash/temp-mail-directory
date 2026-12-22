@@ -708,6 +708,8 @@
     sortDir = order.indexOf(nextSort) > order.indexOf(state.sort) ? 1 : order.indexOf(nextSort) < order.indexOf(state.sort) ? -1 : 0;
     state.sort = nextSort;
     $("#sort").value = state.sort;
+    /* always write the URL value, even while the box has focus: back/forward
+       must win over a half-typed query */
     $("#q").value = q.slice(0, 120);
     setQuery($("#q").value, "silent");
     /* a shared link longer than the input limit, with only spaces, or with
@@ -1063,6 +1065,7 @@
       window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
       /* the button hides at the top: move focus to the search box instead of the body */
       $("#q").focus({ preventScroll: true });
+      $("#q").select();
     });
 
     applyLang(initialLang(), false, false);

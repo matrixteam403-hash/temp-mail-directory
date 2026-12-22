@@ -113,7 +113,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 - A skip link jumps straight to the list.
 - Every control has a visible focus ring, and filters expose `aria-pressed`.
 - The search box has a proper accessible name, and each card's Open button names the card, so screen readers say which service it opens.
-- The back-to-top button gives up focus when it hides, instead of leaving focus on an invisible control, and moves focus to the search box when clicked.
+- The back-to-top button gives up focus when it hides, instead of leaving focus on an invisible control, and moves focus to the search box (selecting its text) when clicked. Back and forward always restore the search box value from the URL, even while it has focus.
 - Widening the window past the mobile layout closes an open menu and moves focus to the first visible nav link, not the hidden menu button.
 - A toast repeats its message to screen readers even when the same message appears twice in a row, and the latest message always wins.
 - Result changes are announced in a polite live region, but only when the result set changes. The announcement names the active search term, category and sort order. The results bar shows a chip for each active filter, including the sort, so any of them can be cleared in one click. When the list is empty, the empty state (and the announcement) says why: the search term, the category, or both together.
@@ -239,7 +239,7 @@ python3 -m http.server 8000   # یا: npx serve .
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.
 - همه‌ی کنترل‌ها حلقه‌ی فوکوس واضح دارند و فیلترها `aria-pressed` را نشان می‌دهند.
 - جعبه‌ی جستجو نام صوتیِ درست دارد و دکمه‌ی «باز کردن» هر کارت، نام آن کارت را هم می‌گوید تا اسکرین‌ریدر بداند کدام سرویس باز می‌شود.
-- دکمه‌ی بازگشت به بالا، وقتی پنهان می‌شود فوکوس را رها می‌کند تا فوکوس روی یک کنترل نامرئی نماند و با کلیک، فوکوس را به جعبه‌ی جستجو می‌برد.
+- دکمه‌ی بازگشت به بالا، وقتی پنهان می‌شود فوکوس را رها می‌کند تا فوکوس روی یک کنترل نامرئی نماند و با کلیک، فوکوس را به جعبه‌ی جستجو می‌برد و متن آن را انتخاب می‌کند. دکمه‌های جلو و عقب همیشه مقدار جعبه‌ی جستجو را از URL برمی‌گردانند، حتی وقتی جعبه فوکوس دارد.
 - بزرگ کردن پنجره از چیدمان موبایل، منوی باز را می‌بندد و فوکوس را به اولین پیوند قابل‌مشاهده‌ی ناوبری می‌برد، نه دکمه‌ی پنهان منو.
 - توست، حتی وقتی پیام یکسانی پشت سر هم تکرار می‌شود، آن را دوباره برای اسکرین‌ریدر اعلام می‌کند و آخرین پیام همیشه برنده است.
 - تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود. اعلام، عبارت جستجو، دسته‌ی فعال و ترتیب مرتب‌سازی را هم می‌گوید. نوار نتایج برای هر فیلتر فعال، از جمله مرتب‌سازی، یک چیپ نشان می‌دهد تا با یک کلیک پاک شود. وقتی فهرست خالی است، حالت خالی (و اعلام) دلیلش را می‌گوید: عبارت جستجو، دسته، یا هر دو با هم.
