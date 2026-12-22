@@ -631,6 +631,7 @@
   }
 
   function setSort(v) {
+    if (!["default", "az", "za", "popular"].includes(v)) return;
     if (state.sort === v) { $("#sort").value = v; return; }
     const order = ["default", "popular", "az", "za"];
     const from = order.indexOf(state.sort), to = order.indexOf(v);
@@ -911,7 +912,8 @@
        scroll: false when the key R ran it and the page must not move */
     let lastPickId = null;
     const randomPick = (scroll = true) => {
-      $$(".card.hl").forEach((c) => c.classList.remove("hl"));
+      /* a stale timer must not cut the fresh pulse short */
+      $$(".card.hl").forEach((c) => { clearTimeout(c._hlTimer); c.classList.remove("hl"); });
       const cards = $$("#grid .card").filter((c) => c.offsetParent !== null && c.getBoundingClientRect().width > 0);
       if (!cards.length) { toast(t("toast.clearFirst"), "info"); return; }
       /* never pick the same card twice in a row when there is a choice */
