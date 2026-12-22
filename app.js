@@ -508,7 +508,10 @@
   }
 
   let sortDir = 0;
-  let lastRenderedQ = null;
+  /* set by the input listener, read by render: a trailing space changes
+     the input but not the trimmed query, so comparing state.raw alone
+     would replay the list fade mid-typing */
+  let pendingTyped = false;
   function render() {
     const list = visibleItems();
     const grid = $("#grid");
@@ -519,10 +522,9 @@
     const focusCopy = focused && document.activeElement.hasAttribute && document.activeElement.hasAttribute("data-copy")
       ? document.activeElement.dataset.copy : null;
     const focusOpen = !!(focused && document.activeElement.matches && document.activeElement.matches(".quick a"));
-    /* the list fades in on a filter change; while typing it must stay still,
-       and typing means the search text changed in this render */
-    const typing = state.raw !== lastRenderedQ;
-    lastRenderedQ = state.raw;
+    /* the list fades in on a filter change; while typing it must stay still */
+    const typing = pendingTyped;
+    pendingTyped = false;
     grid.innerHTML = list.map((it, i) => cardHTML(it, i)).join("");
     /* while typing, the rebuilt cards must not replay their entrance, or the list jumps on every key */
     grid.classList.toggle("typing", typing);
@@ -733,7 +735,7 @@
   /* ---------- init ---------- */
   function init() {
     /* search */
-    $("#q").addEventListener("input", (e) => setQuery(e.target.value));
+    $("#q").addEventListener("input", (e) => { pendingTyped = true; setQuery(e.target.value); });
     /* Enter (or an arrow key) jumps to the first result, so typing a name
        and pressing Enter lands on the card instead of doing nothing */
     $("#q").addEventListener("keydown", (e) => {
@@ -914,6 +916,8 @@
     /* category scroller fade */
     $("#cats").addEventListener("scroll", updateCatsMask, { passive: true });
     window.addEventListener("resize", updateCatsMask, { passive: true });
+    /* chip widths change when the web font arrives: refresh the fade then */
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateCatsMask).catch(() => {});
 
     /* header shadow + back-to-top fab */
     const hd = $("#hd"), fab = $("#to-top"), ring = $(".fab-ring circle");
