@@ -720,6 +720,8 @@
     if (p.get("lang") === "fa") {
       try { const u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u); } catch (_) { /* history unavailable */ }
     }
+    /* remember the URL language for next visit, so reload keeps it */
+    try { localStorage.setItem(STORE_KEY, lang); } catch (_) { /* storage unavailable */ }
     $$("#cats .cat, #drawer-cats button").forEach((b) => {
       const on = b.dataset.cat === state.cat;
       b.classList.toggle("on", on);
