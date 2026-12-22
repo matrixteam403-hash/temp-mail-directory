@@ -641,7 +641,8 @@
 
   function setQuery(q, mode) {
     state.raw = q.trim();
-    state.q = normalize(q);
+    /* normalize the trimmed text, so the search words match state.raw exactly */
+    state.q = normalize(state.raw);
     /* a lone space is not a search: judge by the trimmed text, not the raw input */
     $("#hd-search").classList.toggle("has-value", state.raw.length > 0);
     $("#q-clear").hidden = state.raw.length === 0;
@@ -660,7 +661,7 @@
       const next = u.pathname + u.search + u.hash;
       if (next === location.pathname + location.search + location.hash) return;
       /* a filter change is a step worth remembering; typing just updates the current entry */
-      if (mode === "push") history.pushState(null, "", u);
+      if (mode === "push") history.pushState(history.state, "", u);
       else history.replaceState(history.state, "", u);
     } catch (_) { /* history unavailable */ }
   }
@@ -678,8 +679,8 @@
     $("#sort").value = state.sort;
     $("#q").value = q.slice(0, 120);
     setQuery($("#q").value, "silent");
-    /* a shared link longer than the input limit is trimmed in the URL too */
-    if (q.length > 120) syncUrl();
+    /* a shared link longer than the input limit, or with only spaces, is cleaned in the URL too */
+    if (q.length > 120 || q.trim() !== q) syncUrl();
     $$("#cats .cat, #drawer-cats button").forEach((b) => {
       const on = b.dataset.cat === state.cat;
       b.classList.toggle("on", on);
