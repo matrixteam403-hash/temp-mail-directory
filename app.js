@@ -385,7 +385,7 @@
     const figure = it.type === "bot"
       ? `<svg class="bot-ic" aria-hidden="true"><use href="#i-bot"/></svg>`
       : `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(it.host)}&sz=128" alt="${esc(t("card.logoAlt", it.host))}" loading="lazy" decoding="async" data-letter="${esc(it.host[0].toUpperCase())}">`;
-    return `<article class="card" data-id="${it.id}" data-name="${esc(it.display)}" data-k="${esc(it.name.toLowerCase())}" tabindex="-1" style="animation-delay:${Math.min(i * 12, 360)}ms">
+    return `<article class="card" data-id="${it.id}" data-name="${esc(it.display)}" tabindex="-1" style="animation-delay:${Math.min(i * 12, 360)}ms">
       <a class="card-link" href="${it.href}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("card.openAria", it.display))}"></a>
       <div class="tile ld">${figure}</div>
       <div class="quick">
@@ -540,6 +540,9 @@
     const focusCopy = focused && document.activeElement.hasAttribute && document.activeElement.hasAttribute("data-copy")
       ? document.activeElement.dataset.copy : null;
     const focusOpen = !!(focused && document.activeElement.matches && document.activeElement.matches(".quick a"));
+    /* the stretched card link covers the whole card: remember it too, so a
+       redraw returns focus to the link, not just to the card */
+    const focusLink = !!(focused && document.activeElement.matches && document.activeElement.matches(".card-link"));
     /* the list fades in on a filter change; while typing it must stay still */
     const typing = pendingTyped;
     pendingTyped = false;
@@ -552,10 +555,13 @@
     /* a new sort order slides in from the side it moved toward */
     if (sortDir) grid.classList.add(sortDir === 1 ? "from-down" : "from-up");
     sortDir = 0;
+    /* a redraw drops any random-pick pulse from the previous list */
+    grid.querySelectorAll(".card.hl").forEach((c) => c.classList.remove("hl"));
     if (focusId) {
       const again = grid.querySelector(`.card[data-id="${focusId}"]`);
       const target = focusCopy && again ? again.querySelector(`[data-copy="${CSS.escape(focusCopy)}"]`)
-        : focusOpen && again ? again.querySelector(".quick a") : again;
+        : focusOpen && again ? again.querySelector(".quick a")
+        : focusLink && again ? again.querySelector(".card-link") : again;
       if (target) target.focus({ preventScroll: true });
       else if (document.activeElement === document.body) $("#q").focus({ preventScroll: true });
     }
