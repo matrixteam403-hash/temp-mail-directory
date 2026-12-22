@@ -518,7 +518,10 @@
         <button type="button" data-clear="sort" aria-label="${esc(t("res.clearSort"))}">${icon("i-x")}</button></span>`);
     }
     if (state.raw || state.cat !== "all" || state.sort !== "default") parts.push(`<button class="linkish" type="button" data-clear="all">${t("res.clearAll")}</button>`);
+    /* rebuilding the bar drops focus: remember which clear button had it */
+    const resFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#resbar [data-clear]") ? document.activeElement.dataset.clear : null;
     $("#resbar").innerHTML = parts.join(" ");
+    if (resFocus) { const again = $(`#resbar [data-clear="${resFocus}"]`); if (again) again.focus({ preventScroll: true }); }
     const sig = n + "|" + state.raw + "|" + state.cat + "|" + state.sort + "|" + lang;
     if (sig !== lastAnnounce) {
       lastAnnounce = sig;
@@ -953,8 +956,10 @@
       $$(".card.hl").forEach((c) => { clearTimeout(c._hlTimer); c.classList.remove("hl"); });
       const cards = $$("#grid .card").filter((c) => c.offsetParent !== null && c.getBoundingClientRect().width > 0);
       if (!cards.length) { toast(t("toast.clearFirst"), "info"); return; }
-      /* never pick the same card twice in a row when there is a choice */
-      const pool = cards.length > 1 ? cards.filter((c) => c.dataset.id !== String(lastPickId)) : cards;
+      /* never pick the same card twice in a row when there is a choice;
+         if the last pick is gone (filter changed), use the whole list */
+      const filtered = cards.filter((c) => c.dataset.id !== String(lastPickId));
+      const pool = cards.length > 1 && filtered.length ? filtered : cards;
       const card = pool[Math.floor(Math.random() * pool.length)];
       lastPickId = card.dataset.id;
       card.focus({ preventScroll: true });
