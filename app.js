@@ -709,8 +709,9 @@
     state.sort = nextSort;
     $("#sort").value = state.sort;
     /* always write the URL value, even while the box has focus: back/forward
-       must win over a half-typed query */
-    $("#q").value = q.slice(0, 120);
+       must win over a half-typed query; trim first, so a spaces-only link
+       does not leave stray spaces in the box */
+    $("#q").value = q.trim().slice(0, 120);
     setQuery($("#q").value, "silent");
     /* a shared link longer than the input limit, with only spaces, or with
        an unknown category or sort is cleaned in the URL too */
