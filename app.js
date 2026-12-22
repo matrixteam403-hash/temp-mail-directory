@@ -292,7 +292,7 @@
   const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
   const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
   const normalize = (s) => String(s).normalize("NFKC").toLowerCase()
-    .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/[أإآٱ]/g, "ا")
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/[أإآٱ]/g, "ا").replace(/ؤ/g, "و").replace(/ئ/g, "ی")
     .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
     .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
     .replace(/[\u200c\u200d\u200e\u200f\u0640\u00ad]/g, "")
@@ -672,6 +672,8 @@
     $("#sort").value = state.sort;
     $("#q").value = q.slice(0, 120);
     setQuery($("#q").value, "silent");
+    /* a shared link longer than the input limit is trimmed in the URL too */
+    if (q.length > 120) syncUrl();
     $$("#cats .cat, #drawer-cats button").forEach((b) => {
       const on = b.dataset.cat === state.cat;
       b.classList.toggle("on", on);
@@ -779,7 +781,7 @@
       if (e.key !== "Enter" && e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       e.preventDefault();
       const first = $("#grid .card");
-      if (!first) return;
+      if (!first) { toast(t("empty.title"), "info"); return; }
       first.focus({ preventScroll: true });
       first.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
     });
