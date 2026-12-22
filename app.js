@@ -816,6 +816,10 @@
   function init() {
     /* search */
     $("#q").addEventListener("input", (e) => { pendingTyped = true; setQuery(e.target.value); });
+    /* leaving the box with stray spaces cleans them up in place */
+    $("#q").addEventListener("blur", () => {
+      if ($("#q").value.trim() !== $("#q").value) { $("#q").value = $("#q").value.trim(); setQuery($("#q").value); }
+    });
     /* Enter (or an arrow key) jumps to the first result, so typing a name
        and pressing Enter lands on the card instead of doing nothing */
     $("#q").addEventListener("keydown", (e) => {
@@ -931,8 +935,10 @@
        the language switch only replaceStates, so without this the URL
        would show ?lang=en while the page stayed in Persian */
     window.addEventListener("popstate", () => {
+      /* a missing lang means Persian: persistLang deletes it for fa */
       const l = new URLSearchParams(location.search).get("lang");
-      if (LANGS.includes(l) && l !== lang) applyLang(l, false);
+      const next = LANGS.includes(l) ? l : "fa";
+      if (next !== lang) applyLang(next, false);
       applyUrlState();
     });
 
