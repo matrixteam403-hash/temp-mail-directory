@@ -714,8 +714,12 @@
     $("#q").value = q.trim().slice(0, 120);
     setQuery($("#q").value, "silent");
     /* a shared link longer than the input limit, with only spaces, or with
-       an unknown category or sort is cleaned in the URL too */
+       an unknown category or sort is cleaned in the URL too; the default
+       Persian needs no lang parameter, just like persistLang writes it */
     if (q.length > 120 || q.trim() !== q || !["all", "sites", "bots", "alias"].includes(cat) || !["default", "az", "za", "popular"].includes(sort)) syncUrl();
+    if (p.get("lang") === "fa") {
+      try { const u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u); } catch (_) { /* history unavailable */ }
+    }
     $$("#cats .cat, #drawer-cats button").forEach((b) => {
       const on = b.dataset.cat === state.cat;
       b.classList.toggle("on", on);
