@@ -613,6 +613,17 @@
     syncUrl("push");
   }
 
+  function setSort(v) {
+    if (state.sort === v) { $("#sort").value = v; return; }
+    const order = ["default", "popular", "az", "za"];
+    const from = order.indexOf(state.sort), to = order.indexOf(v);
+    sortDir = to > from ? 1 : to < from ? -1 : 0;
+    state.sort = v;
+    $("#sort").value = v;
+    render();
+    syncUrl("push");
+  }
+
   function setQuery(q, mode) {
     state.raw = q.trim();
     state.q = normalize(q);
@@ -832,6 +843,7 @@
         const what = clear.dataset.clear;
         if (what === "q" || what === "all") { $("#q").value = ""; setQuery(""); }
         if (what === "cat" || what === "all") setCat("all");
+        if (what === "all") setSort("default");
         /* the chip that had focus is gone after render: move focus to a stable control */
         if (what === "cat") {
           const chip = $("#cats .cat.on");
@@ -855,14 +867,7 @@
     });
 
     /* sort */
-    $("#sort").addEventListener("change", (e) => {
-      const order = ["default", "popular", "az", "za"];
-      const from = order.indexOf(state.sort), to = order.indexOf(e.target.value);
-      sortDir = to > from ? 1 : to < from ? -1 : 0;
-      state.sort = e.target.value;
-      render();
-      syncUrl("push");
-    });
+    $("#sort").addEventListener("change", (e) => setSort(e.target.value));
 
     /* back/forward restores the search, filter, sort and language:
        the language switch only replaceStates, so without this the URL
@@ -890,7 +895,13 @@
       card.classList.remove("hl");
       void card.offsetWidth;
       card.classList.add("hl");
-      if (scroll) card.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+      if (scroll) {
+        card.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+      } else {
+        /* R must not move the page, but the focused card must be visible */
+        const r = card.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) card.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+      }
       toast(t("toast.random", card.dataset.name));
       clearTimeout(card._hlTimer);
       card._hlTimer = setTimeout(() => card.classList.remove("hl"), 3400);
@@ -906,7 +917,8 @@
     });
 
     /* empty-state reset */
-    $("#empty-reset").addEventListener("click", () => { $("#q").value = ""; setQuery(""); setCat("all"); $("#q").focus({ preventScroll: true }); });
+    /* clear everything: search, category and sort, back to the first view */
+    $("#empty-reset").addEventListener("click", () => { $("#q").value = ""; setQuery(""); setCat("all"); setSort("default"); $("#q").focus({ preventScroll: true }); });
 
     /* burger drawer */
     $("#burger").addEventListener("click", () => {
