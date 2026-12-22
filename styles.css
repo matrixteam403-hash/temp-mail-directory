@@ -380,6 +380,8 @@ html[dir="ltr"] .select{background-position:right 10px center}
   .hs-kbd{display:none}
   .hd-search input{padding-inline:42px 44px}
   html{scroll-padding-top:132px}
+  /* the header wraps to two rows here, so the drawer must leave room for the real header, not the 64px var */
+  .drawer{max-height:calc(100dvh - 132px)}
   .ft-grid{grid-template-columns:1fr 1fr}
   .ft-brand{grid-column:1/-1}
 }
@@ -750,6 +752,13 @@ html[dir="ltr"] .select{background-position:right 10px center}
 .empty-why:empty{display:none}
 
 /* --- small polish --- */
+/* typing rebuilds the grid on every key: keep the cards still, or the entrance stagger replays and the list jumps */
+#grid.typing .card{animation:none}
+@media (max-width:720px){
+  /* the scaled stage is centred with a fixed -155px margin, so it must stay exactly 310px square;
+     the 1180px rule above would shrink it and clip the edge art on narrow phones */
+  .art-stage{width:310px;height:310px;max-width:none}
+}
 .select{min-height:38px}
 .gal-bar .select{max-width:100%}
 @media (max-width:380px){

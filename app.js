@@ -491,6 +491,8 @@
     const typing = state.raw !== lastRenderedQ;
     lastRenderedQ = state.raw;
     grid.innerHTML = list.map((it, i) => cardHTML(it, i)).join("");
+    /* while typing, the rebuilt cards must not replay their entrance, or the list jumps on every key */
+    grid.classList.toggle("typing", typing);
     grid.classList.remove("refreshed", "from-up", "from-down");
     if (!typing) void grid.offsetWidth; /* restart the short fade so a new list does not pop in */
     if (!typing) grid.classList.add("refreshed");
@@ -516,6 +518,9 @@
     const ic = $("#toast-ic use");
     if (ic) ic.setAttribute("href", kind === "info" ? "#i-info" : "#i-check");
     const tEl = $("#toast");
+    /* restart the pop even when a second message arrives before the first one fades */
+    tEl.classList.remove("show");
+    void tEl.offsetWidth;
     tEl.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => tEl.classList.remove("show"), 1900);
@@ -558,8 +563,9 @@
   function setQuery(q, mode) {
     state.raw = q.trim();
     state.q = normalize(q);
-    $("#hd-search").classList.toggle("has-value", q.length > 0);
-    $("#q-clear").hidden = q.length === 0;
+    /* a lone space is not a search: judge by the trimmed text, not the raw input */
+    $("#hd-search").classList.toggle("has-value", state.raw.length > 0);
+    $("#q-clear").hidden = state.raw.length === 0;
     render();
     if (mode !== "silent") syncUrl();
   }
@@ -594,7 +600,7 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
     });
-    render();
+    /* setQuery above already rendered once; a second render here only doubled the work */
   }
 
   /* ---------- drawer ---------- */
