@@ -714,6 +714,9 @@
       const first = drawer.querySelector(FOCUSABLE);
       if (first) first.focus({ preventScroll: true });
     } else if (!drawer.classList.contains("hidden") && !reducedMotion) {
+      /* focus inside the panel would fall to the body when it hides:
+         return it to the burger now, before the animation ends */
+      if (drawer.contains(document.activeElement)) burger.focus({ preventScroll: true });
       /* play the short close animation, then hide */
       drawer.classList.add("closing");
       drawerTimer = setTimeout(() => { drawer.classList.add("hidden"); drawer.classList.remove("closing"); }, 160);
@@ -960,6 +963,9 @@
     document.addEventListener("click", (e) => {
       if ($("#drawer").classList.contains("hidden")) return;
       if (e.target.closest("#hd")) return;
+      /* clicks inside the panel belong to it: the chip handler already
+         moves focus, so do not steal it back to the burger */
+      if (e.target.closest("#drawer")) return;
       setDrawer(false);
       $("#burger").focus({ preventScroll: true });
     });
