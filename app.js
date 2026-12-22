@@ -136,6 +136,7 @@
       "res.count": (n) => `<b>${nf(n)}</b> مورد`,
       "res.search": (q) => `جستجو: «${q}»`,
       "res.clearFilter": "پاک کردن فیلتر",
+      "res.clearSort": "پاک کردن مرتب‌سازی",
       "res.clearAll": "پاک کردن همه",
       "toast.copied": "کپی شد",
       "toast.copiedItem": (x) => "کپی شد ✓ " + x,
@@ -241,6 +242,7 @@
       "res.count": (n) => `<b>${nf(n)}</b> ${n === 1 ? "item" : "items"}`,
       "res.search": (q) => `Search: “${q}”`,
       "res.clearFilter": "Clear filter",
+      "res.clearSort": "Clear sort",
       "res.clearAll": "Clear all",
       "toast.copied": "Copied",
       "toast.copiedItem": (x) => "Copied ✓ " + x,
@@ -510,12 +512,16 @@
       parts.push(`<span class="fchip">${esc(t("cat." + state.cat))}
         <button type="button" data-clear="cat" aria-label="${esc(t("res.clearFilter"))}">${icon("i-x")}</button></span>`);
     }
-    if (state.raw || state.cat !== "all") parts.push(`<button class="linkish" type="button" data-clear="all">${t("res.clearAll")}</button>`);
+    if (state.sort !== "default") {
+      parts.push(`<span class="fchip">${esc(t("sort." + state.sort))}
+        <button type="button" data-clear="sort" aria-label="${esc(t("res.clearSort"))}">${icon("i-x")}</button></span>`);
+    }
+    if (state.raw || state.cat !== "all" || state.sort !== "default") parts.push(`<button class="linkish" type="button" data-clear="all">${t("res.clearAll")}</button>`);
     $("#resbar").innerHTML = parts.join(" ");
-    const sig = n + "|" + state.raw + "|" + state.cat + "|" + lang;
+    const sig = n + "|" + state.raw + "|" + state.cat + "|" + state.sort + "|" + lang;
     if (sig !== lastAnnounce) {
       lastAnnounce = sig;
-      $("#announce").textContent = n === 0 ? emptyWhy() || t("empty.title") : t("res.count", n).replace(/<[^>]+>/g, "") + (state.raw ? " · " + t("res.search", state.raw) : "") + (state.cat !== "all" ? " · " + t("cat." + state.cat) : "");
+      $("#announce").textContent = n === 0 ? emptyWhy() || t("empty.title") : t("res.count", n).replace(/<[^>]+>/g, "") + (state.raw ? " · " + t("res.search", state.raw) : "") + (state.cat !== "all" ? " · " + t("cat." + state.cat) : "") + (state.sort !== "default" ? " · " + t("sort." + state.sort) : "");
     }
   }
 
@@ -846,11 +852,13 @@
         const what = clear.dataset.clear;
         if (what === "q" || what === "all") { $("#q").value = ""; setQuery(""); }
         if (what === "cat" || what === "all") setCat("all");
-        if (what === "all") setSort("default");
+        if (what === "sort" || what === "all") setSort("default");
         /* the chip that had focus is gone after render: move focus to a stable control */
         if (what === "cat") {
           const chip = $("#cats .cat.on");
           if (chip) chip.focus({ preventScroll: true });
+        } else if (what === "sort") {
+          $("#sort").focus({ preventScroll: true });
         } else {
           $("#q").focus({ preventScroll: true });
         }

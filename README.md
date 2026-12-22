@@ -112,7 +112,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 - The back-to-top button gives up focus when it hides, instead of leaving focus on an invisible control.
 - Widening the window past the mobile layout closes an open menu and returns focus to its button.
 - A toast repeats its message to screen readers even when the same message appears twice in a row.
-- Result changes are announced in a polite live region, but only when the result set changes. The announcement names the active search term and category. When the list is empty, the empty state (and the announcement) says why: the search term, the category, or both together.
+- Result changes are announced in a polite live region, but only when the result set changes. The announcement names the active search term, category and sort order. The results bar shows a chip for each active filter, including the sort, so any of them can be cleared in one click. When the list is empty, the empty state (and the announcement) says why: the search term, the category, or both together.
 - The mobile menu has a dialog role, a name, and closes with `Esc` (focus returns to the button).
 - All animation is disabled when the system asks for reduced motion.
 - Text colors keep at least 4.5:1 contrast on the dark background.
@@ -233,7 +233,7 @@ python3 -m http.server 8000   # یا: npx serve .
 - دکمه‌ی بازگشت به بالا، وقتی پنهان می‌شود فوکوس را رها می‌کند تا فوکوس روی یک کنترل نامرئی نماند.
 - بزرگ کردن پنجره از چیدمان موبایل، منوی باز را می‌بندد و فوکوس را به دکمه‌ی آن برمی‌گرداند.
 - توست، حتی وقتی پیام یکسانی پشت سر هم تکرار می‌شود، آن را دوباره برای اسکرین‌ریدر اعلام می‌کند.
-- تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود. اعلام، عبارت جستجو و دسته‌ی فعال را هم می‌گوید. وقتی فهرست خالی است، حالت خالی (و اعلام) دلیلش را می‌گوید: عبارت جستجو، دسته، یا هر دو با هم.
+- تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود. اعلام، عبارت جستجو، دسته‌ی فعال و ترتیب مرتب‌سازی را هم می‌گوید. نوار نتایج برای هر فیلتر فعال، از جمله مرتب‌سازی، یک چیپ نشان می‌دهد تا با یک کلیک پاک شود. وقتی فهرست خالی است، حالت خالی (و اعلام) دلیلش را می‌گوید: عبارت جستجو، دسته، یا هر دو با هم.
 - منوی موبایل نقش dialog و نام دارد و با `Esc` بسته می‌شود (فوکوس به دکمه برمی‌گردد).
 - همه‌ی انیمیشن‌ها با درخواست کاهش حرکت سیستم خاموش می‌شوند.
 - حقوق متن‌ها روی پس‌زمینه‌ی تیره حداقل کنتراست 4.5:1 دارند.
