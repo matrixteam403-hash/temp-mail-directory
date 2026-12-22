@@ -749,8 +749,11 @@
     $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus(); });
     document.addEventListener("keydown", (e) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement.tagName);
-      if (((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) && $("#drawer").classList.contains("hidden")) {
+      if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
         e.preventDefault();
+        /* with the drawer open, close it first, so a keyboard user is
+           never stuck inside the menu when they ask for the search box */
+        if (!$("#drawer").classList.contains("hidden")) setDrawer(false);
         $("#q").focus();
         $("#q").select();
       }

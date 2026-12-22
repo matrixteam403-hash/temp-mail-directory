@@ -89,7 +89,7 @@ Then open http://localhost:8000. A static server is enough; no install or build 
 
 | Key | Action |
 | --- | --- |
-| `/` or `Ctrl+K` (`Cmd+K`) | Jump to the search box |
+| `/` or `Ctrl+K` (`Cmd+K`) | Jump to the search box (closes the mobile menu first) |
 | `R` | Jump to a random service (the page does not scroll; works on any keyboard layout; never the same card twice in a row) |
 | `Esc` | Clear the search (also closes the menu) |
 | `Tab` | Move through cards and buttons |
@@ -204,7 +204,7 @@ python3 -m http.server 8000   # یا: npx serve .
 
 | کلید | کار |
 | --- | --- |
-| `/` یا `Ctrl+K` (`Cmd+K`) | رفتن به جعبه‌ی جستجو |
+| `/` یا `Ctrl+K` (`Cmd+K`) | رفتن به جعبه‌ی جستجو (اول منوی موبایل بسته می‌شود) |
 | `R` | رفتن به یک سرویس تصادفی (صفحه جابه‌جا نمی‌شود؛ روی هر چیدمان کیبوردی، حتی فارسی، کار می‌کند؛ هرگز دو بار پشت سر هم همان کارت نیست) |
 | `Esc` | پاک کردن جستجو (و بستن منو) |
 | `Tab` | جابه‌جایی بین کارت‌ها و دکمه‌ها |
