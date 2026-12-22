@@ -710,8 +710,11 @@ html[dir="ltr"] .select{background-position:right 10px center}
 @keyframes drawerIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .drawer.closing{animation-duration:.2s}
 
-/* cards: a softer stagger, and the entrance does not fight the hover lift */
-.card{animation-timing-function:cubic-bezier(.16,.84,.28,1);will-change:transform,opacity}
+/* cards: a softer stagger, and the entrance does not fight the hover lift.
+   will-change only while a card is actually moving, so 93 idle cards do not
+   each keep a compositor layer on low-end phones */
+.card{animation-timing-function:cubic-bezier(.16,.84,.28,1)}
+.card:hover,.card.hl{will-change:transform,opacity}
 .card:not(.hl):hover{animation-play-state:paused}
 
 /* keyboard focus in the drawer and on drawer buttons stays visible */

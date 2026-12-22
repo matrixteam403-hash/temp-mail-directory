@@ -691,6 +691,16 @@
   function init() {
     /* search */
     $("#q").addEventListener("input", (e) => setQuery(e.target.value));
+    /* Enter jumps to the first result, so typing a name and pressing Enter
+       lands on the card instead of doing nothing */
+    $("#q").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const first = $("#grid .card");
+      if (!first) return;
+      first.focus({ preventScroll: true });
+      first.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    });
     $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus(); });
     document.addEventListener("keydown", (e) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement.tagName);
@@ -787,8 +797,14 @@
       syncUrl("push");
     });
 
-    /* back/forward restores the search, filter and sort */
-    window.addEventListener("popstate", () => applyUrlState());
+    /* back/forward restores the search, filter, sort and language:
+       the language switch only replaceStates, so without this the URL
+       would show ?lang=en while the page stayed in Persian */
+    window.addEventListener("popstate", () => {
+      const l = new URLSearchParams(location.search).get("lang");
+      if (LANGS.includes(l) && l !== lang) applyLang(l, false);
+      applyUrlState();
+    });
 
     /* random pick from the items that are really on screen,
        so it never jumps to a card that a filter hid.
@@ -825,10 +841,12 @@
     $("#burger").addEventListener("click", () => {
       setDrawer($("#drawer").classList.contains("hidden"));
     });
-    /* tap outside the drawer closes it, as people expect on a phone */
+    /* tap outside the header closes the drawer, as people expect on a phone.
+       Clicks inside the header (search, language, burger) must not close it
+       or steal focus, or tapping the search box would jump focus to the burger */
     document.addEventListener("click", (e) => {
       if ($("#drawer").classList.contains("hidden")) return;
-      if (e.target.closest(".drawer-in") || e.target.closest("#burger")) return;
+      if (e.target.closest("#hd")) return;
       setDrawer(false);
       $("#burger").focus({ preventScroll: true });
     });

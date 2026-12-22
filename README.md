@@ -93,9 +93,9 @@ Then open http://localhost:8000. A static server is enough; no install or build 
 | `R` | Jump to a random service (the page does not scroll; works on any keyboard layout) |
 | `Esc` | Clear the search (also closes the menu) |
 | `Tab` | Move through cards and buttons |
-| `Enter` | Open the focused card or press the focused button |
+| `Enter` | In the search box, jump to the first result; elsewhere, open the focused card or press the focused button |
 
-The search, category and sort are kept in the URL (`?q=`, `?cat=`, `?sort=`), so a link opens the same view and Back returns the earlier one.
+The search, category, sort and language are kept in the URL (`?q=`, `?cat=`, `?sort=`, `?lang=`), so a link opens the same view and Back returns the earlier one, language included.
 
 Toast messages use a check icon for a success (copied, picked) and an info icon for a hint or a failure (nothing to copy, clipboard blocked).
 
@@ -208,9 +208,9 @@ python3 -m http.server 8000   # یا: npx serve .
 | `R` | رفتن به یک سرویس تصادفی (صفحه جابه‌جا نمی‌شود؛ روی هر چیدمان کیبوردی، حتی فارسی، کار می‌کند) |
 | `Esc` | پاک کردن جستجو (و بستن منو) |
 | `Tab` | جابه‌جایی بین کارت‌ها و دکمه‌ها |
-| `Enter` | باز کردن کارت یا فشردن دکمه‌ی فوکوس‌شده |
+| `Enter` | در جعبه‌ی جستجو رفتن به اولین نتیجه؛ در جای دیگر، باز کردن کارت یا فشردن دکمه‌ی فوکوس‌شده |
 
-جستجو، دسته و مرتب‌سازی در آدرس می‌مانند (`?q=`، `?cat=`، `?sort=`)، پس یک لینک همان نما را باز می‌کند و دکمه‌ی برگشت به حالت قبلی می‌رود.
+جستجو، دسته، مرتب‌سازی و زبان در آدرس می‌مانند (`?q=`، `?cat=`، `?sort=`، `?lang=`)، پس یک لینک همان نما را باز می‌کند و دکمه‌ی برگشت به حالت قبلی می‌رود، زبان هم شامل آن است.
 
 پیام‌های توست برای موفقیت (کپی، پیشنهاد) آیکون تیک و برای راهنما یا خطا (چیزی برای کپی نیست، کلیپ‌بورد بسته است) آیکون اطلاعات دارند.
 
