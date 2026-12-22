@@ -108,6 +108,8 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 - The `R` shortcut focuses a random card and scrolls only when the card is off screen, so the page stays put when it is already visible.
 - A skip link jumps straight to the list.
 - Every control has a visible focus ring, and filters expose `aria-pressed`.
+- The search box has a proper accessible name, and each card's Open button names the card, so screen readers say which service it opens.
+- The back-to-top button gives up focus when it hides, instead of leaving focus on an invisible control.
 - Result changes are announced in a polite live region, but only when the result set changes. The announcement names the active search term and category. When the list is empty, the empty state (and the announcement) says why: the search term, the category, or both together.
 - The mobile menu has a dialog role, a name, and closes with `Esc` (focus returns to the button).
 - All animation is disabled when the system asks for reduced motion.
@@ -225,6 +227,8 @@ python3 -m http.server 8000   # یا: npx serve .
 - کلید میان‌بر `R` یک کارت تصادفی را فوکوس می‌کند و فقط وقتی کارت بیرون از صفحه است اسکرول می‌کند؛ اگر کارت دیده می‌شود، صفحه ثابت می‌ماند.
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.
 - همه‌ی کنترل‌ها حلقه‌ی فوکوس واضح دارند و فیلترها `aria-pressed` را نشان می‌دهند.
+- جعبه‌ی جستجو نام صوتیِ درست دارد و دکمه‌ی «باز کردن» هر کارت، نام آن کارت را هم می‌گوید تا اسکرین‌ریدر بداند کدام سرویس باز می‌شود.
+- دکمه‌ی بازگشت به بالا، وقتی پنهان می‌شود فوکوس را رها می‌کند تا فوکوس روی یک کنترل نامرئی نماند.
 - تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود. اعلام، عبارت جستجو و دسته‌ی فعال را هم می‌گوید. وقتی فهرست خالی است، حالت خالی (و اعلام) دلیلش را می‌گوید: عبارت جستجو، دسته، یا هر دو با هم.
 - منوی موبایل نقش dialog و نام دارد و با `Esc` بسته می‌شود (فوکوس به دکمه برمی‌گردد).
 - همه‌ی انیمیشن‌ها با درخواست کاهش حرکت سیستم خاموش می‌شوند.

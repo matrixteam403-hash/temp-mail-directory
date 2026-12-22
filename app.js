@@ -387,7 +387,7 @@
       <a class="card-link" href="${it.href}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("card.openAria", it.display))}"></a>
       <div class="tile ld">${figure}</div>
       <div class="quick">
-        <a href="${it.href}" target="_blank" rel="noopener noreferrer" title="${esc(open)}" aria-label="${esc(open)}">${icon("i-open")}<span class="quick-t">${esc(open)}</span></a>
+        <a href="${it.href}" target="_blank" rel="noopener noreferrer" title="${esc(open)}" aria-label="${esc(t("card.openAria", it.display))}">${icon("i-open")}<span class="quick-t">${esc(open)}</span></a>
         <button type="button" data-copy="${esc(it.display)}" title="${esc(t("card.copyTitle"))}" aria-label="${esc(t("card.copyTitle"))}">${icon("i-copy")}<span class="quick-t">${esc(t("card.copy"))}</span></button>
       </div>
       <div class="card-meta">
@@ -958,6 +958,8 @@
     const onScroll = () => {
       hd.classList.toggle("scrolled", window.scrollY > 8);
       fab.hidden = window.scrollY < 600;
+      /* if the button hides while it has focus, do not leave focus on an invisible control */
+      if (fab.hidden && document.activeElement === fab) fab.blur();
       /* the ring shows how far down the page you are */
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (ring) ring.style.strokeDashoffset = String(100 - (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0));
