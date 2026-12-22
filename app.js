@@ -574,13 +574,15 @@
   }
 
   /* ---------- toast ---------- */
-  let toastTimer;
+  let toastTimer, toastRaf;
   /* kind: "ok" (default, check icon) or "info" (for messages that are not a success) */
   function toast(msg, kind) {
     /* clear first, so a repeated message (same text) is announced again */
     const textEl = $("#toast-text");
     textEl.textContent = "";
-    requestAnimationFrame(() => { textEl.textContent = msg; });
+    /* a second toast in the same frame must win: cancel the pending one */
+    cancelAnimationFrame(toastRaf);
+    toastRaf = requestAnimationFrame(() => { textEl.textContent = msg; });
     const ic = $("#toast-ic use");
     if (ic) ic.setAttribute("href", kind === "info" ? "#i-info" : "#i-check");
     const tEl = $("#toast");
@@ -1016,7 +1018,9 @@
       if (window.innerWidth > 900 && !$("#drawer").classList.contains("hidden")) {
         const inside = $("#drawer").contains(document.activeElement);
         setDrawer(false);
-        if (inside) $("#burger").focus({ preventScroll: true });
+        /* above 900px the burger is display:none, so focusing it would put
+           focus on an invisible control: use the first visible nav link */
+        if (inside) { const nav = $(".hd-nav a"); if (nav) nav.focus({ preventScroll: true }); }
       }
     }, { passive: true });
     /* chip widths change when the web font arrives: refresh the fade then */
