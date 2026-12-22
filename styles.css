@@ -296,6 +296,7 @@ button{cursor:pointer}
 .quick a svg,.quick button svg{width:13px;height:13px}
 .quick a:hover,.quick button:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .quick button.copied{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#copy-all.copied{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media (hover:none){.quick{opacity:1;transform:none}}
 .card-meta{padding:10px 6px 4px}
 .card-name{font-size:14px;font-weight:800;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;display:block}

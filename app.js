@@ -713,16 +713,18 @@
       /* move focus into the panel, so Tab starts inside it */
       const first = drawer.querySelector(FOCUSABLE);
       if (first) first.focus({ preventScroll: true });
-    } else if (!drawer.classList.contains("hidden") && !reducedMotion) {
+    } else if (!drawer.classList.contains("hidden")) {
       /* focus inside the panel would fall to the body when it hides:
-         return it to the burger now, before the animation ends */
+         return it to the burger now, with or without the animation */
       if (drawer.contains(document.activeElement)) burger.focus({ preventScroll: true });
-      /* play the short close animation, then hide */
-      drawer.classList.add("closing");
-      drawerTimer = setTimeout(() => { drawer.classList.add("hidden"); drawer.classList.remove("closing"); }, 160);
-    } else {
-      drawer.classList.add("hidden");
-      drawer.classList.remove("closing");
+      if (!reducedMotion) {
+        /* play the short close animation, then hide */
+        drawer.classList.add("closing");
+        drawerTimer = setTimeout(() => { drawer.classList.add("hidden"); drawer.classList.remove("closing"); }, 160);
+      } else {
+        drawer.classList.add("hidden");
+        drawer.classList.remove("closing");
+      }
     }
   }
 
@@ -946,7 +948,11 @@
     $("#copy-all").addEventListener("click", () => {
       const names = $$("#grid .card").map((c) => c.dataset.name);
       if (!names.length) { toast(t("toast.nothing"), "info"); return; }
-      copyText(names.join("\n")).then((ok) => toast(ok ? t("toast.copiedN", names.length) : t("toast.copyFail"), ok ? "ok" : "info"));
+      copyText(names.join("\n")).then((ok) => {
+        toast(ok ? t("toast.copiedN", names.length) : t("toast.copyFail"), ok ? "ok" : "info");
+        /* a short flash on the button, like a single-card copy */
+        if (ok) { const btn = $("#copy-all"); btn.classList.add("copied"); setTimeout(() => btn.classList.remove("copied"), 1200); }
+      });
     });
 
     /* empty-state reset */
