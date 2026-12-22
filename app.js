@@ -564,7 +564,10 @@
   let toastTimer;
   /* kind: "ok" (default, check icon) or "info" (for messages that are not a success) */
   function toast(msg, kind) {
-    $("#toast-text").textContent = msg;
+    /* clear first, so a repeated message (same text) is announced again */
+    const textEl = $("#toast-text");
+    textEl.textContent = "";
+    requestAnimationFrame(() => { textEl.textContent = msg; });
     const ic = $("#toast-ic use");
     if (ic) ic.setAttribute("href", kind === "info" ? "#i-info" : "#i-check");
     const tEl = $("#toast");
@@ -774,7 +777,7 @@
       first.focus({ preventScroll: true });
       first.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
     });
-    $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus(); });
+    $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus({ preventScroll: true }); });
     document.addEventListener("keydown", (e) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement.tagName);
       if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
@@ -950,6 +953,15 @@
     /* category scroller fade */
     $("#cats").addEventListener("scroll", updateCatsMask, { passive: true });
     window.addEventListener("resize", updateCatsMask, { passive: true });
+    /* above 900px the header shows the full nav and the burger is gone:
+       an open drawer would float over the page, so close it */
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900 && !$("#drawer").classList.contains("hidden")) {
+        const inside = $("#drawer").contains(document.activeElement);
+        setDrawer(false);
+        if (inside) $("#burger").focus({ preventScroll: true });
+      }
+    }, { passive: true });
     /* chip widths change when the web font arrives: refresh the fade then */
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateCatsMask).catch(() => {});
 
