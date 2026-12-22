@@ -93,7 +93,7 @@ Then open http://localhost:8000. A static server is enough; no install or build 
 | `R` | Jump to a random service (the page does not scroll; works on any keyboard layout) |
 | `Esc` | Clear the search (also closes the menu) |
 | `Tab` | Move through cards and buttons |
-| `Enter` | In the search box, jump to the first result; elsewhere, open the focused card or press the focused button |
+| `Enter` / `↓` | In the search box, jump to the first result; elsewhere, open the focused card or press the focused button |
 
 The search, category, sort and language are kept in the URL (`?q=`, `?cat=`, `?sort=`, `?lang=`), so a link opens the same view and Back returns the earlier one, language included.
 
@@ -102,7 +102,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 ### ♿ Accessibility notes
 
 - The search box opens with `/` or `Ctrl+K` (also `Cmd+K`), and `Esc` clears it.
-- Keyboard focus stays on the same card when the list is redrawn by a filter or a new search.
+- Keyboard focus stays on the same card and the same control inside it (for example, the Copy button) when the list is redrawn by a filter or a new search.
 - The list fades in on a filter or sort change, but stays still while you type: cards do not re-animate on every key, so the text does not jump.
 - A skip link jumps straight to the list.
 - Every control has a visible focus ring, and filters expose `aria-pressed`.
@@ -208,7 +208,7 @@ python3 -m http.server 8000   # یا: npx serve .
 | `R` | رفتن به یک سرویس تصادفی (صفحه جابه‌جا نمی‌شود؛ روی هر چیدمان کیبوردی، حتی فارسی، کار می‌کند) |
 | `Esc` | پاک کردن جستجو (و بستن منو) |
 | `Tab` | جابه‌جایی بین کارت‌ها و دکمه‌ها |
-| `Enter` | در جعبه‌ی جستجو رفتن به اولین نتیجه؛ در جای دیگر، باز کردن کارت یا فشردن دکمه‌ی فوکوس‌شده |
+| `Enter` / `↓` | در جعبه‌ی جستجو رفتن به اولین نتیجه؛ در جای دیگر، باز کردن کارت یا فشردن دکمه‌ی فوکوس‌شده |
 
 جستجو، دسته، مرتب‌سازی و زبان در آدرس می‌مانند (`?q=`، `?cat=`، `?sort=`، `?lang=`)، پس یک لینک همان نما را باز می‌کند و دکمه‌ی برگشت به حالت قبلی می‌رود، زبان هم شامل آن است.
 
@@ -217,7 +217,7 @@ python3 -m http.server 8000   # یا: npx serve .
 ## ♿ نکات دسترس‌پذیری
 
 - جعبه‌ی جستجو با `/` یا `Ctrl+K` (و `Cmd+K`) باز می‌شود و `Esc` آن را پاک می‌کند.
-- وقتی فیلتر یا جستجوی تازه فهرست را دوباره می‌سازد، فوکوس کیبورد روی همان کارت می‌ماند.
+- وقتی فیلتر یا جستجوی تازه فهرست را دوباره می‌سازد، فوکوس کیبورد روی همان کارت و همان کنترل داخل آن (مثلاً دکمه‌ی کپی) می‌ماند.
 - فهرست با تغییر فیلتر یا مرتب‌سازی نرم ظاهر می‌شود، اما هنگام تایپ ثابت می‌ماند: کارت‌ها با هر کلید دوباره انیمیشن نمی‌خورند تا متن نپرد.
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.
 - همه‌ی کنترل‌ها حلقه‌ی فوکوس واضح دارند و فیلترها `aria-pressed` را نشان می‌دهند.

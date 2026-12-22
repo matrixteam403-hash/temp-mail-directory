@@ -483,9 +483,12 @@
   function render() {
     const list = visibleItems();
     const grid = $("#grid");
-    /* keep keyboard focus on the same card when the list is redrawn */
+    /* keep keyboard focus on the same card when the list is redrawn,
+       and on the same control inside it (copy button vs card link) */
     const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest("#grid .card");
     const focusId = focused ? focused.dataset.id : null;
+    const focusCopy = focused && document.activeElement.hasAttribute && document.activeElement.hasAttribute("data-copy")
+      ? document.activeElement.dataset.copy : null;
     /* the list fades in on a filter change; while typing it must stay still,
        and typing means the search text changed in this render */
     const typing = state.raw !== lastRenderedQ;
@@ -501,7 +504,8 @@
     sortDir = 0;
     if (focusId) {
       const again = grid.querySelector(`.card[data-id="${focusId}"]`);
-      if (again) again.focus({ preventScroll: true });
+      const target = focusCopy && again ? again.querySelector(`[data-copy="${CSS.escape(focusCopy)}"]`) : again;
+      if (target) target.focus({ preventScroll: true });
       else if (document.activeElement === document.body) $("#q").focus({ preventScroll: true });
     }
     renderResbar(list.length);
@@ -538,6 +542,7 @@
         ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
         document.body.appendChild(ta);
         ta.select();
+        try { ta.setSelectionRange(0, ta.value.length); } catch (_) { /* older browsers: select() is enough */ }
         const ok = document.execCommand("copy");
         ta.remove();
         return ok;
@@ -691,10 +696,10 @@
   function init() {
     /* search */
     $("#q").addEventListener("input", (e) => setQuery(e.target.value));
-    /* Enter jumps to the first result, so typing a name and pressing Enter
-       lands on the card instead of doing nothing */
+    /* Enter (or ArrowDown) jumps to the first result, so typing a name
+       and pressing Enter lands on the card instead of doing nothing */
     $("#q").addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
+      if (e.key !== "Enter" && e.key !== "ArrowDown") return;
       e.preventDefault();
       const first = $("#grid .card");
       if (!first) return;
@@ -878,6 +883,9 @@
       if (ring) ring.style.strokeDashoffset = String(100 - (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    /* a resize (phone rotation) changes the page height, so the progress
+       ring and the button must refresh even when the page does not scroll */
+    window.addEventListener("resize", onScroll, { passive: true });
     onScroll();
     fab.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" }));
 
