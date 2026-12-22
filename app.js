@@ -759,8 +759,10 @@
       }
       /* R: jump to a random service, unless a field or the drawer has the key.
          e.code, not e.key: on a Persian layout the R key produces a different letter */
-      if (e.code === "KeyR" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && $("#drawer").classList.contains("hidden")) {
+      if (e.code === "KeyR" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
+        /* close the drawer first, so R works from inside the menu too */
+        if (!$("#drawer").classList.contains("hidden")) setDrawer(false);
         randomPick(false);
       }
       /* keep Tab inside the open drawer panel */
