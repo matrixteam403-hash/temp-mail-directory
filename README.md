@@ -108,7 +108,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 - The search words are normalized from the trimmed text, so a trailing space never changes the result set, and shared links keep a clean `q` in the URL. Leaving the search box cleans stray spaces in place. Back and forward also restore the language, including the default Persian (no `lang` in the URL). A shared link with an unknown category or sort is cleaned in the URL too, and unknown category and sort values are ignored. A random pick's highlight always runs its full pulse, never cut short by a previous pick.
 - Sorting uses the page language, so A to Z and Z to A order the same way in both languages.
 - Pressing `Enter` in the search box with no results shows a short hint instead of doing nothing.
-- Clearing everything (the empty-state reset, or Clear all in the results bar) also returns the sort to the default order, in one render and one history step.
+- Clearing everything (the empty-state reset, or Clear all in the results bar) also returns the sort to the default order, in one render and one history step. Back and forward render once, not twice.
 - The `R` shortcut focuses a random card and scrolls only when the card is off screen, so the page stays put when it is already visible.
 - A skip link jumps straight to the list.
 - Every control has a visible focus ring, and filters expose `aria-pressed`.
@@ -234,7 +234,7 @@ python3 -m http.server 8000   # یا: npx serve .
 - واژه‌های جستجو از متن trim‌شده نرمال می‌شوند تا فاصله‌ی انتهایی مجموعه‌ی نتیجه را عوض نکند و لینک‌های اشتراکی `q` تمیزی در URL داشته باشند. ترک جعبه‌ی جستجو فاصله‌های اضافی را در همان جا تمیز می‌کند و دکمه‌های جلو و عقب، زبان را هم برمی‌گردانند، از جمله فارسی پیش‌فرض (بدون `lang` در URL). لینک اشتراکی با دسته یا مرتب‌سازی ناشناخته هم در URL تمیز می‌شود و مقادیر ناشناخته‌ی دسته و مرتب‌سازی نادیده گرفته می‌شوند. هایلایت انتخاب تصادفی همیشه کامل پخش می‌شود و تایمر انتخاب قبلی آن را کوتاه نمی‌کند.
 - مرتب‌سازی با زبان صفحه انجام می‌شود تا ترتیب A تا Z و Z تا A در هر دو زبان یکسان باشد.
 - فشردن `Enter` در جعبه‌ی جستجو وقتی نتیجه‌ای نیست، یک پیام کوتاه نشان می‌دهد، نه سکوت.
-- پاک کردن همه‌چیز (دکمه‌ی حالت خالی، یا «پاک کردن همه» در نوار نتایج) مرتب‌سازی را هم به حالت پیش‌فرض برمی‌گرداند، در یک بازسازی و یک گام تاریخچه.
+- پاک کردن همه‌چیز (دکمه‌ی حالت خالی، یا «پاک کردن همه» در نوار نتایج) مرتب‌سازی را هم به حالت پیش‌فرض برمی‌گرداند، در یک بازسازی و یک گام تاریخچه. دکمه‌های جلو و عقب هم یک بار بازسازی می‌کنند، نه دو بار.
 - کلید میان‌بر `R` یک کارت تصادفی را فوکوس می‌کند و فقط وقتی کارت بیرون از صفحه است اسکرول می‌کند؛ اگر کارت دیده می‌شود، صفحه ثابت می‌ماند.
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.
 - همه‌ی کنترل‌ها حلقه‌ی فوکوس واضح دارند و فیلترها `aria-pressed` را نشان می‌دهند.

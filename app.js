@@ -647,6 +647,7 @@
   /* clear search, category and sort in one render and one history step,
      instead of three renders and two pushes */
   function clearAll() {
+    pendingTyped = false;
     state.raw = ""; state.q = ""; state.cat = "all"; state.sort = "default";
     $("#q").value = "";
     $("#hd-search").classList.remove("has-value");
@@ -938,7 +939,8 @@
       /* a missing lang means Persian: persistLang deletes it for fa */
       const l = new URLSearchParams(location.search).get("lang");
       const next = LANGS.includes(l) ? l : "fa";
-      if (next !== lang) applyLang(next, false);
+      /* applyUrlState renders right after, so do not render twice */
+      if (next !== lang) applyLang(next, false, false);
       applyUrlState();
     });
 
