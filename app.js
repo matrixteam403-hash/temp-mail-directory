@@ -518,6 +518,7 @@
     const focusId = focused ? focused.dataset.id : null;
     const focusCopy = focused && document.activeElement.hasAttribute && document.activeElement.hasAttribute("data-copy")
       ? document.activeElement.dataset.copy : null;
+    const focusOpen = !!(focused && document.activeElement.matches && document.activeElement.matches(".quick a"));
     /* the list fades in on a filter change; while typing it must stay still,
        and typing means the search text changed in this render */
     const typing = state.raw !== lastRenderedQ;
@@ -533,7 +534,8 @@
     sortDir = 0;
     if (focusId) {
       const again = grid.querySelector(`.card[data-id="${focusId}"]`);
-      const target = focusCopy && again ? again.querySelector(`[data-copy="${CSS.escape(focusCopy)}"]`) : again;
+      const target = focusCopy && again ? again.querySelector(`[data-copy="${CSS.escape(focusCopy)}"]`)
+        : focusOpen && again ? again.querySelector(".quick a") : again;
       if (target) target.focus({ preventScroll: true });
       else if (document.activeElement === document.body) $("#q").focus({ preventScroll: true });
     }
@@ -584,6 +586,8 @@
 
   /* ---------- events ---------- */
   function setCat(cat) {
+    /* clicking the active chip again would only replay the list fade */
+    if (state.cat === cat) return;
     state.cat = cat;
     $$("#cats .cat, #drawer-cats button").forEach((b) => {
       const on = b.dataset.cat === cat;
