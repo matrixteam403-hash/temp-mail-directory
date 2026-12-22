@@ -106,6 +106,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 - The list fades in on a filter or sort change, but stays still while you type: cards do not re-animate on every key, including a trailing space, so the text does not jump.
 - Search normalizes Arabic letter variants (`ؤ` and `ئ` included), so a Persian word typed on an Arabic keyboard still matches.
 - The search words are normalized from the trimmed text, so a trailing space never changes the result set, and shared links keep a clean `q` in the URL.
+- Sorting uses the page language, so A to Z and Z to A order the same way in both languages.
 - Pressing `Enter` in the search box with no results shows a short hint instead of doing nothing.
 - Clearing everything (the empty-state reset, or Clear all in the results bar) also returns the sort to the default order.
 - The `R` shortcut focuses a random card and scrolls only when the card is off screen, so the page stays put when it is already visible.
@@ -230,6 +231,7 @@ python3 -m http.server 8000   # یا: npx serve .
 - فهرست با تغییر فیلتر یا مرتب‌سازی نرم ظاهر می‌شود، اما هنگام تایپ ثابت می‌ماند: کارت‌ها با هر کلید، حتی فاصله‌ی انتهایی، دوباره انیمیشن نمی‌خورند تا متن نپرد.
 - جستجو حروف عربیِ متفاوت را یکسان می‌کند (از جمله `ؤ` و `ئ`) تا واژه‌ی فارسی با صفحه‌کلید عربی هم پیدا شود.
 - واژه‌های جستجو از متن trim‌شده نرمال می‌شوند تا فاصله‌ی انتهایی مجموعه‌ی نتیجه را عوض نکند و لینک‌های اشتراکی `q` تمیزی در URL داشته باشند.
+- مرتب‌سازی با زبان صفحه انجام می‌شود تا ترتیب A تا Z و Z تا A در هر دو زبان یکسان باشد.
 - فشردن `Enter` در جعبه‌ی جستجو وقتی نتیجه‌ای نیست، یک پیام کوتاه نشان می‌دهد، نه سکوت.
 - پاک کردن همه‌چیز (دکمه‌ی حالت خالی، یا «پاک کردن همه» در نوار نتایج) مرتب‌سازی را هم به حالت پیش‌فرض برمی‌گرداند.
 - کلید میان‌بر `R` یک کارت تصادفی را فوکوس می‌کند و فقط وقتی کارت بیرون از صفحه است اسکرول می‌کند؛ اگر کارت دیده می‌شود، صفحه ثابت می‌ماند.

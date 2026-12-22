@@ -420,9 +420,10 @@
     const words = state.q.split(" ").filter(Boolean);
     let list = ITEMS.filter((it) => inCat(it, state.cat) &&
       words.every((w) => it.hay.includes(w) || it.hayC.includes(compact(w))));
-    if (state.sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    if (state.sort === "za") list = [...list].sort((a, b) => b.name.localeCompare(a.name));
-    if (state.sort === "popular") list = [...list].sort((a, b) => a.pop - b.pop || a.name.localeCompare(b.name));
+    /* sort with the page language, so digits and letters order the same way in both UI languages */
+    if (state.sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name, lang));
+    if (state.sort === "za") list = [...list].sort((a, b) => b.name.localeCompare(a.name, lang));
+    if (state.sort === "popular") list = [...list].sort((a, b) => a.pop - b.pop || a.name.localeCompare(b.name, lang));
     return list;
   }
 
@@ -643,6 +644,11 @@
     state.raw = q.trim();
     /* normalize the trimmed text, so the search words match state.raw exactly */
     state.q = normalize(state.raw);
+    /* a silent set (back/forward, shared link) is not typing: clear the flag
+       so the list fade plays instead of staying still */
+    if (mode === "silent") pendingTyped = false;
+    /* keep the input in sync when setQuery is called without the input event */
+    if (document.activeElement !== $("#q") && $("#q").value !== q) $("#q").value = q;
     /* a lone space is not a search: judge by the trimmed text, not the raw input */
     $("#hd-search").classList.toggle("has-value", state.raw.length > 0);
     $("#q-clear").hidden = state.raw.length === 0;
