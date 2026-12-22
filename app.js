@@ -617,6 +617,7 @@
 
   /* ---------- events ---------- */
   function setCat(cat) {
+    if (!["all", "sites", "bots", "alias"].includes(cat)) return;
     /* clicking the active chip again would only replay the list fade */
     if (state.cat === cat) return;
     state.cat = cat;
@@ -685,8 +686,9 @@
     $("#sort").value = state.sort;
     $("#q").value = q.slice(0, 120);
     setQuery($("#q").value, "silent");
-    /* a shared link longer than the input limit, or with only spaces, is cleaned in the URL too */
-    if (q.length > 120 || q.trim() !== q) syncUrl();
+    /* a shared link longer than the input limit, with only spaces, or with
+       an unknown category or sort is cleaned in the URL too */
+    if (q.length > 120 || q.trim() !== q || !["all", "sites", "bots", "alias"].includes(cat) || !["default", "az", "za", "popular"].includes(sort)) syncUrl();
     $$("#cats .cat, #drawer-cats button").forEach((b) => {
       const on = b.dataset.cat === state.cat;
       b.classList.toggle("on", on);
