@@ -119,6 +119,7 @@
       "empty.text": "عبارت جستجو یا فیلتر دسته‌بندی را تغییر بده.",
       "empty.reset": "پاک کردن جستجو و فیلتر",
       "empty.for": (q) => `چیزی برای «${q}» پیدا نشد.`,
+      "empty.cat": "در این دسته موردی نیست.",
       "card.open": "باز کردن",
       "card.copy": "کپی",
       "card.copyTitle": "کپی آدرس",
@@ -222,6 +223,7 @@
       "empty.text": "Try a different search term or category filter.",
       "empty.reset": "Clear search and filters",
       "empty.for": (q) => `Nothing matches “${q}”.`,
+      "empty.cat": "Nothing in this category.",
       "card.open": "Open",
       "card.copy": "Copy",
       "card.copyTitle": "Copy address",
@@ -543,7 +545,8 @@
     }
     renderResbar(list.length);
     $("#empty").classList.toggle("hidden", list.length !== 0);
-    $("#empty-why").textContent = list.length || !state.raw ? "" : t("empty.for", state.raw);
+    /* say why the list is empty: the search term, the category, or nothing */
+    $("#empty-why").textContent = list.length ? "" : state.raw ? t("empty.for", state.raw) : state.cat !== "all" ? t("empty.cat") : "";
     updateCatsMask();
   }
 
@@ -631,7 +634,11 @@
     const p = new URLSearchParams(location.search);
     const cat = p.get("cat"), sort = p.get("sort"), q = p.get("q") || "";
     state.cat = ["all", "sites", "bots", "alias"].includes(cat) ? cat : "all";
-    state.sort = ["default", "az", "za", "popular"].includes(sort) ? sort : "default";
+    /* Back/forward also slides the list, in the direction of the new order */
+    const order = ["default", "popular", "az", "za"];
+    const nextSort = ["default", "az", "za", "popular"].includes(sort) ? sort : "default";
+    sortDir = order.indexOf(nextSort) > order.indexOf(state.sort) ? 1 : order.indexOf(nextSort) < order.indexOf(state.sort) ? -1 : 0;
+    state.sort = nextSort;
     $("#sort").value = state.sort;
     $("#q").value = q.slice(0, 120);
     setQuery($("#q").value, "silent");
