@@ -101,7 +101,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 
 ### ♿ Accessibility notes
 
-- The search box opens with `/` or `Ctrl+K` (also `Cmd+K`), and `Esc` clears it.
+- The search box opens with `/` or `Ctrl+K` (also `Cmd+K`), and `Esc` clears it. The search box and the random-pick buttons declare their shortcuts with `aria-keyshortcuts`.
 - Keyboard focus stays on the same card and the same control inside it (the Copy button or the Open link) when the list is redrawn by a filter or a new search, and on the same category chip when the language changes. Clicking the active category chip again does not replay the list fade.
 - The list fades in on a filter or sort change, but stays still while you type: cards do not re-animate on every key, including a trailing space, so the text does not jump.
 - A skip link jumps straight to the list.
@@ -216,7 +216,7 @@ python3 -m http.server 8000   # یا: npx serve .
 
 ## ♿ نکات دسترس‌پذیری
 
-- جعبه‌ی جستجو با `/` یا `Ctrl+K` (و `Cmd+K`) باز می‌شود و `Esc` آن را پاک می‌کند.
+- جعبه‌ی جستجو با `/` یا `Ctrl+K` (و `Cmd+K`) باز می‌شود و `Esc` آن را پاک می‌کند. جعبه‌ی جستجو و دکمه‌های پیشنهاد تصادفی، میان‌برهایشان را با `aria-keyshortcuts` اعلام می‌کنند.
 - وقتی فیلتر یا جستجوی تازه فهرست را دوباره می‌سازد، فوکوس کیبورد روی همان کارت و همان کنترل داخل آن (دکمه‌ی کپی یا لینک باز کردن) می‌ماند و هنگام تغییر زبان روی همان چیپ دسته می‌ماند. کلیک دوباره روی چیپ فعال، انیمیشن فهرست را تکرار نمی‌کند.
 - فهرست با تغییر فیلتر یا مرتب‌سازی نرم ظاهر می‌شود، اما هنگام تایپ ثابت می‌ماند: کارت‌ها با هر کلید، حتی فاصله‌ی انتهایی، دوباره انیمیشن نمی‌خورند تا متن نپرد.
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.

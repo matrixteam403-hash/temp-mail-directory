@@ -131,6 +131,7 @@ button{cursor:pointer}
 .hd-search input:hover{background:#22252b;border-color:var(--line-2)}
 .hd-search input:focus{border-color:var(--accent-line);background:#17191e;box-shadow:0 0 0 4px rgba(34,197,94,.12)}
 .hd-search input::-webkit-search-cancel-button{display:none}
+.hd-search input::-webkit-search-decoration{display:none}
 .hs-ic{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
 .hs-btn{position:absolute;inset-inline-end:6px;top:6px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted)}
 .hs-btn:hover{color:var(--accent-hi);background:var(--surface-3)}
