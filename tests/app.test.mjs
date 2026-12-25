@@ -146,6 +146,32 @@ test("copy all swaps its icon and restores the original list icon", async () => 
   dom.window.close();
 });
 
+test("copying the same card and Copy all twice still restores the real icons", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const btn = w.document.querySelector("#grid .card [data-copy]");
+  btn.click();
+  btn.click();
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(btn.querySelector("use").getAttribute("href"), "#i-check");
+  assert.equal(btn.querySelector(".quick-t").textContent, "کپی شد");
+  await waitFor(() => !btn.classList.contains("copied"), 1600);
+  assert.equal(btn.querySelector("use").getAttribute("href"), "#i-copy");
+  assert.equal(btn.querySelector(".quick-t").textContent, "کپی");
+  /* the label must also come back in English */
+  w.document.querySelector('.lang-btn[data-lang="en"]').click();
+  const enBtn = w.document.querySelector("#grid .card [data-copy]");
+  assert.equal(enBtn.querySelector(".quick-t").textContent, "Copy");
+  const all = w.document.querySelector("#copy-all");
+  all.click();
+  all.click();
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(all.querySelector("use").getAttribute("href"), "#i-check");
+  await waitFor(() => !all.classList.contains("copied"), 1600);
+  assert.equal(all.querySelector("use").getAttribute("href"), "#i-list");
+  dom.window.close();
+});
+
 test("an English shared link keeps its language, search and direction", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en&q=mail");
   const w = dom.window;

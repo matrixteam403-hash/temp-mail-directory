@@ -24,7 +24,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 - 🗂 **Category filters**: All, Sites, Bots, Aliases, plus **sorting** (default, A–Z, Z–A, popular first) with a ★ badge on well-known services
 - 📌 **Active chip stays in view**: choosing a category from the menu, the footer or a shared link scrolls the phone chip row to show the active chip; the chosen chip gives a short pop, and **Clear all** scrolls the row back to All
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
-- ✅ **Clear copy feedback**: the copied card and button flash green, the copy icon turns into a check mark for a moment, and a toast confirms it
+- ✅ **Clear copy feedback**: the copied card and button flash green, the copy icon turns into a check mark and the card button label says “Copied” for a moment, and a toast confirms it
 - 🎲 **Random pick** with a highlight, smooth scrolling and focus that moves to the picked card
 - 🖼 **Real site logos** (favicons) with a letter fallback
 - 🌐 **Persian (RTL) and English (LTR)** interface, with your choice remembered and `?lang=en` support
@@ -100,7 +100,7 @@ npm test        # runs tests/app.test.mjs (Node test runner + jsdom)
 npm run build   # runs scripts/check.mjs (static checks, no bundle)
 ```
 
-- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links, a saved English choice in the URL, Back/Forward language restore, Enter on a focused card, the category chip pop and the copy feedback.
+- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links, a saved English choice in the URL, Back/Forward language restore, Enter on a focused card, the category chip pop, repeated copy restore and the copy feedback.
 - `npm run build` checks the `app.js` syntax, local asset links in `index.html` and `404.html`, the manifest icons, CSS brace balance and local `url()` files. It is a check, not a bundler: the site still deploys straight from the repository root.
 - A GitHub Pages deploy only needs the committed static files. `node_modules/`, `.npm/` and build output are ignored.
 
@@ -152,7 +152,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 - Widening the window past the mobile layout closes an open menu and moves focus to the first visible nav link, not the hidden menu button.
 - A toast repeats its message to screen readers even when the same message appears twice in a row, and the latest message always wins.
 - Result changes are announced in a polite live region, but only when the result set changes. The announcement names the active search term, category and sort order. The results bar shows a chip for each active filter, including the sort, so any of them can be cleared in one click. When the list is empty, the empty state (and the announcement) says why: the search term, the category, or both together.
-- The mobile menu has a dialog role, a name, and closes with `Esc` (focus returns to the button). Tapping a category inside the menu keeps focus on that chip, and closing the menu returns focus to the button before the panel hides, with reduced motion too. Copying all visible services flashes the button, like a single-card copy.
+- The mobile menu has a dialog role, a name, and closes with `Esc` (focus returns to the button). Tapping a category inside the menu keeps focus on that chip, and closing the menu returns focus to the button before the panel hides, with reduced motion too. Copying all visible services flashes the button, like a single-card copy. Copying the same card twice within the flash still restores the real copy icon and label, and copying all twice keeps the list icon, so a check mark never gets stuck on the button.
 - All animation is disabled when the system asks for reduced motion.
 - Text colors keep at least 4.5:1 contrast on the dark background.
 
@@ -178,7 +178,7 @@ MIT. See [`LICENSE`](LICENSE).
 - 🗂 **چیپ دسته‌بندی**: همه / سایت‌ها / ربات‌ها / ایمیل مستعار + **مرتب‌سازی** (پیش‌فرض، A–Z، Z–A، محبوب‌ترین‌ها اول) با نشان ★ روی سرویس‌های پرکاربرد
 - 📌 **چیپ فعال در دید می‌ماند**: انتخاب دسته از منو، فوتر یا لینک اشتراکی، ردیف چیپ‌ها را در موبایل اسکرول می‌کند تا چیپ فعال دیده شود؛ چیپ انتخاب‌شده یک پاپ کوتاه می‌زند و «پاک کردن همه» ردیف را به «همه» برمی‌گرداند
 - 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلتر‌شده)
-- ✅ **بازخورد واضح کپی**: کارت و دکمه‌ی کپی موقتاً سبز می‌شوند، آیکون کپی لحظه‌ای به تیک تبدیل می‌شود و توست هم کپی را تأیید می‌کند
+- ✅ **بازخورد واضح کپی**: کارت و دکمه‌ی کپی موقتاً سبز می‌شوند، آیکون کپی لحظه‌ای به تیک تبدیل می‌شود و برچسب دکمه‌ی کارت موقتاً «کپی شد» می‌شود و توست هم کپی را تأیید می‌کند
 - 🎲 **پیشنهاد تصادفی** با هایلایت و اسکرول نرم
 - 🖼 **لوگوی واقعی سایت‌ها** (favicon) با fallback حرف اول
 - 📱 **کاملاً ریسپانسیو** (موبایل، تبلت، دسکتاپ) + safe-area برای ناچ
@@ -260,7 +260,7 @@ npm test        # اجرای tests/app.test.mjs (تست‌رانر Node + jsdom)
 npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون باندل)
 ```
 
-- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی، ثبت انتخاب انگلیسی ذخیره‌شده در URL، برگشت زبان با دکمه‌های جلو/عقب، باز شدن کارت با `Enter`، پاپ چیپ دسته و بازخورد کپی را بررسی می‌کند.
+- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی، ثبت انتخاب انگلیسی ذخیره‌شده در URL، برگشت زبان با دکمه‌های جلو/عقب، باز شدن کارت با `Enter`، پاپ چیپ دسته، بازگردانی آیکون پس از کپی دوباره و بازخورد کپی را بررسی می‌کند.
 - `npm run build` سینتکس `app.js`، پیوندهای فایل‌های محلی در `index.html` و `404.html`، آیکون‌های مانیفست، توازن آکولادهای CSS و فایل‌های `url()` محلی را بررسی می‌کند. این یک بررسی است، نه باندلر: سایت همچنان مستقیم از ریشه‌ی مخزن منتشر می‌شود.
 - انتشار روی GitHub Pages فقط به فایل‌های ثابت مخزن نیاز دارد. پوشه‌های `node_modules/`، `.npm/` و خروجی بیلد نادیده گرفته می‌شوند.
 
@@ -313,7 +313,7 @@ npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون �
 - بزرگ کردن پنجره از چیدمان موبایل، منوی باز را می‌بندد و فوکوس را به اولین پیوند قابل‌مشاهده‌ی ناوبری می‌برد، نه دکمه‌ی پنهان منو.
 - توست، حتی وقتی پیام یکسانی پشت سر هم تکرار می‌شود، آن را دوباره برای اسکرین‌ریدر اعلام می‌کند و آخرین پیام همیشه برنده است.
 - تغییر نتیجه در یک ناحیه‌ی زنده (live region) خوانده می‌شود، فقط وقتی مجموعه‌ی نتیجه عوض شود. اعلام، عبارت جستجو، دسته‌ی فعال و ترتیب مرتب‌سازی را هم می‌گوید. نوار نتایج برای هر فیلتر فعال، از جمله مرتب‌سازی، یک چیپ نشان می‌دهد تا با یک کلیک پاک شود. وقتی فهرست خالی است، حالت خالی (و اعلام) دلیلش را می‌گوید: عبارت جستجو، دسته، یا هر دو با هم.
-- منوی موبایل نقش dialog و نام دارد و با `Esc` بسته می‌شود (فوکوس به دکمه برمی‌گردد). لمس دسته داخل منو فوکوس را روی همان چیپ نگه می‌دارد و بستن منو قبل از پنهان شدن پنل، فوکوس را به دکمه برمی‌گرداند، حتی با کاهش حرکت. کپی همه‌ی موارد نمایش‌داده‌شده هم دکمه را مثل کپی یک کارت چشمک می‌زند.
+- منوی موبایل نقش dialog و نام دارد و با `Esc` بسته می‌شود (فوکوس به دکمه برمی‌گردد). لمس دسته داخل منو فوکوس را روی همان چیپ نگه می‌دارد و بستن منو قبل از پنهان شدن پنل، فوکوس را به دکمه برمی‌گرداند، حتی با کاهش حرکت. کپی همه‌ی موارد نمایش‌داده‌شده هم دکمه را مثل کپی یک کارت چشمک می‌زند. کپی دوباره‌ی همان کارت پیش از پایان چشمک، آیکون و برچسب واقعی کپی را برمی‌گرداند و کپی دوباره‌ی همه هم آیکون لیست را نگه می‌دارد؛ تیک روی دکمه جا نمی‌ماند.
 - همه‌ی انیمیشن‌ها با درخواست کاهش حرکت سیستم خاموش می‌شوند.
 - حقوق متن‌ها روی پس‌زمینه‌ی تیره حداقل کنتراست 4.5:1 دارند.
 

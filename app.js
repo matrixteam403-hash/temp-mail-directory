@@ -654,20 +654,29 @@
       .then((ok) => (ok ? true : fallback()));
   }
 
-  /* swap a copy button's icon for a check mark for a moment, then restore it */
+  /* swap a copy button's icon for a check mark for a moment, then restore it;
+     the card copy button also says "Copied" for that moment */
   function flashCopied(btn, card = null) {
     if (!btn) return;
     const use = btn.querySelector("use");
-    const prev = use ? use.getAttribute("href") : null;
+    const label = btn.querySelector(".quick-t");
+    /* remember the first icon and label: a second copy before the timer ends
+       must still restore the real copy icon, not the check mark it swapped in */
+    if (use && !btn._copiedHref) btn._copiedHref = use.getAttribute("href");
+    if (label && !btn._copiedLabel) btn._copiedLabel = label.textContent;
     btn.classList.add("copied");
     if (card) card.classList.add("copied");
     if (use) use.setAttribute("href", "#i-check");
+    if (label) label.textContent = t("toast.copied");
     clearTimeout(btn._copiedTimer);
     if (card) clearTimeout(card._copiedTimer);
     btn._copiedTimer = setTimeout(() => {
       btn.classList.remove("copied");
       if (card) card.classList.remove("copied");
-      if (use && prev) use.setAttribute("href", prev);
+      if (use && btn._copiedHref) use.setAttribute("href", btn._copiedHref);
+      if (label && btn._copiedLabel) label.textContent = btn._copiedLabel;
+      btn._copiedHref = null;
+      btn._copiedLabel = null;
     }, 1200);
     if (card) card._copiedTimer = btn._copiedTimer;
   }
