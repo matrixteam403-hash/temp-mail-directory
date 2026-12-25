@@ -643,17 +643,21 @@
   }
 
   /* swap a copy button's icon for a check mark for a moment, then restore it */
-  function flashCopied(btn) {
+  function flashCopied(btn, card = null) {
     if (!btn) return;
     const use = btn.querySelector("use");
     const prev = use ? use.getAttribute("href") : null;
     btn.classList.add("copied");
+    if (card) card.classList.add("copied");
     if (use) use.setAttribute("href", "#i-check");
     clearTimeout(btn._copiedTimer);
+    if (card) clearTimeout(card._copiedTimer);
     btn._copiedTimer = setTimeout(() => {
       btn.classList.remove("copied");
+      if (card) card.classList.remove("copied");
       if (use && prev) use.setAttribute("href", prev);
     }, 1200);
+    if (card) card._copiedTimer = btn._copiedTimer;
   }
 
   /* ---------- events ---------- */
@@ -774,7 +778,27 @@
 
   /* ---------- drawer ---------- */
   let drawerTimer;
+  let drawerInertState = null;
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  function setDrawerBackgroundInert(inert) {
+    if (inert) {
+      if (drawerInertState) return;
+      const drawer = $("#drawer");
+      const header = $("#hd");
+      const targets = [
+        ...[...header.children].filter((el) => el !== drawer),
+        ...[...document.body.children].filter((el) => el !== header)
+      ];
+      drawerInertState = new Map(targets.map((el) => [el, el.hasAttribute("inert")]));
+      targets.forEach((el) => el.setAttribute("inert", ""));
+      return;
+    }
+    if (!drawerInertState) return;
+    drawerInertState.forEach((wasInert, el) => {
+      if (!wasInert) el.removeAttribute("inert");
+    });
+    drawerInertState = null;
+  }
   function setDrawer(open) {
     const drawer = $("#drawer");
     const burger = $("#burger");
@@ -782,12 +806,14 @@
     burger.setAttribute("aria-label", t(open ? "menu.close" : "menu.open"));
     clearTimeout(drawerTimer);
     if (open) {
+      setDrawerBackgroundInert(true);
       drawer.classList.remove("hidden");
       drawer.classList.remove("closing");
       /* move focus into the panel, so Tab starts inside it */
       const first = drawer.querySelector(FOCUSABLE);
       if (first) first.focus({ preventScroll: true });
     } else if (!drawer.classList.contains("hidden")) {
+      setDrawerBackgroundInert(false);
       /* focus inside the panel would fall to the body when it hides:
          return it to the burger now, with or without the animation */
       if (drawer.contains(document.activeElement)) burger.focus({ preventScroll: true });
@@ -987,12 +1013,7 @@
           toast(t("toast.copiedItem", copyBtn.dataset.copy));
           /* a short flash on the button and on its card, so the copy is easy to see */
           const card = copyBtn.closest(".card");
-          flashCopied(copyBtn);
-          if (card) {
-            card.classList.add("copied");
-            clearTimeout(card._copiedTimer);
-            card._copiedTimer = setTimeout(() => card.classList.remove("copied"), 1200);
-          }
+          flashCopied(copyBtn, card);
         });
       }
     });

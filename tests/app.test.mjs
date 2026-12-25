@@ -219,6 +219,56 @@ test("Enter on a card focused by the search jump opens its link", async () => {
   dom.window.close();
 });
 
+test("modal mobile drawer makes background inert and restores it when closed", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const drawer = w.document.querySelector("#drawer");
+  const main = w.document.querySelector("#main");
+  const headerContent = w.document.querySelector(".hd-in");
+
+  w.document.querySelector("#burger").click();
+  assert.equal(drawer.getAttribute("aria-modal"), "true");
+  assert.equal(main.hasAttribute("inert"), true);
+  assert.equal(headerContent.hasAttribute("inert"), true);
+  assert.equal(drawer.classList.contains("hidden"), false);
+
+  w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(main.hasAttribute("inert"), false);
+  assert.equal(headerContent.hasAttribute("inert"), false);
+  assert.equal(w.document.activeElement.id, "burger");
+  await waitFor(() => drawer.classList.contains("hidden"), 500);
+  dom.window.close();
+});
+
+test("sort changes update card order and URL, and history restores the previous sort", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const select = w.document.querySelector("#sort");
+  const names = () => [...w.document.querySelectorAll("#grid .card")].map((card) => card.dataset.name);
+
+  select.value = "popular";
+  select.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.deepEqual(names().slice(0, 3), ["mail.tm", "temp-mail.org", "guerrillamail.com"]);
+  assert.equal(new URL(w.location.href).searchParams.get("sort"), "popular");
+
+  select.value = "az";
+  select.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.deepEqual(names(), [...names()].sort((a, b) => a.replace(/^@/, "").localeCompare(b.replace(/^@/, ""), "fa")));
+  assert.equal(new URL(w.location.href).searchParams.get("sort"), "az");
+
+  select.value = "za";
+  select.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.deepEqual(names(), [...names()].sort((a, b) => b.replace(/^@/, "").localeCompare(a.replace(/^@/, ""), "fa")));
+  assert.equal(new URL(w.location.href).searchParams.get("sort"), "za");
+
+  w.history.replaceState(w.history.state, "", "/temp-mail-directory/?sort=popular");
+  w.dispatchEvent(new w.PopStateEvent("popstate"));
+  assert.equal(select.value, "popular");
+  assert.equal(new URL(w.location.href).searchParams.get("sort"), "popular");
+  assert.deepEqual(names().slice(0, 3), ["mail.tm", "temp-mail.org", "guerrillamail.com"]);
+  dom.window.close();
+});
+
 test("unknown category and sort in a shared link fall back to defaults", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
   const w = dom.window;
