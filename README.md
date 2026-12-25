@@ -22,6 +22,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 
 - 🔍 **Instant search** in the header (press `/` or `Ctrl+K` to jump to it, `Esc` clears it), matching the name, the domain and the card label of each entry, with the matching text highlighted on the card name
 - 🗂 **Category filters**: All, Sites, Bots, Aliases, plus **sorting** (default, A–Z, Z–A, popular first) with a ★ badge on well-known services
+- 📌 **Active chip stays in view**: choosing a category from the menu, the footer or a shared link scrolls the phone chip row to show the active chip
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
 - ✅ **Clear copy feedback**: the copied card and button flash green, the copy icon turns into a check mark for a moment, and a toast confirms it
 - 🎲 **Random pick** with a highlight, smooth scrolling and focus that moves to the picked card
@@ -99,7 +100,7 @@ npm test        # runs tests/app.test.mjs (Node test runner + jsdom)
 npm run build   # runs scripts/check.mjs (static checks, no bundle)
 ```
 
-- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links and the copy feedback.
+- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links, Back/Forward language restore and the copy feedback.
 - `npm run build` checks the `app.js` syntax, local asset links in `index.html` and `404.html`, the manifest icons, CSS brace balance and local `url()` files. It is a check, not a bundler: the site still deploys straight from the repository root.
 - A GitHub Pages deploy only needs the committed static files. `node_modules/`, `.npm/` and build output are ignored.
 
@@ -139,7 +140,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 - Keyboard focus stays on the same card and the same control inside it (the Copy button, the Open link, or the whole-card link) when the list is redrawn by a filter or a new search, and on the same category chip when the language changes, and on the same clear chip in the results bar. Clicking the active category chip again does not replay the list fade. A random pick never repeats the last card when there is a choice.
 - The list fades in on a filter or sort change, but stays still while you type: cards do not re-animate on every key, including a trailing space, so the text does not jump.
 - Search normalizes Arabic letter variants (`ؤ` and `ئ` included), so a Persian word typed on an Arabic keyboard still matches.
-- The search words are normalized from the trimmed text, so a trailing space never changes the result set, and shared links keep a clean `q` in the URL. Leaving the search box cleans stray spaces in place. Back and forward also restore the language, including the default Persian (no `lang` in the URL, even when a link carries `?lang=fa`). A shared link also remembers its language for the next visit; an unknown `lang` value falls back to the saved choice instead of overwriting it. A shared link with an unknown category or sort is cleaned in the URL too, and unknown category and sort values are ignored. A spaces-only link also leaves the search box empty, not filled with spaces. A random pick's highlight always runs its full pulse, never cut short by a previous pick.
+- The search words are normalized from the trimmed text, so a trailing space never changes the result set, and shared links keep a clean `q` in the URL. Leaving the search box cleans stray spaces in place. Back and forward also restore the language, including the default Persian (no `lang` in the URL, even when a link carries `?lang=fa`). A shared link also remembers its language for the next visit; an unknown `lang` value falls back to the saved choice instead of overwriting it. Back and forward save the restored language too, so a reload keeps the language the page is showing, including default Persian. A shared link with an unknown category or sort is cleaned in the URL too, and unknown category and sort values are ignored. A spaces-only link also leaves the search box empty, not filled with spaces. A random pick's highlight always runs its full pulse, never cut short by a previous pick.
 - Sorting uses the page language, so A to Z and Z to A order the same way in both languages.
 - Pressing `Enter` in the search box with no results shows a short hint instead of doing nothing.
 - Clearing everything (the empty-state reset, or Clear all in the results bar) also returns the sort to the default order, in one render and one history step. Back and forward render once, not twice.
@@ -175,6 +176,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 - 🔍 **جستجوی فوری** در هدر (با کلید میان‌بر `/` یا `Ctrl+K`، و پاک کردن با `Esc`) روی نام، دامنه و برچسب هر مورد، با هایلایت عبارت روی نام کارت
 - 🗂 **چیپ دسته‌بندی**: همه / سایت‌ها / ربات‌ها / ایمیل مستعار + **مرتب‌سازی** (پیش‌فرض، A–Z، Z–A، محبوب‌ترین‌ها اول) با نشان ★ روی سرویس‌های پرکاربرد
+- 📌 **چیپ فعال در دید می‌ماند**: انتخاب دسته از منو، فوتر یا لینک اشتراکی، ردیف چیپ‌ها را در موبایل اسکرول می‌کند تا چیپ فعال دیده شود
 - 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلتر‌شده)
 - ✅ **بازخورد واضح کپی**: کارت و دکمه‌ی کپی موقتاً سبز می‌شوند، آیکون کپی لحظه‌ای به تیک تبدیل می‌شود و توست هم کپی را تأیید می‌کند
 - 🎲 **پیشنهاد تصادفی** با هایلایت و اسکرول نرم
@@ -258,7 +260,7 @@ npm test        # اجرای tests/app.test.mjs (تست‌رانر Node + jsdom)
 npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون باندل)
 ```
 
-- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی و بازخورد کپی را بررسی می‌کند.
+- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی، برگشت زبان با دکمه‌های جلو/عقب و بازخورد کپی را بررسی می‌کند.
 - `npm run build` سینتکس `app.js`، پیوندهای فایل‌های محلی در `index.html` و `404.html`، آیکون‌های مانیفست، توازن آکولادهای CSS و فایل‌های `url()` محلی را بررسی می‌کند. این یک بررسی است، نه باندلر: سایت همچنان مستقیم از ریشه‌ی مخزن منتشر می‌شود.
 - انتشار روی GitHub Pages فقط به فایل‌های ثابت مخزن نیاز دارد. پوشه‌های `node_modules/`، `.npm/` و خروجی بیلد نادیده گرفته می‌شوند.
 
@@ -299,7 +301,7 @@ npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون �
 - وقتی فیلتر یا جستجوی تازه فهرست را دوباره می‌سازد، فوکوس کیبورد روی همان کارت و همان کنترل داخل آن (دکمه‌ی کپی، لینک باز کردن، یا لینک کل کارت) می‌ماند، هنگام تغییر زبان روی همان چیپ دسته و در نوار نتایج روی همان چیپ پاک کردن می‌ماند. کلیک دوباره روی چیپ فعال، انیمیشن فهرست را تکرار نمی‌کند. انتخاب تصادفی وقتی انتخاب دیگری هست، کارت قبلی را تکرار نمی‌کند.
 - فهرست با تغییر فیلتر یا مرتب‌سازی نرم ظاهر می‌شود، اما هنگام تایپ ثابت می‌ماند: کارت‌ها با هر کلید، حتی فاصله‌ی انتهایی، دوباره انیمیشن نمی‌خورند تا متن نپرد.
 - جستجو حروف عربیِ متفاوت را یکسان می‌کند (از جمله `ؤ` و `ئ`) تا واژه‌ی فارسی با صفحه‌کلید عربی هم پیدا شود.
-- واژه‌های جستجو از متن trim‌شده نرمال می‌شوند تا فاصله‌ی انتهایی مجموعه‌ی نتیجه را عوض نکند و لینک‌های اشتراکی `q` تمیزی در URL داشته باشند. ترک جعبه‌ی جستجو فاصله‌های اضافی را در همان جا تمیز می‌کند و دکمه‌های جلو و عقب، زبان را هم برمی‌گردانند، از جمله فارسی پیش‌فرض (بدون `lang` در URL، حتی وقتی لینک `?lang=fa` دارد). لینک اشتراکی زبانش را برای بازدید بعد هم به خاطر می‌سپارد؛ مقدار ناشناخته‌ی `lang` به جای آن، انتخاب ذخیره‌شده را برمی‌گرداند و آن را عوض نمی‌کند. لینک اشتراکی با دسته یا مرتب‌سازی ناشناخته هم در URL تمیز می‌شود و مقادیر ناشناخته‌ی دسته و مرتب‌سازی نادیده گرفته می‌شوند. لینک فقط‌فاصله هم جعبه‌ی جستجو را خالی می‌گذارد، نه پر از فاصله. هایلایت انتخاب تصادفی همیشه کامل پخش می‌شود و تایمر انتخاب قبلی آن را کوتاه نمی‌کند.
+- واژه‌های جستجو از متن trim‌شده نرمال می‌شوند تا فاصله‌ی انتهایی مجموعه‌ی نتیجه را عوض نکند و لینک‌های اشتراکی `q` تمیزی در URL داشته باشند. ترک جعبه‌ی جستجو فاصله‌های اضافی را در همان جا تمیز می‌کند و دکمه‌های جلو و عقب، زبان را هم برمی‌گردانند، از جمله فارسی پیش‌فرض (بدون `lang` در URL، حتی وقتی لینک `?lang=fa` دارد). لینک اشتراکی زبانش را برای بازدید بعد هم به خاطر می‌سپارد؛ مقدار ناشناخته‌ی `lang` به جای آن، انتخاب ذخیره‌شده را برمی‌گرداند و آن را عوض نمی‌کند. دکمه‌های جلو و عقب زبانِ برگردانده‌شده را هم ذخیره می‌کنند تا بارگذاری دوباره همان زبان صفحه را نشان دهد، از جمله فارسی پیش‌فرض. لینک اشتراکی با دسته یا مرتب‌سازی ناشناخته هم در URL تمیز می‌شود و مقادیر ناشناخته‌ی دسته و مرتب‌سازی نادیده گرفته می‌شوند. لینک فقط‌فاصله هم جعبه‌ی جستجو را خالی می‌گذارد، نه پر از فاصله. هایلایت انتخاب تصادفی همیشه کامل پخش می‌شود و تایمر انتخاب قبلی آن را کوتاه نمی‌کند.
 - مرتب‌سازی با زبان صفحه انجام می‌شود تا ترتیب A تا Z و Z تا A در هر دو زبان یکسان باشد.
 - فشردن `Enter` در جعبه‌ی جستجو وقتی نتیجه‌ای نیست، یک پیام کوتاه نشان می‌دهد، نه سکوت.
 - پاک کردن همه‌چیز (دکمه‌ی حالت خالی، یا «پاک کردن همه» در نوار نتایج) مرتب‌سازی را هم به حالت پیش‌فرض برمی‌گرداند، در یک بازسازی و یک گام تاریخچه. دکمه‌های جلو و عقب هم یک بار بازسازی می‌کنند، نه دو بار.

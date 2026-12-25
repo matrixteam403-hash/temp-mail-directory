@@ -158,6 +158,45 @@ test("an English shared link keeps its language, search and direction", async ()
   dom.window.close();
 });
 
+test("Back/Forward to a URL without lang restores and saves Persian", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en&cat=sites");
+  const w = dom.window;
+  assert.equal(w.localStorage.getItem("tmk-lang"), "en");
+  w.history.replaceState(w.history.state, "", "/temp-mail-directory/?cat=sites");
+  w.dispatchEvent(new w.PopStateEvent("popstate"));
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(w.document.documentElement.lang, "fa");
+  assert.equal(w.document.documentElement.dir, "rtl");
+  assert.equal(w.localStorage.getItem("tmk-lang"), "fa");
+  /* a reload on this URL would now pick up Persian from storage */
+  dom.window.close();
+});
+
+test("Back/Forward to a known URL language restores and saves it", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/");
+  const w = dom.window;
+  assert.equal(w.localStorage.getItem("tmk-lang"), null);
+  w.history.replaceState(w.history.state, "", "/temp-mail-directory/?lang=en&q=mail");
+  w.dispatchEvent(new w.PopStateEvent("popstate"));
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(w.document.documentElement.lang, "en");
+  assert.equal(w.localStorage.getItem("tmk-lang"), "en");
+  assert.equal(w.document.querySelector("#q").value, "mail");
+  dom.window.close();
+});
+
+test("Back/Forward to an unknown lang keeps the saved choice", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en");
+  const w = dom.window;
+  assert.equal(w.localStorage.getItem("tmk-lang"), "en");
+  w.history.replaceState(w.history.state, "", "/temp-mail-directory/?lang=de");
+  w.dispatchEvent(new w.PopStateEvent("popstate"));
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(w.document.documentElement.lang, "en");
+  assert.equal(w.localStorage.getItem("tmk-lang"), "en");
+  dom.window.close();
+});
+
 test("unknown category and sort in a shared link fall back to defaults", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
   const w = dom.window;

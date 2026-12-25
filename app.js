@@ -440,6 +440,23 @@
     cats.classList.toggle("at-end", atEnd || cats.scrollWidth <= cats.clientWidth);
   }
 
+  /* keep the active category chip visible inside its horizontal scroller
+     (phones), without moving the page. Uses rect deltas so it works in RTL too. */
+  function revealActiveCat() {
+    const cats = $("#cats");
+    const chip = cats && cats.querySelector(".cat.on");
+    if (!cats || !chip) return;
+    const r = cats.getBoundingClientRect(), c = chip.getBoundingClientRect();
+    if (r.width === 0) return;
+    const delta = c.left < r.left ? c.left - r.left - 8 : c.right > r.right ? c.right - r.right + 8 : 0;
+    if (!delta) return;
+    if (typeof cats.scrollBy === "function") {
+      cats.scrollBy({ left: delta, behavior: reducedMotion ? "auto" : "smooth" });
+    } else {
+      cats.scrollLeft += delta;
+    }
+  }
+
   function renderCats() {
     const counts = {
       all: ITEMS.length,
@@ -642,8 +659,9 @@
   /* ---------- events ---------- */
   function setCat(cat) {
     if (!["all", "sites", "bots", "alias"].includes(cat)) return;
-    /* clicking the active chip again would only replay the list fade */
-    if (state.cat === cat) return;
+    /* clicking the active chip again would only replay the list fade,
+       but still bring the chip back into view if the row was scrolled */
+    if (state.cat === cat) { revealActiveCat(); return; }
     state.cat = cat;
     $$("#cats .cat, #drawer-cats button").forEach((b) => {
       const on = b.dataset.cat === cat;
@@ -651,6 +669,7 @@
       b.setAttribute("aria-pressed", String(on));
     });
     render();
+    revealActiveCat();
     syncUrl("push");
   }
 
@@ -749,6 +768,7 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
     });
+    revealActiveCat();
     /* setQuery above already rendered once; a second render here only doubled the work */
   }
 
@@ -973,11 +993,15 @@
        the language switch only replaceStates, so without this the URL
        would show ?lang=en while the page stayed in Persian */
     window.addEventListener("popstate", () => {
-      /* a missing lang means Persian: persistLang deletes it for fa */
+      /* a missing lang means Persian; an unknown one falls back to the saved
+         choice (like initialLang), so it never overwrites it */
       const l = new URLSearchParams(location.search).get("lang");
-      const next = LANGS.includes(l) ? l : "fa";
+      const next = LANGS.includes(l) ? l : l === null ? "fa" : initialLang();
       /* applyUrlState renders right after, so do not render twice */
       if (next !== lang) applyLang(next, false, false);
+      /* remember the restored language too, so a reload after Back/Forward
+         keeps the language the page is showing (including default Persian) */
+      try { localStorage.setItem(STORE_KEY, next); } catch (_) { /* storage unavailable */ }
       applyUrlState();
     });
 
@@ -1075,7 +1099,7 @@
       }
     }, { passive: true });
     /* chip widths change when the web font arrives: refresh the fade then */
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateCatsMask).catch(() => {});
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { updateCatsMask(); revealActiveCat(); }).catch(() => {});
 
     /* header shadow + back-to-top fab */
     const hd = $("#hd"), fab = $("#to-top"), ring = $(".fab-ring circle");
