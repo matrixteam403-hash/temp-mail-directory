@@ -929,9 +929,16 @@
   function init() {
     /* search */
     $("#q").addEventListener("input", (e) => { pendingTyped = true; setQuery(e.target.value); });
-    /* leaving the box with stray spaces cleans them up in place */
+    /* leaving the box with stray spaces cleans them up in place, without
+       rebuilding the list: a click that is starting on a card or its buttons
+       must find the same element on mouseup, or the click is lost */
     $("#q").addEventListener("blur", () => {
-      if ($("#q").value.trim() !== $("#q").value) { $("#q").value = $("#q").value.trim(); setQuery($("#q").value); }
+      const v = $("#q").value, trimmed = v.trim();
+      if (trimmed === v) return;
+      $("#q").value = trimmed;
+      /* typing already searched the trimmed text; only resync when the state
+         differs (for example a browser autofill that skipped input events) */
+      if (trimmed !== state.raw) setQuery(trimmed);
     });
     /* Enter (or an arrow key) jumps to the first result, so typing a name
        and pressing Enter lands on the card instead of doing nothing */
@@ -1090,6 +1097,17 @@
       const pool = cards.length > 1 && filtered.length ? filtered : cards;
       const card = pool[Math.floor(Math.random() * pool.length)];
       lastPickId = card.dataset.id;
+      /* roll the dice on the random buttons for a moment */
+      if (!reducedMotion) {
+        [$("#random"), $("#random-2")].forEach((b) => {
+          if (!b) return;
+          b.classList.remove("rolling");
+          void b.offsetWidth;
+          b.classList.add("rolling");
+          clearTimeout(b._rollTimer);
+          b._rollTimer = setTimeout(() => b.classList.remove("rolling"), 460);
+        });
+      }
       card.focus({ preventScroll: true });
       /* restart the pulse even when the same card is picked twice */
       card.classList.remove("hl");

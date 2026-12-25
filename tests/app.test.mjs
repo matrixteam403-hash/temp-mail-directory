@@ -33,6 +33,17 @@ async function loadApp(url = "https://matrixteam.cv/temp-mail-directory/", opts 
       if (!window.CSS.escape) window.CSS.escape = (s) => String(s).replace(/[^a-zA-Z0-9_-]/g, "\\$&");
       Object.defineProperty(window, "isSecureContext", { configurable: true, value: true });
       if (opts.stored) { try { window.localStorage.setItem("tmk-lang", opts.stored); } catch (_) { /* storage unavailable */ } }
+      if (opts.layout) {
+        /* jsdom has no layout: fake a visible box and a parent offsetParent,
+           so the random pick sees the cards as on screen */
+        window.Element.prototype.getBoundingClientRect = function () {
+          return { x: 0, y: 0, top: 0, left: 0, right: 100, bottom: 100, width: 100, height: 100, toJSON() {} };
+        };
+        Object.defineProperty(window.HTMLElement.prototype, "offsetParent", {
+          configurable: true,
+          get() { return this.parentElement; }
+        });
+      }
       Object.defineProperty(window.navigator, "clipboard", {
         configurable: true,
         value: { writeText: async () => {} }
@@ -365,6 +376,38 @@ test("the root clips wide content with overflow-x: clip so sticky headers keep w
   assert.ok(rule, "expected an html,body rule in styles.css");
   /* overflow-x: hidden turns body into a scroll container and breaks position: sticky */
   assert.match(rule[1], /(?:^|;)overflow-x:clip(?:;|$)/);
+});
+
+test("blurring the search box with stray spaces cleans it without rebuilding the cards", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const q = d.querySelector("#q");
+  q.focus();
+  search(w, "yop ");
+  const card = d.querySelector("#grid .card");
+  assert.ok(card);
+  q.blur();
+  assert.equal(q.value, "yop");
+  /* the same card element stays in the DOM, so a click that starts on it is not lost */
+  assert.equal(d.querySelector("#grid .card"), card);
+  assert.equal(card.isConnected, true);
+  assert.equal(cards(w), 1);
+  dom.window.close();
+});
+
+test("a random pick rolls the dice buttons and clears the roll", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/", { layout: true });
+  const w = dom.window;
+  const d = w.document;
+  const a = d.querySelector("#random"), b = d.querySelector("#random-2");
+  b.click();
+  assert.equal(a.classList.contains("rolling"), true);
+  assert.equal(b.classList.contains("rolling"), true);
+  assert.ok(d.activeElement.classList.contains("card"));
+  assert.match(cssFile, /@keyframes diceRoll\{/);
+  await waitFor(() => !a.classList.contains("rolling") && !b.classList.contains("rolling"), 1200);
+  dom.window.close();
 });
 
 test("unknown category and sort in a shared link fall back to defaults", async () => {
