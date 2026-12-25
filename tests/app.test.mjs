@@ -1,0 +1,169 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { JSDOM } from "jsdom";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const htmlFile = readFileSync(resolve(root, "index.html"), "utf8");
+const appFile = readFileSync(resolve(root, "app.js"), "utf8");
+
+/* Load index.html with app.js inlined, so the real init path runs in jsdom
+   without fetching external fonts, images or the stats script. */
+async function loadApp(url = "https://matrixteam.cv/temp-mail-directory/") {
+  const html = htmlFile
+    .replace(/<script defer src="https:\/\/stats\.matrixteam\.cv\/t\.js"><\/script>/, "")
+    /* function replacement: app.js contains $& in regex code, which a string replacement would expand */
+    .replace('<script src="app.js" defer></script>', () => `<script>${appFile}</script>`);
+  const dom = new JSDOM(html, {
+    url,
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    beforeParse(window) {
+      window.matchMedia = window.matchMedia || ((q) => ({
+        matches: false, media: q, onchange: null,
+        addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {},
+        dispatchEvent() { return false; }
+      }));
+      window.scrollTo = () => {};
+      window.Element.prototype.scrollIntoView = function () {};
+      if (!window.CSS) window.CSS = {};
+      if (!window.CSS.escape) window.CSS.escape = (s) => String(s).replace(/[^a-zA-Z0-9_-]/g, "\\$&");
+      Object.defineProperty(window, "isSecureContext", { configurable: true, value: true });
+      Object.defineProperty(window.navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async () => {} }
+      });
+    }
+  });
+  const { window } = dom;
+  await new Promise((r) => setTimeout(r, 40));
+  await waitFor(() => window.document.querySelectorAll("#grid .card").length > 0, 1000);
+  return dom;
+}
+
+function waitFor(fn, timeout = 1000) {
+  return new Promise((resolvePromise, reject) => {
+    const start = Date.now();
+    const tick = () => {
+      if (fn()) return resolvePromise();
+      if (Date.now() - start > timeout) return reject(new Error("timeout waiting for condition"));
+      setTimeout(tick, 10);
+    };
+    tick();
+  });
+}
+
+function search(window, text) {
+  const q = window.document.querySelector("#q");
+  q.value = text;
+  q.dispatchEvent(new window.Event("input", { bubbles: true }));
+}
+
+const cards = (window) => window.document.querySelectorAll("#grid .card").length;
+
+test("renders all items and live counters from the data arrays", async () => {
+  const dom = await loadApp();
+  const d = dom.window.document;
+  assert.equal(cards(dom.window), 93);
+  assert.equal(d.querySelector("#ft-all").textContent, "۹۳");
+  assert.equal(d.querySelector("#ft-sites").textContent, "۷۸");
+  assert.equal(d.querySelector("#ft-bots").textContent, "۱۵");
+  assert.equal(d.querySelector("#ft-alias").textContent, "۶");
+  for (const el of d.querySelectorAll(".hero-stats .stat b")) {
+    assert.match(el.textContent, /[۰-۹]+/);
+  }
+  assert.equal(d.querySelectorAll("#cats .cat").length, 4);
+  dom.window.close();
+});
+
+test("separator-only search words do not match every card", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+
+  /* "@" appears on bot cards only: it must return the 15 bots, not all 93 items */
+  search(w, "@");
+  assert.equal(cards(w), 15);
+
+  /* "-" must only match names that really contain a hyphen */
+  search(w, "-");
+  const dashed = cards(w);
+  assert.ok(dashed > 0 && dashed < 93, `expected a subset, got ${dashed}`);
+
+  /* ordinary multi-word and single-word search still work */
+  search(w, "drop mail");
+  assert.equal(cards(w), 2);
+  search(w, "yop");
+  assert.equal(cards(w), 1);
+
+  /* no match: the empty state is shown with the reason */
+  search(w, "zzzz");
+  assert.equal(cards(w), 0);
+  assert.equal(w.document.querySelector("#empty").classList.contains("hidden"), false);
+  assert.match(w.document.querySelector("#empty-why").textContent, /zzzz/);
+  dom.window.close();
+});
+
+test("category filters use the data counts", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  w.document.querySelector('#cats .cat[data-cat="alias"]').click();
+  assert.equal(cards(w), 6);
+  w.document.querySelector('#cats .cat[data-cat="bots"]').click();
+  assert.equal(cards(w), 15);
+  w.document.querySelector('#cats .cat[data-cat="sites"]').click();
+  assert.equal(cards(w), 78);
+  dom.window.close();
+});
+
+test("copying a card swaps its icon to a check, then restores it", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const btn = w.document.querySelector("#grid .card [data-copy]");
+  btn.click();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(btn.classList.contains("copied"), true);
+  assert.equal(btn.closest(".card").classList.contains("copied"), true);
+  assert.equal(btn.querySelector("use").getAttribute("href"), "#i-check");
+  await waitFor(() => !btn.classList.contains("copied"), 1600);
+  assert.equal(btn.querySelector("use").getAttribute("href"), "#i-copy");
+  assert.equal(btn.closest(".card").classList.contains("copied"), false);
+  dom.window.close();
+});
+
+test("copy all swaps its icon and restores the original list icon", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const btn = w.document.querySelector("#copy-all");
+  btn.click();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(btn.classList.contains("copied"), true);
+  assert.equal(btn.querySelector("use").getAttribute("href"), "#i-check");
+  await waitFor(() => !btn.classList.contains("copied"), 1600);
+  assert.equal(btn.querySelector("use").getAttribute("href"), "#i-list");
+  dom.window.close();
+});
+
+test("an English shared link keeps its language, search and direction", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en&q=mail");
+  const w = dom.window;
+  const d = w.document;
+  assert.equal(d.documentElement.lang, "en");
+  assert.equal(d.documentElement.dir, "ltr");
+  assert.equal(d.querySelector("#q").value, "mail");
+  assert.match(d.title, /78 disposable email sites & 15 Telegram bots/);
+  assert.ok(cards(w) > 0 && cards(w) < 93);
+  assert.equal(d.querySelector("#copy-all span").textContent, "Copy all");
+  dom.window.close();
+});
+
+test("unknown category and sort in a shared link fall back to defaults", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
+  const w = dom.window;
+  assert.equal(cards(w), 93);
+  assert.equal(w.document.querySelector("#sort").value, "default");
+  assert.equal(new URL(w.location.href).searchParams.get("cat"), null);
+  assert.equal(new URL(w.location.href).searchParams.get("sort"), null);
+  dom.window.close();
+});

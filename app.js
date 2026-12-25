@@ -419,7 +419,12 @@
        and each word may match in the plain text or in the compact form ("drop mail" -> dropmail) */
     const words = state.q.split(" ").filter(Boolean);
     let list = ITEMS.filter((it) => inCat(it, state.cat) &&
-      words.every((w) => it.hay.includes(w) || it.hayC.includes(compact(w))));
+      words.every((w) => {
+        /* a word made only of separators ("@", ".", "-") compacts to an empty
+           string, which every hayC includes: guard it, or such a query matches all */
+        const cw = compact(w);
+        return it.hay.includes(w) || (cw !== "" && it.hayC.includes(cw));
+      }));
     /* sort with the page language, so digits and letters order the same way in both UI languages */
     if (state.sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name, lang));
     if (state.sort === "za") list = [...list].sort((a, b) => b.name.localeCompare(a.name, lang));
@@ -618,6 +623,20 @@
     return (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(v).then(() => true) : Promise.resolve(false))
       .catch(() => false)
       .then((ok) => (ok ? true : fallback()));
+  }
+
+  /* swap a copy button's icon for a check mark for a moment, then restore it */
+  function flashCopied(btn) {
+    if (!btn) return;
+    const use = btn.querySelector("use");
+    const prev = use ? use.getAttribute("href") : null;
+    btn.classList.add("copied");
+    if (use) use.setAttribute("href", "#i-check");
+    clearTimeout(btn._copiedTimer);
+    btn._copiedTimer = setTimeout(() => {
+      btn.classList.remove("copied");
+      if (use && prev) use.setAttribute("href", prev);
+    }, 1200);
   }
 
   /* ---------- events ---------- */
@@ -937,9 +956,12 @@
           toast(t("toast.copiedItem", copyBtn.dataset.copy));
           /* a short flash on the button and on its card, so the copy is easy to see */
           const card = copyBtn.closest(".card");
-          copyBtn.classList.add("copied");
-          card?.classList.add("copied");
-          setTimeout(() => { copyBtn.classList.remove("copied"); card?.classList.remove("copied"); }, 1200);
+          flashCopied(copyBtn);
+          if (card) {
+            card.classList.add("copied");
+            clearTimeout(card._copiedTimer);
+            card._copiedTimer = setTimeout(() => card.classList.remove("copied"), 1200);
+          }
         });
       }
     });
@@ -1000,7 +1022,7 @@
       copyText(names.join("\n")).then((ok) => {
         toast(ok ? t("toast.copiedN", names.length) : t("toast.copyFail"), ok ? "ok" : "info");
         /* a short flash on the button, like a single-card copy */
-        if (ok) { const btn = $("#copy-all"); btn.classList.add("copied"); setTimeout(() => btn.classList.remove("copied"), 1200); }
+        if (ok) flashCopied($("#copy-all"));
       });
     });
 

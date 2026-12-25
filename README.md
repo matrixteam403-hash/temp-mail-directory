@@ -23,6 +23,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 - 🔍 **Instant search** in the header (press `/` or `Ctrl+K` to jump to it, `Esc` clears it), matching the name, the domain and the card label of each entry, with the matching text highlighted on the card name
 - 🗂 **Category filters**: All, Sites, Bots, Aliases, plus **sorting** (default, A–Z, Z–A, popular first) with a ★ badge on well-known services
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
+- ✅ **Clear copy feedback**: the copied card and button flash green, the copy icon turns into a check mark for a moment, and a toast confirms it
 - 🎲 **Random pick** with a highlight, smooth scrolling and focus that moves to the picked card
 - 🖼 **Real site logos** (favicons) with a letter fallback
 - 🌐 **Persian (RTL) and English (LTR)** interface, with your choice remembered and `?lang=en` support
@@ -45,6 +46,9 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 | `index.html` | Main page |
 | `styles.css` | All styles (design, responsive layout, LTR/RTL) |
 | `app.js` | Data (78 sites + 15 bots), translations, search, copy and random pick |
+| `package.json`, `package-lock.json` | Dev-only test and check scripts — the live site does not need them |
+| `tests/app.test.mjs` | DOM tests for counts, search, filters, shared links and copy feedback (jsdom) |
+| `scripts/check.mjs` | Static build check: JS syntax, local assets, manifest icons and CSS braces |
 | `404.html` | Not-found page (same theme, local font) |
 | `fonts/vazirmatn-arabic-wght-normal.woff2`, `fonts/vazirmatn-latin-wght-normal.woff2`, `fonts/OFL.txt` | Local Vazirmatn variable font subsets and its OFL license |
 | `icon.svg`, `icon-*.png`, `apple-touch-icon.png` | App icons |
@@ -77,13 +81,43 @@ Add the domain to the `SITES` array in `app.js`, or add a bot username (without 
 
 All interface strings are in the `DICT` object in `app.js`, one table per language (`fa`, `en`). A missing English key falls back to Persian. Values can be plain strings or functions, for text that depends on counts or user input.
 
-### 🧪 Local test
+### 🧪 Local preview, tests and build
+
+To view the site, a static server is enough:
 
 ```bash
 python3 -m http.server 8000   # or: npx serve .
 ```
 
-Then open http://localhost:8000. A static server is enough; no install or build is needed.
+Then open http://localhost:8000. No install or build is needed to view or deploy the site.
+
+The repository also has a small dev-only test and check setup. It needs Node.js 20 or newer:
+
+```bash
+npm ci          # installs jsdom, used only by the tests
+npm test        # runs tests/app.test.mjs (Node test runner + jsdom)
+npm run build   # runs scripts/check.mjs (static checks, no bundle)
+```
+
+- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links and the copy feedback.
+- `npm run build` checks the `app.js` syntax, local asset links in `index.html` and `404.html`, the manifest icons, CSS brace balance and local `url()` files. It is a check, not a bundler: the site still deploys straight from the repository root.
+- A GitHub Pages deploy only needs the committed static files. `node_modules/`, `.npm/` and build output are ignored.
+
+### 📐 Layout checks
+
+The page is checked in a real browser at **360px, 390px and 1440px** widths, in Persian (RTL) and English (LTR). At each width the document scroll width stays inside the viewport, so the page has no horizontal overflow. Category chips scroll inside their own row on phones, and the sticky toolbar turns static on small screens.
+
+### 🤝 Contributing
+
+1. Add or edit entries in `app.js` (`SITES`, `BOTS`, `ALIAS`).
+2. Run `npm test` and `npm run build`.
+3. Open an issue or a pull request. Keep the site plain HTML, CSS and JavaScript: no framework, no build step and no external CDN.
+
+### 🩺 Troubleshooting
+
+- **A logo shows a letter instead of the site icon:** the favicon request to Google's icon service failed or the connection is offline. The card falls back to a letter tile, and an offline toast appears when the browser reports it.
+- **Copy shows an error toast:** the browser blocked clipboard access. The page tries the older copy fallback; select the address by hand if that also fails.
+- **The interface language looks wrong:** open the page with `?lang=en` or `?lang=fa`, or click **FA / EN** in the header. The choice is saved in `localStorage` under `tmk-lang`.
 
 ### ⌨️ Shortcuts
 
@@ -141,7 +175,8 @@ MIT. See [`LICENSE`](LICENSE).
 
 - 🔍 **جستجوی فوری** در هدر (با کلید میان‌بر `/` یا `Ctrl+K`، و پاک کردن با `Esc`) روی نام، دامنه و برچسب هر مورد، با هایلایت عبارت روی نام کارت
 - 🗂 **چیپ دسته‌بندی**: همه / سایت‌ها / ربات‌ها / ایمیل مستعار + **مرتب‌سازی** (پیش‌فرض، A–Z، Z–A، محبوب‌ترین‌ها اول) با نشان ★ روی سرویس‌های پرکاربرد
-- 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلترشده)
+- 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلتر‌شده)
+- ✅ **بازخورد واضح کپی**: کارت و دکمه‌ی کپی موقتاً سبز می‌شوند، آیکون کپی لحظه‌ای به تیک تبدیل می‌شود و توست هم کپی را تأیید می‌کند
 - 🎲 **پیشنهاد تصادفی** با هایلایت و اسکرول نرم
 - 🖼 **لوگوی واقعی سایت‌ها** (favicon) با fallback حرف اول
 - 📱 **کاملاً ریسپانسیو** (موبایل، تبلت، دسکتاپ) + safe-area برای ناچ
@@ -166,6 +201,9 @@ MIT. See [`LICENSE`](LICENSE).
 | `index.html` | صفحه‌ی اصلی |
 | `styles.css` | تمام استایل‌ها (طراحی + ریسپانسیو) |
 | `app.js` | داده‌ها (۷۸ سایت + ۱۵ ربات)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/کپی/تصادفی |
+| `package.json` و `package-lock.json` | اسکریپت‌های تست و بررسی فقط برای توسعه — سایت زنده به آن‌ها نیاز ندارد |
+| `tests/app.test.mjs` | تست‌های DOM برای شمارنده‌ها، جستجو، فیلترها، لینک‌های اشتراکی و بازخورد کپی (با jsdom) |
+| `scripts/check.mjs` | بررسی ثابت بیلد: سینتکس JS، فایل‌های محلی، آیکون‌های مانیفست و آکولادهای CSS |
 | `404.html` | صفحه‌ی ۴۰۴ هم‌شکل با تم و فونت محلی |
 | `fonts/vazirmatn-arabic-wght-normal.woff2` و `fonts/vazirmatn-latin-wght-normal.woff2` و `fonts/OFL.txt` | زیرمجموعه‌های فونت محلی وزیرمتن و لایسنس OFL |
 | `icon.svg` / `icon-192.png` / `icon-512.png` / `icon-512-maskable.png` / `apple-touch-icon.png` | آیکون‌ها |
@@ -202,13 +240,43 @@ MIT. See [`LICENSE`](LICENSE).
 
 همه‌ی نوشته‌های رابط در شیء `DICT` در `app.js` هستند، یک جدول برای هر زبان (`fa`، `en`). کلید انگلیسی گم‌شده به فارسی برمی‌گردد. هر مقدار می‌تواند یک رشته یا یک تابع باشد (برای متن‌هایی که به تعداد یا ورودی کاربر بستگی دارند).
 
-## 🧪 اجرای محلی
+## 🧪 نمایش محلی، تست و بیلد
+
+برای دیدن سایت، یک سرور ساده‌ی فایل کافی است:
 
 ```bash
 python3 -m http.server 8000   # یا: npx serve .
 ```
 
-سپس http://localhost:8000 را باز کنید. یک سرور ساده‌ی فایل کافی است؛ نصب یا بیلد لازم نیست.
+سپس http://localhost:8000 را باز کنید. برای دیدن یا انتشار سایت، نصب یا بیلد لازم نیست.
+
+مخزن یک مجموعه‌ی کوچک تست و بررسی هم دارد که فقط برای توسعه است و به Node.js نسخه‌ی ۲۰ یا بالاتر نیاز دارد:
+
+```bash
+npm ci          # نصب jsdom که فقط تست‌ها از آن استفاده می‌کنند
+npm test        # اجرای tests/app.test.mjs (تست‌رانر Node + jsdom)
+npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون باندل)
+```
+
+- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی و بازخورد کپی را بررسی می‌کند.
+- `npm run build` سینتکس `app.js`، پیوندهای فایل‌های محلی در `index.html` و `404.html`، آیکون‌های مانیفست، توازن آکولادهای CSS و فایل‌های `url()` محلی را بررسی می‌کند. این یک بررسی است، نه باندلر: سایت همچنان مستقیم از ریشه‌ی مخزن منتشر می‌شود.
+- انتشار روی GitHub Pages فقط به فایل‌های ثابت مخزن نیاز دارد. پوشه‌های `node_modules/`، `.npm/` و خروجی بیلد نادیده گرفته می‌شوند.
+
+## 📐 بررسی چیدمان
+
+صفحه در یک مرورگر واقعی در عرض‌های **۳۶۰، ۳۹۰ و ۱۴۴۰ پیکسل** و در هر دو زبان فارسی (RTL) و انگلیسی (LTR) بررسی می‌شود. در هر عرض، عرض اسکرول سند داخل صفحه‌ی نمایش می‌ماند و سرریز افقی وجود ندارد. چیپ‌های دسته‌بندی در موبایل داخل ردیف خودشان اسکرول می‌شوند و نوار ابزار چسبان در صفحه‌های کوچک ثابت می‌شود.
+
+## 🤝 مشارکت
+
+1. مورد جدید را در `app.js` (`SITES`، `BOTS`، `ALIAS`) اضافه یا ویرایش کنید.
+2. `npm test` و `npm run build` را اجرا کنید.
+3. یک issue یا pull request باز کنید. سایت را ساده نگه دارید: HTML، CSS و JavaScript خالص، بدون فریم‌ورک، بدون مرحله‌ی بیلد و بدون CDN خارجی.
+
+## 🩺 رفع اشکال
+
+- **به‌جای لوگوی سایت یک حرف نمایش داده می‌شود:** درخواست favicon از سرویس آیکون گوگل رد شده یا اتصال آفلاین است. کارت به کاشی حرف اول برمی‌گردد و اگر مرورگر آفلاین بودن را گزارش کند، توست آفلاین نشان داده می‌شود.
+- **توست خطا هنگام کپی:** مرورگر دسترسی کلیپ‌بورد را بسته است. صفحه روش جایگزین کپی را امتحان می‌کند؛ اگر آن هم کار نکرد، آدرس را دستی انتخاب کنید.
+- **زبان رابط درست نیست:** صفحه را با `?lang=en` یا `?lang=fa` باز کنید یا در هدر روی **FA / EN** بزنید. انتخاب شما در `localStorage` با کلید `tmk-lang` ذخیره می‌شود.
 
 ## ⌨️ میان‌برها
 
