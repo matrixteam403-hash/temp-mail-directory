@@ -11,7 +11,7 @@ const appFile = readFileSync(resolve(root, "app.js"), "utf8");
 
 /* Load index.html with app.js inlined, so the real init path runs in jsdom
    without fetching external fonts, images or the stats script. */
-async function loadApp(url = "https://matrixteam.cv/temp-mail-directory/") {
+async function loadApp(url = "https://matrixteam.cv/temp-mail-directory/", opts = {}) {
   const html = htmlFile
     .replace(/<script defer src="https:\/\/stats\.matrixteam\.cv\/t\.js"><\/script>/, "")
     /* function replacement: app.js contains $& in regex code, which a string replacement would expand */
@@ -31,6 +31,7 @@ async function loadApp(url = "https://matrixteam.cv/temp-mail-directory/") {
       if (!window.CSS) window.CSS = {};
       if (!window.CSS.escape) window.CSS.escape = (s) => String(s).replace(/[^a-zA-Z0-9_-]/g, "\\$&");
       Object.defineProperty(window, "isSecureContext", { configurable: true, value: true });
+      if (opts.stored) { try { window.localStorage.setItem("tmk-lang", opts.stored); } catch (_) { /* storage unavailable */ } }
       Object.defineProperty(window.navigator, "clipboard", {
         configurable: true,
         value: { writeText: async () => {} }
@@ -266,6 +267,46 @@ test("sort changes update card order and URL, and history restores the previous 
   assert.equal(select.value, "popular");
   assert.equal(new URL(w.location.href).searchParams.get("sort"), "popular");
   assert.deepEqual(names().slice(0, 3), ["mail.tm", "temp-mail.org", "guerrillamail.com"]);
+  dom.window.close();
+});
+
+test("a saved English choice is written to the URL and kept on filter and Back", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/", { stored: "en" });
+  const w = dom.window;
+  const d = w.document;
+  assert.equal(d.documentElement.lang, "en");
+  /* the saved choice becomes ?lang=en, so the URL never loses English */
+  assert.equal(new URL(w.location.href).searchParams.get("lang"), "en");
+  const before = w.location.href;
+  d.querySelector('#cats .cat[data-cat="sites"]').click();
+  const pushed = new URL(w.location.href);
+  assert.equal(pushed.searchParams.get("cat"), "sites");
+  assert.equal(pushed.searchParams.get("lang"), "en");
+  /* Back to the first entry must stay English, not flip to Persian */
+  w.history.replaceState(w.history.state, "", before);
+  w.dispatchEvent(new w.PopStateEvent("popstate"));
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(d.documentElement.lang, "en");
+  assert.equal(cards(w), 93);
+  dom.window.close();
+});
+
+test("a category change pops the active chip and Clear all pops All", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  search(w, "mail");
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  const on = d.querySelector("#cats .cat.on");
+  assert.equal(on.dataset.cat, "bots");
+  assert.equal(on.classList.contains("pop"), true);
+  /* Clear all in the results bar returns to the full list and the All chip */
+  d.querySelector('#resbar [data-clear="all"]').click();
+  assert.equal(cards(w), 93);
+  assert.equal(d.querySelector("#q").value, "");
+  const all = d.querySelector("#cats .cat.on");
+  assert.equal(all.dataset.cat, "all");
+  assert.equal(all.classList.contains("pop"), true);
   dom.window.close();
 });
 

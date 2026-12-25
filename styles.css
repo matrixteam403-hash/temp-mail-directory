@@ -736,6 +736,11 @@ html[dir="ltr"] .select{background-position:right 10px center}
 .empty:not(.hidden){animation:emptyIn .3s var(--ease) both}
 @keyframes emptyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
+/* --- active category chip: a short pop when the filter changes --- */
+.cat.pop{animation:chipPop .3s var(--ease)}
+@keyframes chipPop{0%{transform:scale(.94)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.cat.pop{animation:none}}
+
 /* --- popular badge, copy feedback, softer card entrance --- */
 .card-cat .pop{margin-inline-start:6px;color:var(--accent-hi);font-size:11px;vertical-align:1px}
 .card.copied{border-color:var(--accent);box-shadow:0 0 0 2px rgba(34,197,94,.28),0 18px 36px -18px rgba(0,0,0,.85)}

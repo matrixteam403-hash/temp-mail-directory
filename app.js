@@ -457,6 +457,18 @@
     }
   }
 
+  /* a short pop on the active chip, so a category change is easy to see */
+  function popActiveCat() {
+    if (reducedMotion) return;
+    const chip = $("#cats .cat.on");
+    if (!chip) return;
+    chip.classList.remove("pop");
+    void chip.offsetWidth;
+    chip.classList.add("pop");
+    clearTimeout(chip._popTimer);
+    chip._popTimer = setTimeout(() => chip.classList.remove("pop"), 320);
+  }
+
   function renderCats() {
     const counts = {
       all: ITEMS.length,
@@ -674,6 +686,7 @@
     });
     render();
     revealActiveCat();
+    popActiveCat();
     syncUrl("push");
   }
 
@@ -704,6 +717,9 @@
     });
     $("#sort").value = "default";
     render();
+    /* on a phone the chip row may sit scrolled away from All: bring it back */
+    revealActiveCat();
+    popActiveCat();
     syncUrl("push");
   }
 
@@ -761,6 +777,13 @@
     if (q.length > 120 || q.trim() !== q || !["all", "sites", "bots", "alias"].includes(cat) || !["default", "az", "za", "popular"].includes(sort)) syncUrl();
     if (p.get("lang") === "fa") {
       try { const u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u); } catch (_) { /* history unavailable */ }
+    }
+    /* a saved English choice (or an unknown lang that fell back to it) must
+       live in the URL too: a filter push and a shared link then keep English,
+       and Back to a Persian URL still means Persian, because Persian URLs
+       never carry a lang parameter */
+    if (lang === "en" && p.get("lang") !== "en") {
+      try { const u = new URL(location.href); u.searchParams.set("lang", "en"); history.replaceState(history.state, "", u); } catch (_) { /* history unavailable */ }
     }
     /* remember the URL language for next visit, so reload keeps it;
        an unknown lang parameter falls back to the saved choice instead */
