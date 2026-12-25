@@ -197,6 +197,28 @@ test("Back/Forward to an unknown lang keeps the saved choice", async () => {
   dom.window.close();
 });
 
+test("Enter on a card focused by the search jump opens its link", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const q = w.document.querySelector("#q");
+  q.focus();
+  search(w, "yop");
+  q.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  const card = w.document.activeElement;
+  assert.equal(card.tagName, "ARTICLE");
+  assert.equal(card.dataset.name, "yopmail.com");
+  const link = card.querySelector(".card-link");
+  let clicked = 0;
+  link.addEventListener("click", (e) => { clicked++; e.preventDefault(); });
+  card.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  assert.equal(clicked, 1);
+  assert.equal(new URL(link.href).hostname, "yopmail.com");
+  /* a modified Enter or an Enter on an inner button must not open the card */
+  card.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true, cancelable: true }));
+  assert.equal(clicked, 1);
+  dom.window.close();
+});
+
 test("unknown category and sort in a shared link fall back to defaults", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
   const w = dom.window;

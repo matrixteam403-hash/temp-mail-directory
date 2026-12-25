@@ -31,7 +31,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 - 🔢 **Live counters** for sites, bots, aliases and the total, filled from the data arrays (no hard-coded zeros); the hero numbers count up once on first load
 - 🟡 **Amber security note**, 3-step intro cards and a gradient hero with tilted icon cards, a Matrix Team eyebrow chip and live stats
 - 🧭 **Sticky toolbar** on desktop, so the filters and sort stay in reach while you scroll the list
-- ✨ **Polished cards**: hover/focus glow, a top light line, a pulsing highlight for random picks and tabular numbers
+- ✨ **Polished cards**: hover/focus lift and glow, a top light line, a pulsing highlight for random picks and tabular numbers
 - 🔤 **Local Vazirmatn** variable font in two smaller subsets (Arabic script + Latin, OFL) — no external font CDN
 - 📱 **Fully responsive**: phones, tablets and desktops, including notched screens and 320px widths, with no horizontal overflow from 320 to 1440
 - ♿ **Accessible**: skip link, ARIA labels, a strong focus ring on every control, `aria-pressed` filters, a polite live region for results and `prefers-reduced-motion` support
@@ -100,7 +100,7 @@ npm test        # runs tests/app.test.mjs (Node test runner + jsdom)
 npm run build   # runs scripts/check.mjs (static checks, no bundle)
 ```
 
-- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links, Back/Forward language restore and the copy feedback.
+- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links, Back/Forward language restore, Enter on a focused card and the copy feedback.
 - `npm run build` checks the `app.js` syntax, local asset links in `index.html` and `404.html`, the manifest icons, CSS brace balance and local `url()` files. It is a check, not a bundler: the site still deploys straight from the repository root.
 - A GitHub Pages deploy only needs the committed static files. `node_modules/`, `.npm/` and build output are ignored.
 
@@ -142,7 +142,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 - Search normalizes Arabic letter variants (`ؤ` and `ئ` included), so a Persian word typed on an Arabic keyboard still matches.
 - The search words are normalized from the trimmed text, so a trailing space never changes the result set, and shared links keep a clean `q` in the URL. Leaving the search box cleans stray spaces in place. Back and forward also restore the language, including the default Persian (no `lang` in the URL, even when a link carries `?lang=fa`). A shared link also remembers its language for the next visit; an unknown `lang` value falls back to the saved choice instead of overwriting it. Back and forward save the restored language too, so a reload keeps the language the page is showing, including default Persian. A shared link with an unknown category or sort is cleaned in the URL too, and unknown category and sort values are ignored. A spaces-only link also leaves the search box empty, not filled with spaces. A random pick's highlight always runs its full pulse, never cut short by a previous pick.
 - Sorting uses the page language, so A to Z and Z to A order the same way in both languages.
-- Pressing `Enter` in the search box with no results shows a short hint instead of doing nothing.
+- Pressing `Enter` in the search box with no results shows a short hint instead of doing nothing. Pressing `Enter` again on a card focused by the search jump or a random pick opens its link; inner links and buttons keep their own `Enter`.
 - Clearing everything (the empty-state reset, or Clear all in the results bar) also returns the sort to the default order, in one render and one history step. Back and forward render once, not twice.
 - The `R` shortcut focuses a random card and scrolls only when the card is off screen, so the page stays put when it is already visible.
 - A skip link jumps straight to the list.
@@ -186,7 +186,7 @@ MIT. See [`LICENSE`](LICENSE).
 - 🌙 تم ذغالی تیره با اکسنت سبز و هدر «MATRIX TEAM · TEMP MAIL DIRECTORY»
 - 🎯 هیرو گرادیانی با کارت‌های کج آیکون، آمار زنده از داده‌ها و ۳ کارت راهنمای استفاده
 - 🟡 باکس هشدار کهربایی پیش از فهرست
-- 🎨 ظاهر تازه‌تر: گلو و نور بالای کارت‌ها، نوار ابزار چسبان در دسکتاپ، چیپ «MATRIX TEAM» در هیرو و ریتم یکدست بخش‌ها
+- 🎨 ظاهر تازه‌تر: بالا آمدن نرم و گلو‌ی کارت‌ها هنگام هاور، نور بالای کارت‌ها، نوار ابزار چسبان در دسکتاپ، چیپ «MATRIX TEAM» در هیرو و ریتم یکدست بخش‌ها
 - 🔤 فونت **وزیرمتن محلی** در دو زیرمجموعه‌ی سبک‌تر (خط فارسی + لاتین، با لایسنس OFL) — بدون CDN خارجی
 - 🌐 **زبان**: فارسی (RTL) و انگلیسی (LTR)؛ با دکمه‌ی **FA / EN** در هدر عوض می‌شود (انتخاب شما ذخیره می‌شود، و `?lang=en` هم مستقیم انگلیسی را باز می‌کند)
 - 🔢 شمارنده‌ها (سایت‌ها، ربات‌ها، مستعار و مجموع) در هیرو و فوتر از داده‌های زنده پر می‌شوند؛ عددهای هیرو فقط در بارگذاری اول شمارش می‌شوند
@@ -260,7 +260,7 @@ npm test        # اجرای tests/app.test.mjs (تست‌رانر Node + jsdom)
 npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون باندل)
 ```
 
-- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی، برگشت زبان با دکمه‌های جلو/عقب و بازخورد کپی را بررسی می‌کند.
+- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی، برگشت زبان با دکمه‌های جلو/عقب، باز شدن کارت با `Enter` و بازخورد کپی را بررسی می‌کند.
 - `npm run build` سینتکس `app.js`، پیوندهای فایل‌های محلی در `index.html` و `404.html`، آیکون‌های مانیفست، توازن آکولادهای CSS و فایل‌های `url()` محلی را بررسی می‌کند. این یک بررسی است، نه باندلر: سایت همچنان مستقیم از ریشه‌ی مخزن منتشر می‌شود.
 - انتشار روی GitHub Pages فقط به فایل‌های ثابت مخزن نیاز دارد. پوشه‌های `node_modules/`، `.npm/` و خروجی بیلد نادیده گرفته می‌شوند.
 
@@ -303,7 +303,7 @@ npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون �
 - جستجو حروف عربیِ متفاوت را یکسان می‌کند (از جمله `ؤ` و `ئ`) تا واژه‌ی فارسی با صفحه‌کلید عربی هم پیدا شود.
 - واژه‌های جستجو از متن trim‌شده نرمال می‌شوند تا فاصله‌ی انتهایی مجموعه‌ی نتیجه را عوض نکند و لینک‌های اشتراکی `q` تمیزی در URL داشته باشند. ترک جعبه‌ی جستجو فاصله‌های اضافی را در همان جا تمیز می‌کند و دکمه‌های جلو و عقب، زبان را هم برمی‌گردانند، از جمله فارسی پیش‌فرض (بدون `lang` در URL، حتی وقتی لینک `?lang=fa` دارد). لینک اشتراکی زبانش را برای بازدید بعد هم به خاطر می‌سپارد؛ مقدار ناشناخته‌ی `lang` به جای آن، انتخاب ذخیره‌شده را برمی‌گرداند و آن را عوض نمی‌کند. دکمه‌های جلو و عقب زبانِ برگردانده‌شده را هم ذخیره می‌کنند تا بارگذاری دوباره همان زبان صفحه را نشان دهد، از جمله فارسی پیش‌فرض. لینک اشتراکی با دسته یا مرتب‌سازی ناشناخته هم در URL تمیز می‌شود و مقادیر ناشناخته‌ی دسته و مرتب‌سازی نادیده گرفته می‌شوند. لینک فقط‌فاصله هم جعبه‌ی جستجو را خالی می‌گذارد، نه پر از فاصله. هایلایت انتخاب تصادفی همیشه کامل پخش می‌شود و تایمر انتخاب قبلی آن را کوتاه نمی‌کند.
 - مرتب‌سازی با زبان صفحه انجام می‌شود تا ترتیب A تا Z و Z تا A در هر دو زبان یکسان باشد.
-- فشردن `Enter` در جعبه‌ی جستجو وقتی نتیجه‌ای نیست، یک پیام کوتاه نشان می‌دهد، نه سکوت.
+- فشردن `Enter` در جعبه‌ی جستجو وقتی نتیجه‌ای نیست، یک پیام کوتاه نشان می‌دهد، نه سکوت. فشردن دوباره‌ی `Enter` روی کارتی که با جستجو یا انتخاب تصادفی فوکوس گرفته، لینک آن را باز می‌کند؛ لینک‌ها و دکمه‌های داخل کارت `Enter` خودشان را نگه می‌دارند.
 - پاک کردن همه‌چیز (دکمه‌ی حالت خالی، یا «پاک کردن همه» در نوار نتایج) مرتب‌سازی را هم به حالت پیش‌فرض برمی‌گرداند، در یک بازسازی و یک گام تاریخچه. دکمه‌های جلو و عقب هم یک بار بازسازی می‌کنند، نه دو بار.
 - کلید میان‌بر `R` یک کارت تصادفی را فوکوس می‌کند و فقط وقتی کارت بیرون از صفحه است اسکرول می‌کند؛ اگر کارت دیده می‌شود، صفحه ثابت می‌ماند.
 - لینک پرش (skip link) مستقیم به فهرست می‌رود.

@@ -888,6 +888,17 @@
       target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
     });
     $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus({ preventScroll: true }); });
+    /* Enter on a focused card (from a search jump or a random pick) opens it,
+       like its Open link; inner links and buttons keep their own Enter */
+    $("#grid").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const card = e.target.closest && e.target.closest("#grid .card");
+      if (!card || e.target !== card) return;
+      const link = card.querySelector(".card-link");
+      if (!link) return;
+      e.preventDefault();
+      link.click();
+    });
     document.addEventListener("keydown", (e) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement.tagName);
       /* e.code, not e.key: on a Persian layout the K key produces a different letter */
