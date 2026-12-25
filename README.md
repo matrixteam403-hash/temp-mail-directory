@@ -30,7 +30,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 - 🌐 **Persian (RTL) and English (LTR)** interface, with your choice remembered and `?lang=en` support
 - 🔢 **Live counters** for sites, bots, aliases and the total, filled from the data arrays (no hard-coded zeros); the hero numbers count up once on first load
 - 🟡 **Amber security note**, 3-step intro cards and a gradient hero with tilted icon cards, a Matrix Team eyebrow chip and live stats
-- 🧭 **Sticky toolbar** on desktop, so the filters and sort stay in reach while you scroll the list
+- 🧭 **Sticky header and toolbar**: the header (with the search box) stays at the top on every screen, and the desktop toolbar keeps the filters, sort, copy-all and random buttons in reach while you scroll the list
 - ✨ **Polished cards**: hover/focus lift and glow, a top light line, a pulsing highlight for random picks and tabular numbers
 - 🔤 **Local Vazirmatn** variable font in two smaller subsets (Arabic script + Latin, OFL) — no external font CDN
 - 📱 **Fully responsive**: phones, tablets and desktops, including notched screens and 320px widths, with no horizontal overflow from 320 to 1440
@@ -100,13 +100,13 @@ npm test        # runs tests/app.test.mjs (Node test runner + jsdom)
 npm run build   # runs scripts/check.mjs (static checks, no bundle)
 ```
 
-- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links, a saved English choice in the URL, Back/Forward language restore, Enter on a focused card, the category chip pop, repeated copy restore and the copy feedback.
+- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links, a saved English choice in the URL, Back/Forward language restore, Enter on a focused card, the category chip pop, repeated copy restore, Esc clearing the search from anywhere, the sticky-safe root overflow rule and the copy feedback.
 - `npm run build` checks the `app.js` syntax, local asset links in `index.html` and `404.html`, the manifest icons, CSS brace balance and local `url()` files. It is a check, not a bundler: the site still deploys straight from the repository root.
 - A GitHub Pages deploy only needs the committed static files. `node_modules/`, `.npm/` and build output are ignored.
 
 ### 📐 Layout checks
 
-The page is checked in a real browser at **360px, 390px and 1440px** widths, in Persian (RTL) and English (LTR). At each width the document scroll width stays inside the viewport, so the page has no horizontal overflow. Category chips scroll inside their own row on phones, and the sticky toolbar turns static on small screens.
+The page is checked in a real browser at **360px, 390px and 1440px** widths, in Persian (RTL) and English (LTR). At each width the document scroll width stays inside the viewport, so the page has no horizontal overflow. The header stays stuck to the top at every width, the desktop toolbar stays stuck under it while the list scrolls, and category chips scroll inside their own row on phones (the toolbar turns static on small screens). The root clips wide content with `overflow-x: clip` (with a `hidden` fallback for older browsers), so the sticky header and toolbar are not broken by a scroll container on `body`.
 
 ### 🤝 Contributing
 
@@ -126,7 +126,7 @@ The page is checked in a real browser at **360px, 390px and 1440px** widths, in 
 | --- | --- |
 | `/` or `Ctrl+K` (`Cmd+K`) | Jump to the search box (closes the mobile menu first) |
 | `R` | Jump to a random service (the page does not scroll; works on any keyboard layout; closes the mobile menu first; never the same card twice in a row) |
-| `Esc` | Clear the search (also closes the menu) |
+| `Esc` | Clear the search from anywhere (also closes the menu) |
 | `Tab` | Move through cards and buttons |
 | `Enter` / `↑` / `↓` | In the search box, jump to the first result; elsewhere, open the focused card or press the focused button |
 
@@ -136,7 +136,7 @@ Toast messages use a check icon for a success (copied, picked) and an info icon 
 
 ### ♿ Accessibility notes
 
-- The search box opens with `/` or `Ctrl+K` (also `Cmd+K`, on any keyboard layout), and `Esc` clears it. In the search box, `ArrowDown` and `Enter` land on the first result, `ArrowUp` on the last. The search box and the random-pick buttons declare their shortcuts with `aria-keyshortcuts`.
+- The search box opens with `/` or `Ctrl+K` (also `Cmd+K`, on any keyboard layout), and `Esc` clears it. Pressing `Esc` outside the search box also clears an active search and moves focus to the search box without moving the page, except while the sort select has focus. In the search box, `ArrowDown` and `Enter` land on the first result, `ArrowUp` on the last. The search box and the random-pick buttons declare their shortcuts with `aria-keyshortcuts`.
 - Keyboard focus stays on the same card and the same control inside it (the Copy button, the Open link, or the whole-card link) when the list is redrawn by a filter or a new search, and on the same category chip when the language changes, and on the same clear chip in the results bar. Clicking the active category chip again does not replay the list fade. The active chip gives a short pop when the filter changes, and Clear all scrolls the chip row back to All on phones; the pop is off with reduced motion. A random pick never repeats the last card when there is a choice.
 - The list fades in on a filter or sort change, but stays still while you type: cards do not re-animate on every key, including a trailing space, so the text does not jump.
 - Search normalizes Arabic letter variants (`ؤ` and `ئ` included), so a Persian word typed on an Arabic keyboard still matches.
@@ -186,7 +186,7 @@ MIT. See [`LICENSE`](LICENSE).
 - 🌙 تم ذغالی تیره با اکسنت سبز و هدر «MATRIX TEAM · TEMP MAIL DIRECTORY»
 - 🎯 هیرو گرادیانی با کارت‌های کج آیکون، آمار زنده از داده‌ها و ۳ کارت راهنمای استفاده
 - 🟡 باکس هشدار کهربایی پیش از فهرست
-- 🎨 ظاهر تازه‌تر: بالا آمدن نرم و گلو‌ی کارت‌ها هنگام هاور، نور بالای کارت‌ها، نوار ابزار چسبان در دسکتاپ، چیپ «MATRIX TEAM» در هیرو و ریتم یکدست بخش‌ها
+- 🎨 ظاهر تازه‌تر: بالا آمدن نرم و گلو‌ی کارت‌ها هنگام هاور، نور بالای کارت‌ها، هدر چسبان در همه‌ی اندازه‌ها و نوار ابزار چسبان در دسکتاپ (فیلترها، مرتب‌سازی، کپی همه و تصادفی هنگام اسکرول در دسترس می‌مانند)، چیپ «MATRIX TEAM» در هیرو و ریتم یکدست بخش‌ها
 - 🔤 فونت **وزیرمتن محلی** در دو زیرمجموعه‌ی سبک‌تر (خط فارسی + لاتین، با لایسنس OFL) — بدون CDN خارجی
 - 🌐 **زبان**: فارسی (RTL) و انگلیسی (LTR)؛ با دکمه‌ی **FA / EN** در هدر عوض می‌شود (انتخاب شما ذخیره می‌شود، و `?lang=en` هم مستقیم انگلیسی را باز می‌کند)
 - 🔢 شمارنده‌ها (سایت‌ها، ربات‌ها، مستعار و مجموع) در هیرو و فوتر از داده‌های زنده پر می‌شوند؛ عددهای هیرو فقط در بارگذاری اول شمارش می‌شوند
@@ -260,13 +260,13 @@ npm test        # اجرای tests/app.test.mjs (تست‌رانر Node + jsdom)
 npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون باندل)
 ```
 
-- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی، ثبت انتخاب انگلیسی ذخیره‌شده در URL، برگشت زبان با دکمه‌های جلو/عقب، باز شدن کارت با `Enter`، پاپ چیپ دسته، بازگردانی آیکون پس از کپی دوباره و بازخورد کپی را بررسی می‌کند.
+- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی، ثبت انتخاب انگلیسی ذخیره‌شده در URL، برگشت زبان با دکمه‌های جلو/عقب، باز شدن کارت با `Enter`، پاپ چیپ دسته، بازگردانی آیکون پس از کپی دوباره، پاک کردن جستجو با Esc از هر جای صفحه، قاعده‌ی سرریز افقی که هدر چسبان را سالم نگه می‌دارد و بازخورد کپی را بررسی می‌کند.
 - `npm run build` سینتکس `app.js`، پیوندهای فایل‌های محلی در `index.html` و `404.html`، آیکون‌های مانیفست، توازن آکولادهای CSS و فایل‌های `url()` محلی را بررسی می‌کند. این یک بررسی است، نه باندلر: سایت همچنان مستقیم از ریشه‌ی مخزن منتشر می‌شود.
 - انتشار روی GitHub Pages فقط به فایل‌های ثابت مخزن نیاز دارد. پوشه‌های `node_modules/`، `.npm/` و خروجی بیلد نادیده گرفته می‌شوند.
 
 ## 📐 بررسی چیدمان
 
-صفحه در یک مرورگر واقعی در عرض‌های **۳۶۰، ۳۹۰ و ۱۴۴۰ پیکسل** و در هر دو زبان فارسی (RTL) و انگلیسی (LTR) بررسی می‌شود. در هر عرض، عرض اسکرول سند داخل صفحه‌ی نمایش می‌ماند و سرریز افقی وجود ندارد. چیپ‌های دسته‌بندی در موبایل داخل ردیف خودشان اسکرول می‌شوند و نوار ابزار چسبان در صفحه‌های کوچک ثابت می‌شود.
+صفحه در یک مرورگر واقعی در عرض‌های **۳۶۰، ۳۹۰ و ۱۴۴۰ پیکسل** و در هر دو زبان فارسی (RTL) و انگلیسی (LTR) بررسی می‌شود. در هر عرض، عرض اسکرول سند داخل صفحه‌ی نمایش می‌ماند و سرریز افقی وجود ندارد. هدر در همه‌ی عرض‌ها بالای صفحه می‌ماند، نوار ابزار دسکتاپ زیر آن هنگام اسکرول فهرست چسبان می‌ماند و چیپ‌های دسته‌بندی در موبایل داخل ردیف خودشان اسکرول می‌شوند (نوار ابزار در صفحه‌های کوچک ثابت نمی‌ماند). ریشه‌ی صفحه محتوای عریض را با `overflow-x: clip` (و `hidden` به‌عنوان جایگزین برای مرورگرهای قدیمی‌تر) می‌بُرد، تا هدر و نوار ابزار چسبان با اسکرول‌کانتینر شدن `body` از کار نیفتند.
 
 ## 🤝 مشارکت
 
@@ -286,7 +286,7 @@ npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون �
 | --- | --- |
 | `/` یا `Ctrl+K` (`Cmd+K`) | رفتن به جعبه‌ی جستجو (اول منوی موبایل بسته می‌شود) |
 | `R` | رفتن به یک سرویس تصادفی (صفحه جابه‌جا نمی‌شود؛ روی هر چیدمان کیبوردی، حتی فارسی، کار می‌کند؛ اول منوی موبایل بسته می‌شود؛ هرگز دو بار پشت سر هم همان کارت نیست) |
-| `Esc` | پاک کردن جستجو (و بستن منو) |
+| `Esc` | پاک کردن جستجو از هر جای صفحه (و بستن منو) |
 | `Tab` | جابه‌جایی بین کارت‌ها و دکمه‌ها |
 | `Enter` / `↓` | در جعبه‌ی جستجو رفتن به اولین نتیجه؛ در جای دیگر، باز کردن کارت یا فشردن دکمه‌ی فوکوس‌شده |
 | `↑` | در جعبه‌ی جستجو رفتن به آخرین نتیجه |
@@ -297,7 +297,7 @@ npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون �
 
 ## ♿ نکات دسترس‌پذیری
 
-- جعبه‌ی جستجو با `/` یا `Ctrl+K` (و `Cmd+K`، روی هر چیدمان صفحه‌کلید) باز می‌شود و `Esc` آن را پاک می‌کند. در جعبه‌ی جستجو، `ArrowDown` و `Enter` به اولین نتیجه و `ArrowUp` به آخرین نتیجه می‌روند. جعبه‌ی جستجو و دکمه‌های پیشنهاد تصادفی، میان‌برهایشان را با `aria-keyshortcuts` اعلام می‌کنند.
+- جعبه‌ی جستجو با `/` یا `Ctrl+K` (و `Cmd+K`، روی هر چیدمان صفحه‌کلید) باز می‌شود و `Esc` آن را پاک می‌کند. فشردن `Esc` بیرون از جعبه‌ی جستجو هم جستجوی فعال را پاک می‌کند و بدون جابه‌جا کردن صفحه، فوکوس را به جعبه‌ی جستجو می‌برد، به‌جز وقتی که انتخابگر مرتب‌سازی فوکوس دارد. در جعبه‌ی جستجو، `ArrowDown` و `Enter` به اولین نتیجه و `ArrowUp` به آخرین نتیجه می‌روند. جعبه‌ی جستجو و دکمه‌های پیشنهاد تصادفی، میان‌برهایشان را با `aria-keyshortcuts` اعلام می‌کنند.
 - وقتی فیلتر یا جستجوی تازه فهرست را دوباره می‌سازد، فوکوس کیبورد روی همان کارت و همان کنترل داخل آن (دکمه‌ی کپی، لینک باز کردن، یا لینک کل کارت) می‌ماند، هنگام تغییر زبان روی همان چیپ دسته و در نوار نتایج روی همان چیپ پاک کردن می‌ماند. کلیک دوباره روی چیپ فعال، انیمیشن فهرست را تکرار نمی‌کند. چیپ فعال با تغییر فیلتر یک پاپ کوتاه می‌زند و «پاک کردن همه» ردیف چیپ‌ها را در موبایل به «همه» برمی‌گرداند؛ پاپ با reduced motion خاموش است. انتخاب تصادفی وقتی انتخاب دیگری هست، کارت قبلی را تکرار نمی‌کند.
 - فهرست با تغییر فیلتر یا مرتب‌سازی نرم ظاهر می‌شود، اما هنگام تایپ ثابت می‌ماند: کارت‌ها با هر کلید، حتی فاصله‌ی انتهایی، دوباره انیمیشن نمی‌خورند تا متن نپرد.
 - جستجو حروف عربیِ متفاوت را یکسان می‌کند (از جمله `ؤ` و `ئ`) تا واژه‌ی فارسی با صفحه‌کلید عربی هم پیدا شود.

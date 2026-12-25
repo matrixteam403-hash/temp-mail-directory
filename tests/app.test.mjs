@@ -8,6 +8,7 @@ import { JSDOM } from "jsdom";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const htmlFile = readFileSync(resolve(root, "index.html"), "utf8");
 const appFile = readFileSync(resolve(root, "app.js"), "utf8");
+const cssFile = readFileSync(resolve(root, "styles.css"), "utf8");
 
 /* Load index.html with app.js inlined, so the real init path runs in jsdom
    without fetching external fonts, images or the stats script. */
@@ -334,6 +335,36 @@ test("a category change pops the active chip and Clear all pops All", async () =
   assert.equal(all.dataset.cat, "all");
   assert.equal(all.classList.contains("pop"), true);
   dom.window.close();
+});
+
+test("Esc clears an active search from anywhere outside another field", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  search(w, "yop");
+  assert.equal(cards(w), 1);
+  /* after the search jump, focus is on the card, not in the search box */
+  const card = d.querySelector("#grid .card");
+  card.focus();
+  card.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.equal(d.querySelector("#q").value, "");
+  assert.equal(cards(w), 93);
+  assert.equal(d.activeElement, d.querySelector("#q"));
+  /* another field keeps its own Esc: the sort select must not clear the search */
+  search(w, "yop");
+  const sort = d.querySelector("#sort");
+  sort.focus();
+  sort.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.equal(d.querySelector("#q").value, "yop");
+  assert.equal(cards(w), 1);
+  dom.window.close();
+});
+
+test("the root clips wide content with overflow-x: clip so sticky headers keep working", () => {
+  const rule = cssFile.match(/(?:^|\n)html,body\{([^}]*)\}/);
+  assert.ok(rule, "expected an html,body rule in styles.css");
+  /* overflow-x: hidden turns body into a scroll container and breaks position: sticky */
+  assert.match(rule[1], /(?:^|;)overflow-x:clip(?:;|$)/);
 });
 
 test("unknown category and sort in a shared link fall back to defaults", async () => {

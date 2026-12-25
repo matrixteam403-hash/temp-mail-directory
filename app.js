@@ -997,6 +997,12 @@
         if (document.activeElement === $("#q")) {
           if ($("#q").value) { $("#q").value = ""; setQuery(""); }
           else $("#q").blur();
+        } else if (!typing && $("#q").value) {
+          /* outside the search box, Esc still clears an active search, unless
+             another field (the sort select) has the key */
+          $("#q").value = "";
+          setQuery("");
+          $("#q").focus({ preventScroll: true });
         }
       }
     });
