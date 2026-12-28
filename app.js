@@ -13,22 +13,24 @@
     "dropmail.me", "temp-mail.io", "tempmail.plus",
     "adguard.com/en/adguard-temp-mail/overview.html", "internxt.com/temporary-email",
     "mail.td", "mail.cx", "emailnator.com", "smailpro.com",
-    "simplelogin.io", "33mail.com", "burnermail.io", "altmails.com", "erine.email",
+    "simplelogin.io", "33mail.com", "burnermail.io", "relay.firefox.com", "addy.io", "altmails.com", "erine.email",
     "spamgourmet.com", "atomicmail.io", "tempail.com", "tempr.email",
     "emailondeck.com", "mohmal.com", "generator.email", "emailfake.com", "fakemail.net",
-    "temporarymail.com", "inboxes.com", "mailpoof.com",
+    "temporarymail.com", "inboxes.com",
     "mailnesia.com", "tempinbox.xyz", "trash-mail.com", "crazymailing.com", "tempmailo.com",
     "tempmailo.me", "incognitomail.com", "tempmail100.com",
     "tempmail365.com", "byom.de", "tempfastmail.com", "beeinbox.com", "temp-mail.app",
-    "tempmailbox.net", "tempmail.ing", "tempmail.rip",
+    "tempmailbox.net", "tempmail.ing",
     "tempmailg.com", "mailgw.com", "tememail.org", "temporaryemail.in", "tempmailmaster.io",
     "boomlify.com", "firetempmail.com", "tmpinbox.com",
-    "tempmail.sbs", "securetempmail.com", "meowmail.in", "mytempmail.pro", "tempmaily.co",
+    "tempmail.sbs", "securetempmail.com", "meowmail.in", "tempmaily.co",
     "harakirimail.com", "bananainbox.com", "tenmin.app",
     "tmpkit.com", "tempmailportal.com", "tempinbox.dev", "1secmail.cc", "temppostal.com",
     "etempmail.com", "mytemp-mail.com", "tempmail.ninja",
     "eyepaste.com", "haribu.net", "spamdecoy.net", "throwaway.io", "inboxkitten.com",
-    "mailsac.com", "mailinator.com"
+    "mailsac.com", "mailinator.com",
+    "moakt.com", "maildrop.cc", "10minutemail.net", "tmailor.com", "fakemailgenerator.com",
+    "anonbox.net"
   ];
 
   const BOTS = [
@@ -41,7 +43,9 @@
   const ALIAS = new Set([
     "simplelogin.io", "33mail.com", "burnermail.io",
     "spamgourmet.com", "atomicmail.io",
-    "adguard.com/en/adguard-temp-mail/overview.html"
+    "adguard.com/en/adguard-temp-mail/overview.html",
+    "altmails.com", "erine.email", "mailgw.com",
+    "relay.firefox.com", "addy.io"
   ]);
 
 

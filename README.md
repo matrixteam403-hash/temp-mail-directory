@@ -4,7 +4,7 @@
 
 # ✉️ TempMail Kit — Disposable Email Directory
 
-A fast, single-page, fully responsive directory of **78 temporary (disposable) email sites** and **15 Telegram bots**, with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
+A fast, single-page, fully responsive directory of **83 temporary (disposable) email sites** and **15 Telegram bots**, with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
 
 - Zero build step, zero framework, zero external CDN. It is plain HTML, CSS and JavaScript.
 - All counts come from the data arrays, so adding an entry updates every number.
@@ -47,7 +47,7 @@ A fast, single-page, fully responsive directory of **78 temporary (disposable) e
 |---|---|
 | `index.html` | Main page |
 | `styles.css` | All styles (design, responsive layout, LTR/RTL) |
-| `app.js` | Data (78 sites + 15 bots), translations, search, copy and random pick |
+| `app.js` | Data (83 sites + 15 bots), translations, search, copy and random pick |
 | `package.json`, `package-lock.json` | Dev-only test and check scripts — the live site does not need them |
 | `tests/app.test.mjs` | DOM tests for counts, search, filters, shared links and copy feedback (jsdom) |
 | `scripts/check.mjs` | Static build check: JS syntax, local assets, manifest icons and CSS braces |
@@ -171,7 +171,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## فارسی
 
-یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۷۸ سایت ایمیل موقت** و **۱۵ ربات تلگرامی**، با طراحی ذغالی تیره به سبک **Matrix Team**: فونت محلی وزیرمتن، هیرو گرادیانی با کارت‌های کج آیکون، باکس هشدار کهربایی، هدر چسبان با جستجو، چیپ دسته‌بندی و کارت‌های tile لوگو.
+یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۸۳ سایت ایمیل موقت** و **۱۵ ربات تلگرامی**، با طراحی ذغالی تیره به سبک **Matrix Team**: فونت محلی وزیرمتن، هیرو گرادیانی با کارت‌های کج آیکون، باکس هشدار کهربایی، هدر چسبان با جستجو، چیپ دسته‌بندی و کارت‌های tile لوگو.
 
 ## ✨ امکانات
 
@@ -204,7 +204,7 @@ MIT. See [`LICENSE`](LICENSE).
 |---|---|
 | `index.html` | صفحه‌ی اصلی |
 | `styles.css` | تمام استایل‌ها (طراحی + ریسپانسیو) |
-| `app.js` | داده‌ها (۷۸ سایت + ۱۵ ربات)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/کپی/تصادفی |
+| `app.js` | داده‌ها (۸۳ سایت + ۱۵ ربات)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/کپی/تصادفی |
 | `package.json` و `package-lock.json` | اسکریپت‌های تست و بررسی فقط برای توسعه — سایت زنده به آن‌ها نیاز ندارد |
 | `tests/app.test.mjs` | تست‌های DOM برای شمارنده‌ها، جستجو، فیلترها، لینک‌های اشتراکی و بازخورد کپی (با jsdom) |
 | `scripts/check.mjs` | بررسی ثابت بیلد: سینتکس JS، فایل‌های محلی، آیکون‌های مانیفست و آکولادهای CSS |
