@@ -792,3 +792,29 @@ html[dir="ltr"] .select{background-position:right 10px center}
 @media (max-width:380px){
   .gal-bar .select{max-width:none;flex:1 1 100%}
 }
+
+/* ============================================================
+   Design pass 2026-12-29 — fewer frames, edge-to-edge mobile
+   Borders that only framed a box are gone; surfaces separate by
+   tone instead. Hover/focus still draw an accent ring.
+   ============================================================ */
+.promo{border:0;box-shadow:0 30px 70px -38px rgba(0,0,0,.75)}
+.stat{border-color:transparent;background:rgba(3,20,10,.36)}
+.hero-stats .stat:hover{border-color:rgba(168,255,202,.28)}
+.alert{border-color:transparent}
+.intro article{border-color:transparent;background:var(--surface)}
+.intro article:hover{border-color:var(--accent-line)}
+.gal-bar{border-color:transparent}
+.card{border-color:transparent;background:var(--surface)}
+.card:hover,.card:focus-within{border-color:var(--accent-line)}
+#hd{border-bottom-color:rgba(255,255,255,.05)}
+@media (max-width:720px){
+  .wrap{padding-inline:14px}
+  .promo{margin-inline:-14px;border-radius:0;box-shadow:none}
+  .promo::before{inset-inline:0}
+  .alert{border-radius:14px}
+}
+@media (max-width:380px){
+  .wrap{padding-inline:12px}
+  .promo{margin-inline:-12px}
+}
