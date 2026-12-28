@@ -801,10 +801,10 @@ html[dir="ltr"] .select{background-position:right 10px center}
 .promo{border:0;box-shadow:0 30px 70px -38px rgba(0,0,0,.75)}
 .stat{border-color:transparent;background:rgba(3,20,10,.36)}
 .hero-stats .stat:hover{border-color:rgba(168,255,202,.28)}
-.alert{border-color:transparent}
+.alert{border:0}
 .intro article{border-color:transparent;background:var(--surface)}
 .intro article:hover{border-color:var(--accent-line)}
-.gal-bar{border-color:transparent}
+.gal-bar{border:0}
 .card{border-color:transparent;background:var(--surface)}
 .card:hover,.card:focus-within{border-color:var(--accent-line)}
 #hd{border-bottom-color:rgba(255,255,255,.05)}
