@@ -32,7 +32,7 @@
     "moakt.com", "maildrop.cc", "10minutemail.net", "tmailor.com", "fakemailgenerator.com",
     "anonbox.net",
     "tempmail.lol", "minuteinbox.com", "mailforspam.com", "tempm.com", "mintemail.com",
-    "mailpoof.com", "emailtemp.org", "tmail.gg", "spambox.xyz", "tempmail.email",
+    "emailtemp.org", "tmail.gg", "spambox.xyz", "tempmail.email",
     "duckduckgo.com/email", "proton.me/pass/aliases"
   ];
 
