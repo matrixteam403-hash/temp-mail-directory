@@ -850,15 +850,17 @@
   let drawerTimer;
   let drawerInertState = null;
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  /* the page behind the open menu is inert, so the menu really is the only
+     thing a keyboard or a screen reader can reach. The header stays live: it
+     sits above the overlay and is not covered by it, so the menu button
+     (which closes the menu) and the search box (which closes it on focus)
+     must keep working. Inerting the header swallowed those taps: the menu
+     stayed open and the search box could not be focused. */
   function setDrawerBackgroundInert(inert) {
     if (inert) {
       if (drawerInertState) return;
-      const drawer = $("#drawer");
       const header = $("#hd");
-      const targets = [
-        ...[...header.children].filter((el) => el !== drawer),
-        ...[...document.body.children].filter((el) => el !== header)
-      ];
+      const targets = [...document.body.children].filter((el) => el !== header);
       drawerInertState = new Map(targets.map((el) => [el, el.hasAttribute("inert")]));
       targets.forEach((el) => el.setAttribute("inert", ""));
       return;
@@ -1018,12 +1020,17 @@
         : e.key === "ArrowUp" ? -1
         : e.key === "ArrowRight" ? (rtl ? -1 : 1)
         : e.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
-      if (!step) return;
+      /* Home and End jump straight to the first and last card, so a long
+         result list does not have to be walked key by key */
+      const jump = e.key === "Home" ? 0 : e.key === "End" ? -1 : -2;
+      if (!step && jump === -2) return;
       const list = $$("#grid .card");
-      const next = list[list.indexOf(card) + step];
-      /* at the first or last card the focus stays put */
-      if (!next) return;
+      const next = step ? list[list.indexOf(card) + step] : list[jump < 0 ? list.length + jump : jump];
+      /* these keys belong to the list, also at the first or last card: keep the
+         page still there instead of letting the browser scroll it away */
       e.preventDefault();
+      /* at the first or last card the focus stays put */
+      if (!next || next === card) return;
       next.focus({ preventScroll: true });
       /* keep the new card clear of the sticky header and toolbar: scroll only
          when it is off screen or hidden under them. The target is computed

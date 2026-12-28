@@ -268,7 +268,10 @@ test("modal mobile drawer makes background inert and restores it when closed", a
   w.document.querySelector("#burger").click();
   assert.equal(drawer.getAttribute("aria-modal"), "true");
   assert.equal(main.hasAttribute("inert"), true);
-  assert.equal(headerContent.hasAttribute("inert"), true);
+  assert.equal(w.document.querySelector(".ft").hasAttribute("inert"), true);
+  /* the header sits above the overlay and is not covered by it: its controls
+     stay live, so the menu button and the search box keep working */
+  assert.equal(headerContent.hasAttribute("inert"), false);
   assert.equal(drawer.classList.contains("hidden"), false);
 
   w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -276,6 +279,45 @@ test("modal mobile drawer makes background inert and restores it when closed", a
   assert.equal(headerContent.hasAttribute("inert"), false);
   assert.equal(w.document.activeElement.id, "burger");
   await waitFor(() => drawer.classList.contains("hidden"), 500);
+  dom.window.close();
+});
+
+test("the menu button and the search box keep working while the mobile menu is open", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const drawer = d.querySelector("#drawer");
+  const burger = d.querySelector("#burger");
+  const q = d.querySelector("#q");
+  const hidden = () => drawer.classList.contains("hidden");
+
+  burger.click();
+  assert.equal(hidden(), false);
+  /* nothing between the header controls and the document is inert */
+  assert.equal(q.closest("[inert]"), null);
+  assert.equal(burger.closest("[inert]"), null);
+  /* the same button closes the menu again (it is not buried under the overlay) */
+  burger.click();
+  await waitFor(hidden, 600);
+  assert.equal(burger.getAttribute("aria-expanded"), "false");
+  assert.equal(d.querySelector("#main").hasAttribute("inert"), false);
+
+  /* tapping the search box while the menu is open closes the menu and leaves
+     the caret in the box, so one tap is enough to start typing */
+  burger.click();
+  assert.equal(hidden(), false);
+  q.focus();
+  await waitFor(hidden, 600);
+  assert.equal(d.activeElement, q);
+  assert.equal(d.querySelector("#main").hasAttribute("inert"), false);
+
+  /* the button swaps its menu lines for a close X while the menu is open */
+  assert.ok(d.querySelector('#burger .burger-menu use[href="#i-menu"]'), "expected the menu icon inside the button");
+  assert.ok(d.querySelector('#burger .burger-x use[href="#i-x"]'), "expected a close icon inside the menu button");
+  burger.click();
+  assert.equal(hidden(), false);
+  assert.equal(burger.getAttribute("aria-label"), "بستن منو");
+  assert.match(cssFile, /\.hd-burger\[aria-expanded="true"\] \.burger-x\{/);
   dom.window.close();
 });
 
@@ -581,6 +623,44 @@ test("arrow keys step between cards and pulse the card that took focus", async (
   key(en[1], "ArrowLeft");
   assert.equal(d.activeElement, en[0]);
   assert.equal(calls.length, 1);
+  dom.window.close();
+});
+
+test("Home and End jump to the first and last card and hold the page still at the edges", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const key = (el, k) => el.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  search(w, "mail");
+  const q = d.querySelector("#q");
+  q.focus();
+  key(q, "Enter");
+  const list = [...d.querySelectorAll("#grid .card")];
+  assert.ok(list.length > 3);
+  assert.equal(d.activeElement, list[0]);
+
+  /* End lands on the last card with its step pulse; Home goes back to the first */
+  assert.equal(key(list[0], "End"), false);
+  assert.equal(d.activeElement, list[list.length - 1]);
+  assert.equal(list[list.length - 1].classList.contains("stepping"), true);
+  assert.equal(key(list[list.length - 1], "Home"), false);
+  assert.equal(d.activeElement, list[0]);
+
+  /* these keys stay with the list at the edges too: the page must not scroll
+     to its top or bottom while the focus stays on the first or last card */
+  assert.equal(key(list[0], "Home"), false);
+  assert.equal(d.activeElement, list[0]);
+  assert.equal(key(list[0], "ArrowUp"), false);
+  assert.equal(d.activeElement, list[0]);
+  list[list.length - 1].focus();
+  assert.equal(key(list[list.length - 1], "End"), false);
+  assert.equal(key(list[list.length - 1], "ArrowDown"), false);
+  assert.equal(d.activeElement, list[list.length - 1]);
+
+  /* keys the list does not handle are left to the browser */
+  assert.equal(key(list[0], "a"), true);
+  /* the last card is a real jump, so it takes the step pulse after the first one faded */
+  await waitFor(() => !list[list.length - 1].classList.contains("stepping"), 900);
   dom.window.close();
 });
 
