@@ -79,11 +79,11 @@ const cards = (window) => window.document.querySelectorAll("#grid .card").length
 test("renders all items and live counters from the data arrays", async () => {
   const dom = await loadApp();
   const d = dom.window.document;
-  assert.equal(cards(dom.window), 98);
-  assert.equal(d.querySelector("#ft-all").textContent, "۹۸");
-  assert.equal(d.querySelector("#ft-sites").textContent, "۸۳");
+  assert.equal(cards(dom.window), 110);
+  assert.equal(d.querySelector("#ft-all").textContent, "۱۱۰");
+  assert.equal(d.querySelector("#ft-sites").textContent, "۹۵");
   assert.equal(d.querySelector("#ft-bots").textContent, "۱۵");
-  assert.equal(d.querySelector("#ft-alias").textContent, "۱۱");
+  assert.equal(d.querySelector("#ft-alias").textContent, "۱۳");
   for (const el of d.querySelectorAll(".hero-stats .stat b")) {
     assert.match(el.textContent, /[۰-۹]+/);
   }
@@ -95,14 +95,14 @@ test("separator-only search words do not match every card", async () => {
   const dom = await loadApp();
   const w = dom.window;
 
-  /* "@" appears on bot cards only: it must return the 15 bots, not all 98 items */
+  /* "@" appears on bot cards only: it must return the 15 bots, not all 110 items */
   search(w, "@");
   assert.equal(cards(w), 15);
 
   /* "-" must only match names that really contain a hyphen */
   search(w, "-");
   const dashed = cards(w);
-  assert.ok(dashed > 0 && dashed < 98, `expected a subset, got ${dashed}`);
+  assert.ok(dashed > 0 && dashed < 110, `expected a subset, got ${dashed}`);
 
   /* ordinary multi-word and single-word search still work */
   search(w, "drop mail");
@@ -122,11 +122,11 @@ test("category filters use the data counts", async () => {
   const dom = await loadApp();
   const w = dom.window;
   w.document.querySelector('#cats .cat[data-cat="alias"]').click();
-  assert.equal(cards(w), 11);
+  assert.equal(cards(w), 13);
   w.document.querySelector('#cats .cat[data-cat="bots"]').click();
   assert.equal(cards(w), 15);
   w.document.querySelector('#cats .cat[data-cat="sites"]').click();
-  assert.equal(cards(w), 83);
+  assert.equal(cards(w), 95);
   dom.window.close();
 });
 
@@ -191,8 +191,8 @@ test("an English shared link keeps its language, search and direction", async ()
   assert.equal(d.documentElement.lang, "en");
   assert.equal(d.documentElement.dir, "ltr");
   assert.equal(d.querySelector("#q").value, "mail");
-  assert.match(d.title, /83 disposable email sites & 15 Telegram bots/);
-  assert.ok(cards(w) > 0 && cards(w) < 98);
+  assert.match(d.title, /95 disposable email sites & 15 Telegram bots/);
+  assert.ok(cards(w) > 0 && cards(w) < 110);
   assert.equal(d.querySelector("#copy-all span").textContent, "Copy all");
   dom.window.close();
 });
@@ -325,7 +325,7 @@ test("a saved English choice is written to the URL and kept on filter and Back",
   w.dispatchEvent(new w.PopStateEvent("popstate"));
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(d.documentElement.lang, "en");
-  assert.equal(cards(w), 98);
+  assert.equal(cards(w), 110);
   dom.window.close();
 });
 
@@ -340,7 +340,7 @@ test("a category change pops the active chip and Clear all pops All", async () =
   assert.equal(on.classList.contains("pop"), true);
   /* Clear all in the results bar returns to the full list and the All chip */
   d.querySelector('#resbar [data-clear="all"]').click();
-  assert.equal(cards(w), 98);
+  assert.equal(cards(w), 110);
   assert.equal(d.querySelector("#q").value, "");
   const all = d.querySelector("#cats .cat.on");
   assert.equal(all.dataset.cat, "all");
@@ -359,7 +359,7 @@ test("Esc clears an active search from anywhere outside another field", async ()
   card.focus();
   card.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   assert.equal(d.querySelector("#q").value, "");
-  assert.equal(cards(w), 98);
+  assert.equal(cards(w), 110);
   assert.equal(d.activeElement, d.querySelector("#q"));
   /* another field keeps its own Esc: the sort select must not clear the search */
   search(w, "yop");
@@ -464,7 +464,7 @@ test("the mobile menu overlays the page instead of pushing it down", () => {
 test("unknown category and sort in a shared link fall back to defaults", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
   const w = dom.window;
-  assert.equal(cards(w), 98);
+  assert.equal(cards(w), 110);
   assert.equal(w.document.querySelector("#sort").value, "default");
   assert.equal(new URL(w.location.href).searchParams.get("cat"), null);
   assert.equal(new URL(w.location.href).searchParams.get("sort"), null);

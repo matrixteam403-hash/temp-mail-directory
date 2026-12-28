@@ -30,7 +30,10 @@
     "eyepaste.com", "haribu.net", "spamdecoy.net", "throwaway.io", "inboxkitten.com",
     "mailsac.com", "mailinator.com",
     "moakt.com", "maildrop.cc", "10minutemail.net", "tmailor.com", "fakemailgenerator.com",
-    "anonbox.net"
+    "anonbox.net",
+    "tempmail.lol", "minuteinbox.com", "mailforspam.com", "tempm.com", "mintemail.com",
+    "mailpoof.com", "emailtemp.org", "tmail.gg", "spambox.xyz", "tempmail.email",
+    "duckduckgo.com/email", "proton.me/pass/aliases"
   ];
 
   const BOTS = [
@@ -45,7 +48,8 @@
     "spamgourmet.com", "atomicmail.io",
     "adguard.com/en/adguard-temp-mail/overview.html",
     "altmails.com", "erine.email", "mailgw.com",
-    "relay.firefox.com", "addy.io"
+    "relay.firefox.com", "addy.io",
+    "duckduckgo.com/email", "proton.me/pass/aliases"
   ]);
 
 
