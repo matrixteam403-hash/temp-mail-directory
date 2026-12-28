@@ -563,12 +563,38 @@
     }
   }
 
+  /* When the list changes while the user is scrolled far past its top (for
+     example typing in the sticky search box at the end of a long list), the
+     new results render above the screen and can be missed completely. Bring
+     the toolbar and the top of the new list back under the sticky header. */
+  let keepTimer = 0;
+  function keepResultsInView() {
+    const resbar = $("#resbar"), bar = $(".gal-bar"), hd = $("#hd");
+    if (!resbar || !bar || !hd) return;
+    if (resbar.getBoundingClientRect().top >= hd.getBoundingClientRect().bottom) return;
+    /* scroll on the next tick: a keystroke's own caret handling runs right after
+       the input event and would cancel a smooth scroll started inside it */
+    clearTimeout(keepTimer);
+    keepTimer = setTimeout(() => {
+      if (resbar.getBoundingClientRect().top >= hd.getBoundingClientRect().bottom) return;
+      /* the toolbar is sticky on desktop, so its own rect shows the stuck box
+         instead of its place in the list; work back from the results bar,
+         which is not sticky, to the top of the toolbar */
+      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const gap = parseFloat(getComputedStyle(resbar).marginTop) || 0;
+      const top = resbar.getBoundingClientRect().top + window.scrollY
+        - bar.offsetHeight - gap - pad;
+      window.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
+    }, 0);
+  }
+
   let sortDir = 0;
   /* set by the input listener, read by render: a trailing space changes
      the input but not the trimmed query, so comparing state.raw alone
      would replay the list fade mid-typing */
   let pendingTyped = false;
-  function render() {
+  /* opts.holdScroll: a language switch or Back/Forward keeps the scroll position */
+  function render(opts) {
     const list = visibleItems();
     const grid = $("#grid");
     /* keep keyboard focus on the same card when the list is redrawn,
@@ -608,6 +634,7 @@
     /* say why the list is empty: the search term, the category, both, or nothing */
     $("#empty-why").textContent = list.length ? "" : emptyWhy();
     updateCatsMask();
+    if (!(opts && opts.holdScroll)) keepResultsInView();
   }
 
   /* ---------- toast ---------- */
@@ -744,7 +771,8 @@
     /* a lone space is not a search: judge by the trimmed text, not the raw input */
     $("#hd-search").classList.toggle("has-value", state.raw.length > 0);
     $("#q-clear").hidden = state.raw.length === 0;
-    render();
+    /* a silent set (first load, Back/Forward) leaves the scroll position to the browser */
+    render(mode === "silent" ? { holdScroll: true } : undefined);
     if (mode !== "silent") syncUrl();
   }
 
@@ -910,8 +938,9 @@
     if (persist) persistLang();
 
     renderCats();
-    /* on first load applyUrlState renders right after, so do not render twice */
-    if (renderList) render();
+    /* on first load applyUrlState renders right after, so do not render twice;
+       a language switch keeps the reader's place in the list */
+    if (renderList) render({ holdScroll: true });
   }
 
   /* ?lang=en wins, then the saved choice, then Persian */

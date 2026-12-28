@@ -154,7 +154,10 @@ button{cursor:pointer}
 .gh-pill:hover{background:rgba(34,197,94,.2);border-color:var(--accent)}
 .hd-burger{display:none;width:40px;height:40px;place-items:center;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2)}
 .hd-burger svg{width:20px;height:20px}
-.drawer{border-top:1px solid var(--line);background:var(--bg-2);max-height:calc(100vh - var(--hd));overflow:auto;animation:drawerIn .2s var(--ease)}
+/* the mobile menu is an overlay below the sticky header: it does not change
+   the header height, so the page does not jump when it opens or closes and a
+   scroll to the list lands on the same spot with the menu open or shut */
+.drawer{position:absolute;top:100%;inset-inline:0;border-top:1px solid var(--line);background:var(--bg-2);max-height:calc(100vh - var(--hd));overflow:auto;box-shadow:0 24px 44px -20px rgba(0,0,0,.8);animation:drawerIn .2s var(--ease)}
 @keyframes drawerIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .drawer-in{padding:16px 16px 24px}
 .drawer-t{margin:6px 0 10px;font-size:12px;font-weight:700;color:var(--muted)}

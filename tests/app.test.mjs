@@ -410,6 +410,57 @@ test("a random pick rolls the dice buttons and clears the roll", async () => {
   dom.window.close();
 });
 
+test("a search deep in the list brings the new results back under the sticky header", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const rect = (top, height) => ({ x: 0, y: top, top, left: 0, right: 345, bottom: top + height, width: 345, height, toJSON() {} });
+  let deep = false;
+  const calls = [];
+  w.Element.prototype.getBoundingClientRect = function () {
+    if (this.id === "hd") return rect(0, 73);
+    if (this.id === "resbar") return rect(deep ? -1400 : 360, 28);
+    if (this.classList && this.classList.contains("gal-bar")) return rect(deep ? -1500 : 300, 68);
+    return rect(0, 100);
+  };
+  w.scrollTo = (opts) => { calls.push(opts); };
+  const tick = () => new Promise((r) => setTimeout(r, 20));
+  /* the results bar is on screen: typing must not move the page */
+  search(w, "mail");
+  await tick();
+  assert.equal(calls.length, 0);
+  /* scrolled deep in a long list: the new results would render above the screen */
+  deep = true;
+  search(w, "temp");
+  await tick();
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].top <= -1400, "expected a scroll up to the results, got " + calls[0].top);
+  assert.equal(calls[0].behavior, "smooth");
+  /* a language switch keeps the reader's place in the list */
+  d.querySelector('.lang-btn[data-lang="en"]').click();
+  await tick();
+  assert.equal(calls.length, 1);
+  /* Back/Forward also leaves the scroll position to the browser */
+  w.history.replaceState(w.history.state, "", "/temp-mail-directory/?lang=en&q=inbox");
+  w.dispatchEvent(new w.PopStateEvent("popstate"));
+  await tick();
+  assert.equal(calls.length, 1);
+  /* another search from deep down brings the toolbar back into view again */
+  deep = true;
+  search(w, "mail");
+  await tick();
+  assert.equal(calls.length, 2);
+  dom.window.close();
+});
+
+test("the mobile menu overlays the page instead of pushing it down", () => {
+  const rule = cssFile.match(/(?:^|\n)\.drawer\{([^}]*)\}/);
+  assert.ok(rule, "expected a .drawer rule in styles.css");
+  assert.match(rule[1], /(?:^|;)position:absolute(?:;|$)/);
+  assert.match(rule[1], /(?:^|;)top:100%(?:;|$)/);
+  assert.match(rule[1], /(?:^|;)inset-inline:0(?:;|$)/);
+});
+
 test("unknown category and sort in a shared link fall back to defaults", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
   const w = dom.window;
