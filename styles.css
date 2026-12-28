@@ -722,7 +722,7 @@ html[dir="ltr"] .select{background-position:right 10px center}
    each keep a compositor layer on low-end phones */
 .card{animation-timing-function:cubic-bezier(.16,.84,.28,1)}
 .card:hover,.card.hl{will-change:transform,opacity}
-.card:not(.hl):hover{animation-play-state:paused}
+.card:not(.hl):not(.stepping):hover{animation-play-state:paused}
 
 /* keyboard focus in the drawer and on drawer buttons stays visible */
 .drawer :focus-visible{outline:2px solid var(--accent-hi);outline-offset:1px}
@@ -792,3 +792,12 @@ html[dir="ltr"] .select{background-position:right 10px center}
 @media (max-width:380px){
   .gal-bar .select{max-width:none;flex:1 1 100%}
 }
+
+/* --- keyboard card stepping: a short step pulse shows which card took focus --- */
+#grid .card.stepping{animation:cardStep .34s var(--ease)}
+@keyframes cardStep{
+  0%{transform:translateY(5px) scale(.98);box-shadow:0 0 0 0 rgba(34,197,94,.5)}
+  55%{transform:translateY(-3px) scale(1.012);box-shadow:0 0 0 6px rgba(34,197,94,.18),0 18px 34px -18px rgba(0,0,0,.85)}
+  100%{transform:none;box-shadow:0 0 0 0 rgba(34,197,94,0)}
+}
+@media (prefers-reduced-motion:reduce){#grid .card.stepping{animation:none}}

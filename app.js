@@ -469,6 +469,16 @@
     chip._popTimer = setTimeout(() => chip.classList.remove("pop"), 320);
   }
 
+  /* a short step pulse on a card that took focus with the arrow keys */
+  function flashStep(card) {
+    if (!card) return;
+    card.classList.remove("stepping");
+    void card.offsetWidth;
+    card.classList.add("stepping");
+    clearTimeout(card._stepTimer);
+    card._stepTimer = setTimeout(() => card.classList.remove("stepping"), 380);
+  }
+
   function renderCats() {
     const counts = {
       all: ITEMS.length,
@@ -982,16 +992,60 @@
       target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
     });
     $("#q-clear").addEventListener("click", () => { $("#q").value = ""; setQuery(""); $("#q").focus({ preventScroll: true }); });
+    /* focusing the search box closes the open menu: the panel is an overlay
+       and would cover the results while the query is typed */
+    $("#q").addEventListener("focus", () => {
+      if (!$("#drawer").classList.contains("hidden")) setDrawer(false);
+    });
     /* Enter on a focused card (from a search jump or a random pick) opens it,
-       like its Open link; inner links and buttons keep their own Enter */
+       like its Open link; inner links and buttons keep their own Enter.
+       The arrow keys step from card to card in the reading direction of the
+       page, so a keyboard user can walk the results without going back to the
+       search box. A card only answers when it has the focus itself. */
     $("#grid").addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const card = e.target.closest && e.target.closest("#grid .card");
       if (!card || e.target !== card) return;
-      const link = card.querySelector(".card-link");
-      if (!link) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key === "Enter") {
+        const link = card.querySelector(".card-link");
+        if (!link) return;
+        e.preventDefault();
+        link.click();
+        return;
+      }
+      const rtl = document.documentElement.dir === "rtl";
+      const step = e.key === "ArrowDown" ? 1
+        : e.key === "ArrowUp" ? -1
+        : e.key === "ArrowRight" ? (rtl ? -1 : 1)
+        : e.key === "ArrowLeft" ? (rtl ? 1 : -1) : 0;
+      if (!step) return;
+      const list = $$("#grid .card");
+      const next = list[list.indexOf(card) + step];
+      /* at the first or last card the focus stays put */
+      if (!next) return;
       e.preventDefault();
-      link.click();
+      next.focus({ preventScroll: true });
+      /* keep the new card clear of the sticky header and toolbar: scroll only
+         when it is off screen or hidden under them. The target is computed
+         from document positions, so quick key presses retarget the same smooth
+         scroll instead of stacking up on a rect that is still moving. */
+      const r = next.getBoundingClientRect();
+      if (r.width) {
+        const hd = $("#hd"), bar = $(".gal-bar");
+        let topLimit = hd ? hd.getBoundingClientRect().bottom : 0;
+        if (bar && getComputedStyle(bar).position === "sticky") {
+          const br = bar.getBoundingClientRect();
+          if (br.top <= topLimit + 12) topLimit = br.bottom;
+        }
+        const absTop = r.top + window.scrollY, absBottom = r.bottom + window.scrollY;
+        let to = window.scrollY;
+        if (absTop < window.scrollY + topLimit + 4) to = absTop - topLimit - 16;
+        else if (absBottom > window.scrollY + window.innerHeight - 4) to = absBottom - window.innerHeight + 16;
+        if (to !== window.scrollY) {
+          window.scrollTo({ top: Math.max(0, to), behavior: reducedMotion ? "auto" : "smooth" });
+        }
+      }
+      flashStep(next);
     });
     document.addEventListener("keydown", (e) => {
       const typing = /^(input|textarea|select)$/i.test(document.activeElement.tagName);
@@ -1175,18 +1229,22 @@
     $("#burger").addEventListener("click", () => {
       setDrawer($("#drawer").classList.contains("hidden"));
     });
-    /* tap outside the header closes the drawer, as people expect on a phone.
-       Clicks inside the header (search, language, burger) must not close it
-       or steal focus, or tapping the search box would jump focus to the burger */
+    /* a tap outside the open menu only closes it, as people expect on a phone.
+       Catch the click before it reaches the page under the overlay: otherwise
+       the card link or the Copy button under the finger would run too, and the
+       tap would open a site or copy an address by accident. Clicks inside the
+       header (search, language, burger) keep their own job, or tapping the
+       search box would jump focus back to the burger, and clicks inside the
+       panel belong to it (the chip handler moves focus itself). */
     document.addEventListener("click", (e) => {
       if ($("#drawer").classList.contains("hidden")) return;
-      if (e.target.closest("#hd")) return;
-      /* clicks inside the panel belong to it: the chip handler already
-         moves focus, so do not steal it back to the burger */
-      if (e.target.closest("#drawer")) return;
+      const el = e.target && e.target.closest ? e.target : null;
+      if (el && el.closest("#hd, #drawer")) return;
+      e.preventDefault();
+      e.stopPropagation();
       setDrawer(false);
       $("#burger").focus({ preventScroll: true });
-    });
+    }, true);
 
     /* language switch (FA / EN) */
     $(".lang").addEventListener("click", (e) => {

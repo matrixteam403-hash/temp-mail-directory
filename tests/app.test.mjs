@@ -461,6 +461,129 @@ test("the mobile menu overlays the page instead of pushing it down", () => {
   assert.match(rule[1], /(?:^|;)inset-inline:0(?:;|$)/);
 });
 
+test("a tap outside the open mobile menu only closes it and runs nothing underneath", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const drawer = d.querySelector("#drawer");
+  const burger = d.querySelector("#burger");
+  const hidden = () => drawer.classList.contains("hidden");
+
+  /* the menu opens over the list */
+  burger.click();
+  assert.equal(hidden(), false);
+
+  /* tapping a card link under the overlay must not open the site: the first tap only closes the menu */
+  const link = d.querySelector("#grid .card .card-link");
+  let opened = 0;
+  link.addEventListener("click", (e) => { opened++; e.preventDefault(); });
+  link.click();
+  assert.equal(opened, 0);
+  await waitFor(hidden, 600);
+  assert.equal(d.activeElement, burger);
+
+  /* a Copy button under the overlay is not pressed either */
+  burger.click();
+  assert.equal(hidden(), false);
+  const copy = d.querySelector("#grid .card [data-copy]");
+  copy.click();
+  await waitFor(hidden, 600);
+  assert.equal(copy.classList.contains("copied"), false);
+
+  /* with the menu shut, the same tap reaches the card again */
+  link.click();
+  assert.equal(opened, 1);
+
+  /* opening the search box closes the menu, so the panel never covers the new results */
+  burger.click();
+  assert.equal(hidden(), false);
+  d.querySelector("#q").focus();
+  await waitFor(hidden, 600);
+  assert.equal(d.activeElement, d.querySelector("#q"));
+
+  /* a tap inside the panel still works: the category applies and the menu closes */
+  burger.click();
+  d.querySelector('#drawer-cats [data-cat="bots"]').click();
+  await waitFor(hidden, 600);
+  assert.equal(cards(w), 15);
+  dom.window.close();
+});
+
+test("arrow keys step between cards and pulse the card that took focus", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const key = (el, k) => el.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  search(w, "mail");
+  const q = d.querySelector("#q");
+  q.focus();
+  key(q, "Enter");
+  const list = [...d.querySelectorAll("#grid .card")];
+  assert.ok(list.length > 3);
+  assert.equal(d.activeElement, list[0]);
+
+  /* Persian is RTL: ArrowLeft moves forward, ArrowRight moves back; at an edge the focus stays */
+  key(list[0], "ArrowRight");
+  assert.equal(d.activeElement, list[0]);
+  key(list[0], "ArrowLeft");
+  assert.equal(d.activeElement, list[1]);
+  assert.equal(list[1].classList.contains("stepping"), true);
+  key(list[1], "ArrowDown");
+  assert.equal(d.activeElement, list[2]);
+  key(list[2], "ArrowUp");
+  assert.equal(d.activeElement, list[1]);
+  /* the pulse clears itself */
+  await waitFor(() => !list[1].classList.contains("stepping"), 900);
+  assert.match(cssFile, /@keyframes cardStep\{/);
+
+  /* English is LTR: ArrowRight moves forward */
+  d.querySelector('.lang-btn[data-lang="en"]').click();
+  const en = [...d.querySelectorAll("#grid .card")];
+  en[0].focus();
+  key(en[0], "ArrowRight");
+  assert.equal(d.activeElement, en[1]);
+
+  /* Enter still opens the card that took the focus */
+  let opened = 0;
+  en[1].querySelector(".card-link").addEventListener("click", (e) => { opened++; e.preventDefault(); });
+  key(en[1], "Enter");
+  assert.equal(opened, 1);
+
+  /* at the last card, ArrowDown leaves the focus alone, and an inner button keeps its own keys */
+  const last = en[en.length - 1];
+  last.focus();
+  key(last, "ArrowDown");
+  assert.equal(d.activeElement, last);
+  en[0].querySelector("[data-copy]").focus();
+  key(d.activeElement, "ArrowDown");
+  assert.notEqual(d.activeElement, en[1]);
+
+  /* a next card below the screen scrolls up by the smallest amount that keeps
+     it clear of the sticky toolbar, and a card already in view does not scroll */
+  const rect = (top, h) => ({ x: 0, y: top, top, left: 0, right: 200, bottom: top + h, width: 200, height: h, toJSON() {} });
+  const calls = [];
+  w.scrollTo = (opts) => { calls.push(opts); };
+  w.Element.prototype.getBoundingClientRect = function () {
+    if (this.id === "hd") return rect(0, 73);
+    if (this.classList && this.classList.contains("gal-bar")) return rect(82, 68);
+    if (this.classList && this.classList.contains("card") && en.includes(this)) {
+      return rect(en.indexOf(this) === 0 ? 300 : 820, 260);
+    }
+    return rect(0, 100);
+  };
+  en[0].focus();
+  key(en[0], "ArrowRight");
+  assert.equal(d.activeElement, en[1]);
+  assert.equal(calls.length, 1);
+  assert.equal(Math.round(calls[0].top), 820 + 260 - 768 + 16);
+  assert.equal(calls[0].behavior, "smooth");
+  /* back to the first card, which is already on screen: no scroll */
+  key(en[1], "ArrowLeft");
+  assert.equal(d.activeElement, en[0]);
+  assert.equal(calls.length, 1);
+  dom.window.close();
+});
+
 test("unknown category and sort in a shared link fall back to defaults", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
   const w = dom.window;
