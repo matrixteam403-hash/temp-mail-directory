@@ -138,7 +138,9 @@
       "res.clearFilter": "پاک کردن فیلتر",
       "res.clearSort": "پاک کردن مرتب‌سازی",
       "res.clearAll": "پاک کردن همه",
+      "res.copyLink": "کپی لینک",
       "toast.copied": "کپی شد",
+      "toast.linkCopied": "لینک کپی شد ✓",
       "toast.copiedItem": (x) => "کپی شد ✓ " + x,
       "toast.copiedN": (n) => `${nf(n)} مورد کپی شد ✓`,
       "toast.random": (x) => "پیشنهاد تصادفی: " + x,
@@ -244,7 +246,9 @@
       "res.clearFilter": "Clear filter",
       "res.clearSort": "Clear sort",
       "res.clearAll": "Clear all",
+      "res.copyLink": "Copy link",
       "toast.copied": "Copied",
+      "toast.linkCopied": "Link copied ✓",
       "toast.copiedItem": (x) => "Copied ✓ " + x,
       "toast.copiedN": (n) => `${nf(n)} ${n === 1 ? "item" : "items"} copied ✓`,
       "toast.random": (x) => "Random pick: " + x,
@@ -561,7 +565,12 @@
       parts.push(`<span class="fchip">${esc(t("sort." + state.sort))}
         <button type="button" data-clear="sort" aria-label="${esc(t("res.clearSort"))}">${icon("i-x")}</button></span>`);
     }
-    if (state.raw || state.cat !== "all" || state.sort !== "default") parts.push(`<button class="linkish" type="button" data-clear="all">${t("res.clearAll")}</button>`);
+    /* a filtered view has a deep link (?q=, ?cat=, ?sort=, ?lang=): let people
+       copy it in one click instead of editing the address bar by hand */
+    if (state.raw || state.cat !== "all" || state.sort !== "default") {
+      parts.push(`<button class="reslink" type="button" data-share="1">${icon("i-copy")}<span>${t("res.copyLink")}</span></button>`);
+      parts.push(`<button class="linkish" type="button" data-clear="all">${t("res.clearAll")}</button>`);
+    }
     /* rebuilding the bar drops focus: remember which clear button had it */
     const resFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#resbar [data-clear]") ? document.activeElement.dataset.clear : null;
     $("#resbar").innerHTML = parts.join(" ");
@@ -1106,6 +1115,19 @@
 
     /* category chips (header scroller + drawer + footer links) */
     document.addEventListener("click", (e) => {
+      /* A link in the header bar (the logo) navigates the page: close the open
+         menu first, so it does not stay on top of the page the link jumped to.
+         The other header controls keep their own job (the search box closes
+         the menu on focus, the language switch leaves it open). The tap
+         already dropped the focus of the panel, so put it on the chosen link
+         instead of leaving it on the body. */
+      const hdLink = e.target.closest && e.target.closest("#hd .hd-in a[href]");
+      if (hdLink && !$("#drawer").classList.contains("hidden")) {
+        setDrawer(false);
+        /* the logo link jumps to #top, and that hash navigation moves focus to
+           the target, so put focus on the link right after the jump has run */
+        setTimeout(() => { if (hdLink.isConnected) hdLink.focus({ preventScroll: true }); }, 0);
+      }
       if (e.target.closest('.drawer-links a[href="#top"], .drawer-links a[href="#logos"]')) {
         setDrawer(false);
         const logos = $("#logos");
@@ -1140,6 +1162,14 @@
         } else {
           $("#q").focus({ preventScroll: true });
         }
+      }
+      const shareBtn = e.target.closest("[data-share]");
+      if (shareBtn) {
+        copyText(location.href).then((ok) => {
+          if (!ok) { toast(t("toast.copyFail"), "info"); return; }
+          toast(t("toast.linkCopied"));
+          flashCopied(shareBtn);
+        });
       }
       const copyBtn = e.target.closest("[data-copy]");
       if (copyBtn) {

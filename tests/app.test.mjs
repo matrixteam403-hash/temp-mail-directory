@@ -673,3 +673,81 @@ test("unknown category and sort in a shared link fall back to defaults", async (
   assert.equal(new URL(w.location.href).searchParams.get("sort"), null);
   dom.window.close();
 });
+
+test("the header logo closes the open mobile menu and keeps focus on the logo", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const drawer = d.querySelector("#drawer");
+  const burger = d.querySelector("#burger");
+  const logo = d.querySelector("#hd .hd-in .logo");
+
+  burger.click();
+  assert.equal(drawer.classList.contains("hidden"), false);
+  assert.equal(drawer.contains(d.activeElement), true);
+
+  /* the header is live while the menu is open, so the logo link can be chosen:
+     the menu must close instead of staying on top of the page it jumped to,
+     and the focus of the panel must not fall to the body */
+  logo.click();
+  assert.equal(burger.getAttribute("aria-expanded"), "false");
+  assert.equal(d.querySelector("#main").hasAttribute("inert"), false);
+  await waitFor(() => drawer.classList.contains("hidden"), 600);
+  await waitFor(() => d.activeElement === logo, 200);
+  assert.equal(d.activeElement, logo);
+
+  /* opening the menu again still moves focus into the panel */
+  burger.click();
+  assert.equal(drawer.classList.contains("hidden"), false);
+  assert.equal(drawer.contains(d.activeElement), true);
+  dom.window.close();
+});
+
+test("the results bar copies a link to the current view", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  /* the plain list has nothing to share */
+  assert.equal(d.querySelector("#resbar [data-share]"), null);
+  const copied = [];
+  w.navigator.clipboard.writeText = async (v) => { copied.push(v); };
+
+  search(w, "mail");
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  const share = d.querySelector("#resbar [data-share]");
+  assert.ok(share, "expected a copy-link button in the results bar");
+  assert.match(share.textContent, /کپی لینک/);
+  share.click();
+  await waitFor(() => copied.length === 1, 400);
+  assert.equal(copied[0], w.location.href);
+  assert.equal(new URL(copied[0]).searchParams.get("q"), "mail");
+  assert.equal(new URL(copied[0]).searchParams.get("cat"), "bots");
+
+  /* a short check flash, then the copy icon and the label come back */
+  await waitFor(() => share.classList.contains("copied"), 300);
+  assert.equal(share.querySelector("use").getAttribute("href"), "#i-check");
+  await waitFor(() => d.querySelector("#toast-text").textContent.length > 0, 400);
+  assert.match(d.querySelector("#toast-text").textContent, /لینک کپی شد/);
+  await waitFor(() => !share.classList.contains("copied"), 1600);
+  assert.equal(share.querySelector("use").getAttribute("href"), "#i-copy");
+  assert.match(share.textContent, /کپی لینک/);
+
+  /* the English view says it in English and copies the English link */
+  d.querySelector('.lang-btn[data-lang="en"]').click();
+  const enShare = d.querySelector("#resbar [data-share]");
+  assert.match(enShare.textContent, /Copy link/);
+  enShare.click();
+  await waitFor(() => copied.length === 2, 400);
+  assert.equal(new URL(copied[1]).searchParams.get("lang"), "en");
+  assert.equal(new URL(copied[1]).searchParams.get("q"), "mail");
+  dom.window.close();
+});
+
+test("the mobile menu items settle in one after another", () => {
+  assert.match(cssFile, /@keyframes drawerItemIn\{/);
+  assert.match(cssFile, /\.drawer:not\(\.closing\) \.drawer-cats button,\n\.drawer:not\(\.closing\) \.drawer-links a\{animation:drawerItemIn/);
+  assert.match(cssFile, /\.drawer:not\(\.closing\) \.drawer-cats button:nth-child\(2\)\{animation-delay:/);
+  assert.match(cssFile, /\.drawer:not\(\.closing\) \.drawer-links a:nth-child\(3\)\{animation-delay:/);
+  /* the stagger is off when the system asks for reduced motion */
+  assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\.drawer:not\(\.closing\) \.drawer-cats button,\.drawer:not\(\.closing\) \.drawer-links a\{animation:none\}\}/);
+});
