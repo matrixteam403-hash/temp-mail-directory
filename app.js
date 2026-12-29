@@ -33,7 +33,7 @@
     "anonbox.net",
     "tempmail.lol", "minuteinbox.com", "mailforspam.com", "tempm.com", "mintemail.com",
     "emailtemp.org", "tmail.gg", "spambox.xyz", "tempmail.email",
-    "duckduckgo.com/email", "proton.me/pass/aliases"
+    "duckduckgo.com/email", "proton.me/pass/aliases", "tempy.email", "poofy.email", "puretempmail.com"
   ];
 
   const BOTS = [
