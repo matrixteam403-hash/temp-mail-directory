@@ -1001,6 +1001,120 @@ test("the stats bar counts every category and filters the list when tapped", asy
   dom.window.close();
 });
 
+test("the empty state names the search, the category and the feature filters", async () => {
+  /* a feature filter alone is not "this category": the category is All, and the
+     feature that hid the list has to be named in the empty state and in the
+     announcement for screen readers */
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en");
+  const w = dom.window, d = w.document;
+  const feat = (f) => d.querySelector(`#feats [data-feat="${f}"]`);
+  const why = () => d.querySelector("#empty-why").textContent;
+  const said = () => d.querySelector("#announce").textContent;
+
+  /* search + a feature filter, no category: the category is All, so the text
+     must not talk about a category */
+  search(w, "yop");
+  assert.equal(cards(w), 1);
+  feat("api").click();
+  assert.equal(cards(w), 0);
+  assert.equal(why(), "Nothing matches “yop” with API.");
+  assert.equal(said(), "Nothing matches “yop” with API.");
+  feat("api").click(); /* off again: the card is back */
+  assert.equal(cards(w), 1);
+  assert.equal(why(), "");
+  search(w, "");
+  assert.equal(cards(w), N.all);
+
+  /* a category with a feature filter and no search, then a second feature:
+     both features are named, in the same order as the chips */
+  feat("api").click();
+  assert.equal(cards(w), 51);
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  assert.equal(cards(w), 0);
+  assert.equal(why(), "Nothing in Bots has API.");
+  assert.equal(said(), "Nothing in Bots has API.");
+  feat("reply").click();
+  assert.equal(why(), "Nothing in Bots has API, Send & reply.");
+  feat("reply").click();
+  assert.equal(why(), "Nothing in Bots has API.");
+
+  /* search, category and a feature together, then peeling the filters off one
+     by one: the reason follows the state */
+  search(w, "yop");
+  assert.equal(why(), "Nothing matches “yop” in Bots with API.");
+  d.querySelector('#resbar [data-clear="f:api"]').click();
+  assert.equal(cards(w), 0);
+  assert.equal(why(), "Nothing matches “yop” in this category.");
+  d.querySelector('#resbar [data-clear="cat"]').click();
+  assert.equal(cards(w), 1);
+  assert.equal(why(), "");
+  dom.window.close();
+
+  /* the same in Persian, from a live search and a feature tap */
+  const domFa = await loadApp("https://matrixteam.cv/temp-mail-directory/");
+  const wf = domFa.window, df = wf.document;
+  const featFa = (f) => df.querySelector(`#feats [data-feat="${f}"]`);
+  const whyFa = () => df.querySelector("#empty-why").textContent;
+  search(wf, "yop");
+  featFa("api").click();
+  assert.equal(cards(wf), 0);
+  assert.equal(whyFa(), "چیزی برای «yop» با امکانات API پیدا نشد.");
+  assert.equal(df.querySelector("#announce").textContent, "چیزی برای «yop» با امکانات API پیدا نشد.");
+  featFa("api").click();
+  assert.equal(cards(wf), 1);
+  assert.equal(whyFa(), "");
+  search(wf, "");
+  featFa("api").click();
+  df.querySelector('#cats .cat[data-cat="bots"]').click();
+  assert.equal(whyFa(), "در «ربات‌ها» با امکانات API موردی پیدا نشد.");
+  df.querySelector('#resbar [data-clear="all"]').click();
+  assert.equal(cards(wf), N.all);
+  domFa.window.close();
+});
+
+test("the hero stats bar shows which category is the active filter", async () => {
+  const base = "https://matrixteam.cv/temp-mail-directory/";
+  const dom = await loadApp(base + "?lang=en");
+  const w = dom.window, d = w.document;
+  const stat = (k) => d.querySelector(`.stats-bar [data-cat="${k}"]`);
+  const pressed = () => [...d.querySelectorAll(".stats-bar .stat")].map((b) => b.dataset.cat + ":" + b.getAttribute("aria-pressed") + (b.classList.contains("on") ? "*" : ""));
+
+  /* the HTML already carries the pressed state, before the script runs */
+  assert.match(htmlFile, /class="stat stat-all" type="button" data-cat="all" aria-pressed="true"/);
+  assert.equal((htmlFile.match(/class="stat" type="button" data-cat="[a-z]+" aria-pressed="false"/g) || []).length, 5);
+  /* at start only All is pressed */
+  assert.deepEqual(pressed(), ["all:true*", "instant:false", "long:false", "alias:false", "api:false", "bots:false"]);
+
+  /* tapping a stat button presses it and releases All */
+  stat("api").click();
+  assert.equal(cards(w), N.api);
+  assert.deepEqual(pressed(), ["all:false", "instant:false", "long:false", "alias:false", "api:true*", "bots:false"]);
+
+  /* a chip click, a feat tap and Clear all keep the bar in step, with one stat on */
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  assert.equal(stat("bots").getAttribute("aria-pressed"), "true");
+  assert.equal(stat("api").classList.contains("on"), false);
+  d.querySelector('#feats [data-feat="api"]').click();
+  d.querySelector('#resbar [data-clear="all"]').click();
+  assert.equal(stat("all").getAttribute("aria-pressed"), "true");
+  assert.equal(d.querySelectorAll(".stats-bar .stat.on").length, 1);
+  dom.window.close();
+
+  /* a shared category link presses that stat; "sites" has no stat of its own */
+  const dom2 = await loadApp(base + "?cat=alias");
+  assert.equal(dom2.window.document.querySelector('.stats-bar [data-cat="alias"]').getAttribute("aria-pressed"), "true");
+  dom2.window.close();
+  const dom3 = await loadApp(base + "?cat=sites");
+  assert.equal(dom3.window.document.querySelectorAll(".stats-bar .stat.on").length, 0);
+  assert.equal([...dom3.window.document.querySelectorAll(".stats-bar .stat")].every((b) => b.getAttribute("aria-pressed") === "false"), true);
+  dom3.window.close();
+
+  /* the accent bar sweeps in when the filter changes, and is off with reduced motion */
+  assert.match(cssFile, /\.stats-bar \.stat\.on::after\{animation:statSweep \.36s var\(--ease\) both\}/);
+  assert.match(cssFile, /@keyframes statSweep\{from\{transform:scaleX\(0\)\}to\{transform:scaleX\(1\)\}\}/);
+  assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\n  \.stats-bar \.stat\.on::after\{animation:none;transform:scaleX\(1\)\}\n\}/);
+});
+
 test("the data has no duplicates and every site has a known group", () => {
   const block = (name) => appFile.match(new RegExp(`const ${name} = (?:new Set\\()?\\[([\\s\\S]*?)\\]`))[1];
   const list = (name) => [...block(name).matchAll(/"([^"]+)"/g)].map((m) => m[1]);

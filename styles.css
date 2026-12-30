@@ -998,3 +998,20 @@ html[lang="en"] .pick-t b{text-align:left}
 @media (prefers-reduced-motion:reduce){
   .pick,.stats-bar .stat{transition:none}
 }
+
+/* ============================================================
+   Round 10 upgrade: the hero stats bar shows the active category
+   ============================================================ */
+/* the hero stats are filter buttons like the chips: the chosen one gets the
+   accent number, a soft fill and an accent bar that sweeps in from the start
+   side of the page. The sweep plays when the class lands, so a tap, Clear all
+   and Back/Forward show the change; a language switch does not replay it. */
+.stats-bar .stat{position:relative}
+.stats-bar .stat::after{content:"";position:absolute;inset-inline:9px;bottom:4px;height:2px;border-radius:2px;background:var(--accent-hi);transform:scaleX(0);transform-origin:var(--so,right);pointer-events:none}
+.stats-bar .stat.on{background:rgba(34,197,94,.26);border-color:rgba(168,255,202,.4)}
+.stats-bar .stat.on b{color:var(--accent-hi)}
+.stats-bar .stat.on::after{animation:statSweep .36s var(--ease) both}
+@keyframes statSweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){
+  .stats-bar .stat.on::after{animation:none;transform:scaleX(1)}
+}

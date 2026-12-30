@@ -289,11 +289,15 @@
       "copyAll.label": "کپی همه",
       "random.label": "پیشنهاد تصادفی",
       "empty.title": "موردی پیدا نشد",
-      "empty.text": "عبارت جستجو یا فیلتر دسته‌بندی را تغییر بده.",
+      "empty.text": "عبارت جستجو یا فیلترها را تغییر بده.",
       "empty.reset": "پاک کردن جستجو و فیلتر",
       "empty.for": (q) => `چیزی برای «${q}» پیدا نشد.`,
       "empty.forCat": (q) => `در این دسته چیزی برای «${q}» پیدا نشد.`,
       "empty.cat": "در این دسته موردی نیست.",
+      "empty.forFeat": (q, f) => `چیزی برای «${q}» با امکانات ${f} پیدا نشد.`,
+      "empty.feat": (f) => `با امکانات ${f} موردی پیدا نشد.`,
+      "empty.catFeat": (c, f) => `در «${c}» با امکانات ${f} موردی پیدا نشد.`,
+      "empty.forCatFeat": (q, c, f) => `برای «${q}» در «${c}» با امکانات ${f} موردی پیدا نشد.`,
       "card.open": "باز کردن",
       "card.copy": "کپی",
       "card.copyTitle": "کپی آدرس",
@@ -431,11 +435,15 @@
       "copyAll.label": "Copy all",
       "random.label": "Random pick",
       "empty.title": "Nothing found",
-      "empty.text": "Try a different search term or category filter.",
+      "empty.text": "Try a different search term or filter.",
       "empty.reset": "Clear search and filters",
       "empty.for": (q) => `Nothing matches “${q}”.`,
       "empty.forCat": (q) => `Nothing matches “${q}” in this category.`,
       "empty.cat": "Nothing in this category.",
+      "empty.forFeat": (q, f) => `Nothing matches “${q}” with ${f}.`,
+      "empty.feat": (f) => `No service has ${f}.`,
+      "empty.catFeat": (c, f) => `Nothing in ${c} has ${f}.`,
+      "empty.forCatFeat": (q, c, f) => `Nothing matches “${q}” in ${c} with ${f}.`,
       "card.open": "Open",
       "card.copy": "Copy",
       "card.copyTitle": "Copy address",
@@ -895,11 +903,23 @@
     requestAnimationFrame(step);
   }
 
-  /* why the list is empty: the search term, the category, both, or nothing */
+  /* the names of the active feature filters, for the empty state */
+  const featNames = () => state.feats.map((f) => t("feat." + f)).join(lang === "fa" ? "، " : ", ");
+
+  /* why the list is empty: the search term, the category, the feature filters,
+     or any mix of them. A feature filter alone used to blame "this category"
+     even when the category was All, and the feature names never showed. */
   function emptyWhy() {
-    if (state.raw && (state.cat !== "all" || state.feats.length)) return t("empty.forCat", state.raw);
-    if (state.raw) return t("empty.for", state.raw);
-    if (state.cat !== "all" || state.feats.length) return t("empty.cat");
+    const q = state.raw, hasCat = state.cat !== "all", hasFeat = state.feats.length > 0;
+    const cat = hasCat ? t("cat." + state.cat) : "";
+    const feat = hasFeat ? featNames() : "";
+    if (q && hasCat && hasFeat) return t("empty.forCatFeat", q, cat, feat);
+    if (q && hasFeat) return t("empty.forFeat", q, feat);
+    if (q && hasCat) return t("empty.forCat", q);
+    if (q) return t("empty.for", q);
+    if (hasCat && hasFeat) return t("empty.catFeat", cat, feat);
+    if (hasFeat) return t("empty.feat", feat);
+    if (hasCat) return t("empty.cat");
     return "";
   }
 
@@ -1107,12 +1127,24 @@
   }
 
   /* ---------- events ---------- */
+  /* the hero stats bar are filter buttons too: the chosen one is pressed and
+     underlined, so the active category is visible at the top of the page and
+     a screen reader hears which stat is on (the chips already do this) */
+  function syncStatBar() {
+    $$(".stats-bar .stat").forEach((b) => {
+      const on = b.dataset.cat === state.cat;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
   function setCat(cat) {
     if (!CAT_KEYS.includes(cat)) return;
     /* clicking the active chip again would only replay the list fade,
        but still bring the chip back into view if the row was scrolled */
     if (state.cat === cat) { revealActiveCat(); return; }
     state.cat = cat;
+    syncStatBar();
     $$("#cats .cat, #drawer-cats button").forEach((b) => {
       const on = b.dataset.cat === cat;
       b.classList.toggle("on", on);
@@ -1154,6 +1186,7 @@
   function clearAll() {
     pendingTyped = false;
     state.raw = ""; state.q = ""; state.cat = "all"; state.sort = "default"; state.feats = [];
+    syncStatBar();
     renderFeats();
     $("#q").value = "";
     $("#hd-search").classList.remove("has-value");
@@ -1251,6 +1284,7 @@
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
     });
+    syncStatBar();
     revealActiveCat();
     /* setQuery above already rendered once; a second render here only doubled the work */
   }
