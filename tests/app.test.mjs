@@ -751,3 +751,151 @@ test("the mobile menu items settle in one after another", () => {
   /* the stagger is off when the system asks for reduced motion */
   assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\.drawer:not\(\.closing\) \.drawer-cats button,\.drawer:not\(\.closing\) \.drawer-links a\{animation:none\}\}/);
 });
+
+test("a tap right after the mobile menu starts closing reaches the page", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const drawer = d.querySelector("#drawer");
+  const burger = d.querySelector("#burger");
+  const hidden = () => drawer.classList.contains("hidden");
+  const key = (k) => d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+
+  /* the close fade must not keep catching taps: the panel lets clicks through */
+  assert.match(cssFile, /\.drawer\.closing\{animation:drawerOut \.16s var\(--ease\) forwards;pointer-events:none\}/);
+
+  /* a tap outside starts the close */
+  burger.click();
+  const link = d.querySelector("#grid .card .card-link");
+  let opened = 0;
+  link.addEventListener("click", (e) => { opened++; e.preventDefault(); });
+  link.click();
+  assert.equal(opened, 0);
+  assert.equal(drawer.classList.contains("closing"), true);
+  await waitFor(hidden, 600);
+
+  /* tap outside, then a quick second tap on a card while the panel fades out:
+     the second tap belongs to the page and is not swallowed */
+  burger.click();
+  link.click();
+  assert.equal(drawer.classList.contains("closing"), true);
+  link.click();
+  assert.equal(opened, 1);
+
+  /* a category chip works during the fade too, and the menu still hides itself */
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  assert.equal(cards(w), 15);
+  assert.equal(new URL(w.location.href).searchParams.get("cat"), "bots");
+  await waitFor(hidden, 600);
+  assert.equal(drawer.classList.contains("closing"), false);
+  assert.equal(d.querySelector("#main").hasAttribute("inert"), false);
+
+  /* Esc during the fade is the page's Esc: it clears the search and does not
+     pull focus back to the menu button */
+  search(w, "yop");
+  burger.click();
+  burger.click();
+  assert.equal(drawer.classList.contains("closing"), true);
+  key("Escape");
+  assert.equal(d.querySelector("#q").value, "");
+  assert.equal(d.activeElement, d.querySelector("#q"));
+  assert.equal(new URL(w.location.href).searchParams.get("q"), null);
+  await waitFor(hidden, 600);
+
+  /* the menu button tapped while the panel slides out opens it again */
+  burger.click();
+  assert.equal(drawer.classList.contains("hidden"), false);
+  burger.click();
+  assert.equal(drawer.classList.contains("closing"), true);
+  burger.click();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(drawer.classList.contains("hidden"), false);
+  assert.equal(drawer.classList.contains("closing"), false);
+  assert.equal(burger.getAttribute("aria-expanded"), "true");
+  assert.equal(drawer.contains(d.activeElement), true);
+  /* it stays open: the cancelled close timer does not hide it behind the user */
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(drawer.classList.contains("hidden"), false);
+  dom.window.close();
+});
+
+test("the category counts follow the search and tick when they change", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const faDigits = (s) => Number(String(s).replace(/[۰-۹]/g, (x) => "۰۱۲۳۴۵۶۷۸۹".indexOf(x)));
+  const chipNum = (cat) => faDigits(d.querySelector(`#cats .cat[data-cat="${cat}"] em`).textContent);
+  const drawerNum = (cat) => faDigits(d.querySelector(`#drawer-cats button[data-cat="${cat}"] em`).textContent);
+  const chipCounts = () => [chipNum("all"), chipNum("sites"), chipNum("bots"), chipNum("alias")];
+
+  /* with no search the row shows the data counts */
+  assert.deepEqual(chipCounts(), [93, 78, 15, 6]);
+
+  /* a search narrows every chip to its matches, in the header row and in the menu */
+  search(w, "mail");
+  const total = cards(w);
+  assert.ok(total > 0 && total < 93);
+  assert.equal(chipNum("all"), total);
+  assert.equal(chipNum("sites") + chipNum("bots"), total);
+  assert.ok(chipNum("bots") > 0 && chipNum("bots") < 15);
+  assert.equal(drawerNum("all"), total);
+  assert.equal(drawerNum("bots"), chipNum("bots"));
+  /* the hero and footer totals still count the whole list */
+  assert.equal(d.querySelector("#ft-all").textContent, "۹۳");
+  /* only the number that changed flips, and the flip is off with reduced motion */
+  assert.equal(d.querySelector('#cats .cat[data-cat="all"] em').classList.contains("tick"), true);
+  assert.match(cssFile, /\.cat em\.tick,\.drawer-cats button em\.tick\{display:inline-block;animation:countTick \.3s var\(--ease\)\}/);
+  assert.match(cssFile, /@keyframes countTick\{/);
+  assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\n  \.cat em\.tick,\.drawer-cats button em\.tick\{animation:none\}/);
+
+  /* the number is the real size of that category under the active search */
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  assert.equal(cards(w), chipNum("bots"));
+
+  /* a search with no match shows zero everywhere, and clearing brings the plain counts back */
+  search(w, "zzzz");
+  assert.deepEqual(chipCounts(), [0, 0, 0, 0]);
+  search(w, "");
+  assert.deepEqual(chipCounts(), [93, 78, 15, 6]);
+
+  /* the same counts show in English, with Latin digits */
+  search(w, "mail");
+  const faCounts = chipCounts();
+  d.querySelector('.lang-btn[data-lang="en"]').click();
+  assert.deepEqual(
+    ["all", "sites", "bots", "alias"].map((c) => d.querySelector(`#cats .cat[data-cat="${c}"] em`).textContent),
+    faCounts.map(String)
+  );
+  dom.window.close();
+});
+
+test("the toast check mark draws itself in for a success", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const toastEl = d.querySelector("#toast");
+
+  /* a hint keeps the info icon and gets no draw animation */
+  search(w, "zzzz");
+  const q = d.querySelector("#q");
+  q.focus();
+  q.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  assert.equal(toastEl.classList.contains("info"), true);
+  assert.equal(d.querySelector("#toast-ic use").getAttribute("href"), "#i-info");
+
+  /* copying a card shows the check, without the info class, so it draws in */
+  search(w, "");
+  d.querySelector("#grid .card [data-copy]").click();
+  await waitFor(() => !toastEl.classList.contains("info"), 400);
+  await waitFor(() => d.querySelector("#toast-text").textContent.length > 0, 400);
+  assert.equal(d.querySelector("#toast-ic use").getAttribute("href"), "#i-check");
+  assert.equal(toastEl.classList.contains("show"), true);
+
+  /* the sprite path is measured for the dash draw, and the draw is off with reduced motion */
+  assert.match(htmlFile, /<symbol id="i-check" viewBox="0 0 24 24"><path pathLength="1"/);
+  assert.match(cssFile, /#toast-ic use\{stroke-dasharray:1;stroke-dashoffset:0\}/);
+  assert.match(cssFile, /\.toast\.show:not\(\.info\) #toast-ic use\{animation:toastCheck \.5s var\(--ease\) both\}/);
+  assert.match(cssFile, /@keyframes toastCheck\{0%\{stroke-dashoffset:1\}55%\{stroke-dashoffset:0\}100%\{stroke-dashoffset:0\}\}/);
+  assert.match(cssFile, /\.toast\.show:not\(\.info\) #toast-ic use\{animation:none\}/);
+  dom.window.close();
+});

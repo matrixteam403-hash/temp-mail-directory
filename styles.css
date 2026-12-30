@@ -594,7 +594,7 @@ html[dir="ltr"] .select{background-position:right 10px center}
    · smoother, richer motion (all turned off with reduced motion)
    · drawer open/close, card focus, toast and fab polish
    ============================================================ */
-.drawer.closing{animation:drawerOut .16s var(--ease) forwards}
+.drawer.closing{animation:drawerOut .16s var(--ease) forwards;pointer-events:none}
 @keyframes drawerOut{to{opacity:0;transform:translateY(-6px)}}
 
 /* cards: a slightly softer entrance, and a clear outline when focus is moved by code (random pick) */
@@ -839,3 +839,22 @@ html[dir="ltr"] .select{background-position:right 10px center}
 .drawer:not(.closing) .drawer-links a:nth-child(3){animation-delay:.18s}
 @keyframes drawerItemIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.drawer:not(.closing) .drawer-cats button,.drawer:not(.closing) .drawer-links a{animation:none}}
+
+/* ============================================================
+   Round 9 upgrade: the chip numbers follow the search and tick
+   when they change, and the toast check mark draws itself in
+   ============================================================ */
+/* a typed search narrows every category count; only number that changed flips,
+   so the new counts are noticed without the chip moving */
+.cat em.tick,.drawer-cats button em.tick{display:inline-block;animation:countTick .3s var(--ease)}
+@keyframes countTick{0%{transform:translateY(-7px) scale(.82);opacity:.15}60%{transform:translateY(1px) scale(1.05);opacity:1}100%{transform:none;opacity:1}}
+
+/* the success toast draws its check mark (pathLength=1 in the sprite) instead
+   of just showing it; the info icon stays still and unanimated */
+#toast-ic use{stroke-dasharray:1;stroke-dashoffset:0}
+.toast.show:not(.info) #toast-ic use{animation:toastCheck .5s var(--ease) both}
+@keyframes toastCheck{0%{stroke-dashoffset:1}55%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){
+  .cat em.tick,.drawer-cats button em.tick{animation:none}
+  .toast.show:not(.info) #toast-ic use{animation:none}
+}

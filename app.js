@@ -418,17 +418,24 @@
   }, true);
 
   /* ---------- render ---------- */
+  /* every typed word must match (AND): "guerrilla mail" finds guerrillamail.com,
+     and each word may match in the plain text or in the compact form ("drop mail" -> dropmail) */
+  const queryWords = () => state.q.split(" ").filter(Boolean);
+  const matchesWords = (it, words) => words.every((w) => {
+    /* a word made only of separators ("@", ".", "-") compacts to an empty
+       string, which every hayC includes: guard it, or such a query matches all */
+    const cw = compact(w);
+    return it.hay.includes(w) || (cw !== "" && it.hayC.includes(cw));
+  });
+  /* how many items each category holds for the current search; with no search
+     these are the plain data counts */
+  function catCounts(words) {
+    const n = (cat) => ITEMS.filter((it) => inCat(it, cat) && matchesWords(it, words)).length;
+    return { all: n("all"), sites: n("sites"), bots: n("bots"), alias: n("alias") };
+  }
   function visibleItems() {
-    /* every typed word must match (AND): "guerrilla mail" finds guerrillamail.com,
-       and each word may match in the plain text or in the compact form ("drop mail" -> dropmail) */
-    const words = state.q.split(" ").filter(Boolean);
-    let list = ITEMS.filter((it) => inCat(it, state.cat) &&
-      words.every((w) => {
-        /* a word made only of separators ("@", ".", "-") compacts to an empty
-           string, which every hayC includes: guard it, or such a query matches all */
-        const cw = compact(w);
-        return it.hay.includes(w) || (cw !== "" && it.hayC.includes(cw));
-      }));
+    const words = queryWords();
+    let list = ITEMS.filter((it) => inCat(it, state.cat) && matchesWords(it, words));
     /* sort with the page language, so digits and letters order the same way in both UI languages */
     if (state.sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name, lang));
     if (state.sort === "za") list = [...list].sort((a, b) => b.name.localeCompare(a.name, lang));
@@ -484,12 +491,10 @@
   }
 
   function renderCats() {
-    const counts = {
-      all: ITEMS.length,
-      sites: ITEMS.filter((i) => i.type === "site").length,
-      bots: ITEMS.filter((i) => i.type === "bot").length,
-      alias: ITEMS.filter((i) => i.alias).length
-    };
+    /* the hero and footer numbers always count the whole list; the chip numbers
+       count the matches for the current search (kept in step by updateCatCounts) */
+    const totals = catCounts([]);
+    const counts = catCounts(queryWords());
     /* rebuilding the chips drops keyboard focus: remember which one had it */
     const focusEl = document.activeElement;
     const focusCat = focusEl && focusEl.closest ? focusEl.closest("#cats .cat, #drawer-cats button") : null;
@@ -513,18 +518,35 @@
     /* the hero numbers count up once on first load, then set directly */
     if (!statsCounted) {
       statsCounted = true;
-      [["#chip-all", counts.all], ["#chip-sites", counts.sites], ["#chip-bots", counts.bots], ["#chip-alias", counts.alias]]
+      [["#chip-all", totals.all], ["#chip-sites", totals.sites], ["#chip-bots", totals.bots], ["#chip-alias", totals.alias]]
         .forEach(([sel, target]) => countUp($(sel), target));
     } else {
-      setText("#chip-all", nf(counts.all));
-      setText("#chip-sites", nf(counts.sites));
-      setText("#chip-bots", nf(counts.bots));
-      setText("#chip-alias", nf(counts.alias));
+      setText("#chip-all", nf(totals.all));
+      setText("#chip-sites", nf(totals.sites));
+      setText("#chip-bots", nf(totals.bots));
+      setText("#chip-alias", nf(totals.alias));
     }
-    setText("#ft-all", nf(counts.all));
-    setText("#ft-sites", nf(counts.sites));
-    setText("#ft-bots", nf(counts.bots));
-    setText("#ft-alias", nf(counts.alias));
+    setText("#ft-all", nf(totals.all));
+    setText("#ft-sites", nf(totals.sites));
+    setText("#ft-bots", nf(totals.bots));
+    setText("#ft-alias", nf(totals.alias));
+  }
+
+  /* keep the chip numbers in step with the search: a typed word narrows every
+     category count, so the row says how many matches each filter still holds.
+     Only a number that really changed gets the short tick (see styles.css). */
+  function updateCatCounts() {
+    const counts = catCounts(queryWords());
+    $$("#cats .cat, #drawer-cats button").forEach((b) => {
+      const em = b.querySelector("em");
+      if (!em) return;
+      const next = nf(counts[b.dataset.cat]);
+      if (em.textContent === next) return;
+      em.textContent = next;
+      em.classList.remove("tick");
+      void em.offsetWidth;
+      em.classList.add("tick");
+    });
   }
 
   let statsCounted = false;
@@ -649,6 +671,7 @@
       else if (document.activeElement === document.body) $("#q").focus({ preventScroll: true });
     }
     renderResbar(list.length);
+    updateCatCounts();
     $("#empty").classList.toggle("hidden", list.length !== 0);
     /* say why the list is empty: the search term, the category, both, or nothing */
     $("#empty-why").textContent = list.length ? "" : emptyWhy();
@@ -669,6 +692,8 @@
     const ic = $("#toast-ic use");
     if (ic) ic.setAttribute("href", kind === "info" ? "#i-info" : "#i-check");
     const tEl = $("#toast");
+    /* a success toast draws its check mark in; the info icon stays still */
+    tEl.classList.toggle("info", kind === "info");
     /* restart the pop even when a second message arrives before the first one fades */
     tEl.classList.remove("show");
     void tEl.offsetWidth;
@@ -880,9 +905,23 @@
     });
     drawerInertState = null;
   }
+  /* the panel counts as open only while it is shown and not sliding out: a menu
+     that is closing is already gone for the user, so its last frames must not
+     swallow taps, trap Tab, take focus back or answer Esc */
+  const drawerIsOpen = () => {
+    const drawer = $("#drawer");
+    return !drawer.classList.contains("hidden") && !drawer.classList.contains("closing");
+  };
   function setDrawer(open) {
     const drawer = $("#drawer");
     const burger = $("#burger");
+    /* the panel is already in the asked state (or already closing): do not
+       restart the close animation or cancel its timer */
+    if (open ? drawerIsOpen() : !drawerIsOpen()) {
+      burger.setAttribute("aria-expanded", String(drawerIsOpen()));
+      burger.setAttribute("aria-label", t(drawerIsOpen() ? "menu.close" : "menu.open"));
+      return;
+    }
     burger.setAttribute("aria-expanded", String(open));
     burger.setAttribute("aria-label", t(open ? "menu.close" : "menu.open"));
     clearTimeout(drawerTimer);
@@ -893,7 +932,7 @@
       /* move focus into the panel, so Tab starts inside it */
       const first = drawer.querySelector(FOCUSABLE);
       if (first) first.focus({ preventScroll: true });
-    } else if (!drawer.classList.contains("hidden")) {
+    } else {
       setDrawerBackgroundInert(false);
       /* focus inside the panel would fall to the body when it hides:
          return it to the burger now, with or without the animation */
@@ -951,7 +990,7 @@
     $$(".lang-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     /* only refresh the burger state here: setDrawer(true) would steal the
        focus from the language button back into the open drawer */
-    const drawerOpen = !$("#drawer").classList.contains("hidden");
+    const drawerOpen = drawerIsOpen();
     const burger = $("#burger");
     burger.setAttribute("aria-expanded", String(drawerOpen));
     burger.setAttribute("aria-label", t(drawerOpen ? "menu.close" : "menu.open"));
@@ -1006,7 +1045,7 @@
     /* focusing the search box closes the open menu: the panel is an overlay
        and would cover the results while the query is typed */
     $("#q").addEventListener("focus", () => {
-      if (!$("#drawer").classList.contains("hidden")) setDrawer(false);
+      if (drawerIsOpen()) setDrawer(false);
     });
     /* Enter on a focused card (from a search jump or a random pick) opens it,
        like its Open link; inner links and buttons keep their own Enter.
@@ -1070,7 +1109,7 @@
         e.preventDefault();
         /* with the drawer open, close it first, so a keyboard user is
            never stuck inside the menu when they ask for the search box */
-        if (!$("#drawer").classList.contains("hidden")) setDrawer(false);
+        if (drawerIsOpen()) setDrawer(false);
         $("#q").focus();
         $("#q").select();
       }
@@ -1079,11 +1118,11 @@
       if (e.code === "KeyR" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         /* close the drawer first, so R works from inside the menu too */
-        if (!$("#drawer").classList.contains("hidden")) setDrawer(false);
+        if (drawerIsOpen()) setDrawer(false);
         randomPick(false);
       }
       /* keep Tab inside the open drawer panel */
-      if (e.key === "Tab" && !$("#drawer").classList.contains("hidden")) {
+      if (e.key === "Tab" && drawerIsOpen()) {
         const items = $$(FOCUSABLE, $("#drawer")).filter((el) => el.offsetParent !== null);
         if (items.length) {
           const first = items[0], last = items[items.length - 1];
@@ -1095,7 +1134,7 @@
         }
       }
       if (e.key === "Escape") {
-        if (!$("#drawer").classList.contains("hidden")) {
+        if (drawerIsOpen()) {
           setDrawer(false);
           $("#burger").focus();
           return;
@@ -1122,7 +1161,7 @@
          already dropped the focus of the panel, so put it on the chosen link
          instead of leaving it on the body. */
       const hdLink = e.target.closest && e.target.closest("#hd .hd-in a[href]");
-      if (hdLink && !$("#drawer").classList.contains("hidden")) {
+      if (hdLink && drawerIsOpen()) {
         setDrawer(false);
         /* the logo link jumps to #top, and that hash navigation moves focus to
            the target, so put focus on the link right after the jump has run */
@@ -1264,7 +1303,8 @@
 
     /* burger drawer */
     $("#burger").addEventListener("click", () => {
-      setDrawer($("#drawer").classList.contains("hidden"));
+      /* a tap while the panel is still sliding out opens it again */
+      setDrawer(!drawerIsOpen());
     });
     /* a tap outside the open menu only closes it, as people expect on a phone.
        Catch the click before it reaches the page under the overlay: otherwise
@@ -1274,7 +1314,8 @@
        search box would jump focus back to the burger, and clicks inside the
        panel belong to it (the chip handler moves focus itself). */
     document.addEventListener("click", (e) => {
-      if ($("#drawer").classList.contains("hidden")) return;
+      /* a closing menu is already on its way out: the tap belongs to the page */
+      if (!drawerIsOpen()) return;
       const el = e.target && e.target.closest ? e.target : null;
       if (el && el.closest("#hd, #drawer")) return;
       e.preventDefault();
@@ -1302,7 +1343,7 @@
     /* above 900px the header shows the full nav and the burger is gone:
        an open drawer would float over the page, so close it */
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 900 && !$("#drawer").classList.contains("hidden")) {
+      if (window.innerWidth > 900 && drawerIsOpen()) {
         const inside = $("#drawer").contains(document.activeElement);
         setDrawer(false);
         /* above 900px the burger is display:none, so focusing it would put
