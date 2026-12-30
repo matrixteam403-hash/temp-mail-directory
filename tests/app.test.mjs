@@ -76,9 +76,9 @@ function search(window, text) {
 
 const cards = (window) => window.document.querySelectorAll("#grid .card").length;
 
-/* the directory counts, kept in one place: 146 sites (84 instant, 32
+/* the directory counts, kept in one place: 147 sites (85 instant, 32
    long-lived, 21 alias, 9 API) + 15 Telegram bots */
-const N = { all: 161, sites: 146, instant: 84, long: 32, alias: 21, api: 9, bots: 15 };
+const N = { all: 162, sites: 147, instant: 85, long: 32, alias: 21, api: 9, bots: 15 };
 const fa = (n) => Number(n).toLocaleString("fa-IR");
 
 test("renders all items and live counters from the data arrays", async () => {
