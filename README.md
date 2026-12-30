@@ -4,7 +4,7 @@
 
 # ✉️ TempMail Kit — Disposable Email Directory
 
-A fast, single-page, fully responsive directory of **97 temporary (disposable) email sites** and **15 Telegram bots**, with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
+A fast, single-page, fully responsive directory of **146 temporary (disposable) email sites** and **15 Telegram bots**, arranged in five sections (84 instant inboxes, 32 long-lived / custom addresses, 21 alias / forwarding services, 9 API & testing services, 15 Telegram bots), with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
 
 - Zero build step, zero framework, zero external CDN. It is plain HTML, CSS and JavaScript.
 - All counts come from the data arrays, so adding an entry updates every number.
@@ -23,7 +23,11 @@ A fast, single-page, fully responsive directory of **97 temporary (disposable) e
 - 🔍 **Instant search** in the header (press `/` or `Ctrl+K` to jump to it, `Esc` clears it), matching the name, the domain and the card label of each entry, with the matching text highlighted on the card name
 - ⌨️ **Keyboard card walk**: `Enter` or `↓` in the search box lands on the first result, and the arrow keys then step from card to card in the reading direction of the page (left and right swap in Persian or English), scrolling only when the new card is off screen or under the sticky header or toolbar. The card that takes focus gives a short step pulse, and `Home` / `End` jump to the first or last card
 - 🎯 **Results stay in view**: if you are far down a long list and type in the sticky search box or change a filter or sort, the toolbar and the top of the new results scroll back under the sticky header, so the filtered list is never left off screen
-- 🗂 **Category filters**: All, Sites, Bots, Aliases, plus **sorting** (default, A–Z, Z–A, popular first) with a ★ badge on well-known services. The number on each chip counts the matches of the current search in that category (the plain data counts when the search is empty), so the row shows where the matches are before you tap
+- 🧱 **Sections by category**: in the default order the list is split into five sections — **Instant inbox**, **Long-lived & custom address**, **Alias & forwarding**, **API & developer testing** and **Telegram bots** — each with a heading, a one-line description and its item count. Picking an A–Z, Z–A or popular sort turns the list into one flat list
+- 🏷 **Feature filters**: a second toolbar row toggles **API**, **Custom domain**, **Long-lived** and **Send & reply** (they combine with AND and with the category, show how many items each would leave, and are kept in the URL as `?f=api,domain`). Every card shows its feature tags
+- ⭐ **Top picks**: a row of eight hand-picked services (with a one-line reason in both languages) sits above the plain list; it hides as soon as you search, filter or sort. On phones it swipes sideways, edge to edge
+- 📊 **Compact stats bar** in the hero: total, instant, long-lived, alias, API and bot counts, each one a button that filters the list, plus the date of the last liveness check
+- 🗂 **Category filters**: All, Instant, Long-lived, Aliases, API & testing, Bots (`?cat=sites` still works for every website, from the footer or old links), plus **sorting** (by category, A–Z, Z–A, popular first) with a ★ badge on well-known services. The number on each chip counts the matches of the current search in that category (the plain data counts when the search is empty), so the row shows where the matches are before you tap
 - 📌 **Active chip stays in view**: choosing a category from the menu, the footer or a shared link scrolls the phone chip row to show the active chip; the chosen chip gives a short pop, and **Clear all** scrolls the row back to All
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
 - 🔗 **Copy link to this view**: whenever a search, category or sort is active, the results bar shows a **Copy link** button that copies the current address (`?q=`, `?cat=`, `?sort=` and `?lang=` included) and flashes a check, so a filtered list can be shared as a deep link without editing the address bar
@@ -31,7 +35,7 @@ A fast, single-page, fully responsive directory of **97 temporary (disposable) e
 - 🎲 **Random pick** with a highlight, smooth scrolling, focus that moves to the picked card and a short dice roll on the random buttons
 - 🖼 **Real site logos** (favicons) with a letter fallback
 - 🌐 **Persian (RTL) and English (LTR)** interface, with your choice remembered and `?lang=en` support
-- 🔢 **Live counters** for sites, bots, aliases and the total, filled from the data arrays (no hard-coded zeros); the hero numbers count up once on first load
+- 🔢 **Live counters** for every category and the total, filled from the data arrays (no hard-coded zeros); the hero numbers count up once on first load
 - 🟡 **Amber security note**, 3-step intro cards and a gradient hero with tilted icon cards, a Matrix Team eyebrow chip and live stats
 - 🧭 **Sticky header and toolbar**: the header (with the search box) stays at the top on every screen, and the desktop toolbar keeps the filters, sort, copy-all and random buttons in reach while you scroll the list. On phones the menu opens as an overlay layer below the header, so the page does not jump when it opens or closes. A tap on the page outside the open menu only closes the menu and does not run the card or button under the finger, and focusing the search box closes the menu too, so the panel never covers the new results. The header stays live while the menu is open: the menu button closes it and turns into a close X, the search box and language switch keep working, and choosing the logo closes the menu before the page jumps to the top (focus stays on the logo)
 - ✨ **Polished cards**: hover/focus lift and glow, a top light line, a pulsing highlight for random picks and tabular numbers
@@ -49,7 +53,7 @@ A fast, single-page, fully responsive directory of **97 temporary (disposable) e
 |---|---|
 | `index.html` | Main page |
 | `styles.css` | All styles (design, responsive layout, LTR/RTL) |
-| `app.js` | Data (97 sites + 15 bots), translations, search, copy and random pick |
+| `app.js` | Data (146 sites + 15 bots, with each site's group and features in `META`), translations, search, filters, sections, copy and random pick |
 | `package.json`, `package-lock.json` | Dev-only test and check scripts — the live site does not need them |
 | `tests/app.test.mjs` | DOM tests for counts, search, filters, shared links and copy feedback (jsdom) |
 | `scripts/check.mjs` | Static build check: JS syntax, local assets, manifest icons and CSS braces |
@@ -79,7 +83,7 @@ A fast, single-page, fully responsive directory of **97 temporary (disposable) e
 
 ### ✏️ Adding an entry
 
-Add the domain to the `SITES` array in `app.js`, or add a bot username (without `@`) to `BOTS`. To mark a site as alias/forwarding, add it to the `ALIAS` set. Counts, filters and search update automatically.
+Add the domain to the `SITES` array in `app.js`, or add a bot username (without `@`) to `BOTS`. Give the site a line in `META` as `"group|features"`: the group is `instant`, `long`, `alias` or `api`, and the features are any of `api`, `domain`, `life`, `reply` (for example `"mail.tm": "long|api,life"`). An alias / forwarding service also goes in the `ALIAS` set (the tests check that the two agree). Counts, sections, filters and search update automatically; then update the counts in `N` at the top of `tests/app.test.mjs` and the static numbers in `index.html` and `manifest.webmanifest`.
 
 ### 🌍 Adding or changing a language
 
@@ -103,13 +107,13 @@ npm test        # runs tests/app.test.mjs (Node test runner + jsdom)
 npm run build   # runs scripts/check.mjs (static checks, no bundle)
 ```
 
-- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts, search normalization, separator-only queries, category filters, shared links, a saved English choice in the URL, Back/Forward language restore, Enter on a focused card, the category chip pop, repeated copy restore, Esc clearing the search from anywhere, the sticky-safe root overflow rule, the stray-space blur cleanup without a redraw, bringing the new results back into view when a search runs deep in the list, the mobile menu overlay rule, a tap outside the open menu (it only closes the menu and runs nothing under the finger), arrow-key card stepping with its step pulse, Home and End card jumps, the menu button and the search box staying live while the menu is open with the close X on the button, the header logo closing the open menu with focus kept on the logo, the Copy link button in the results bar (the copied URL and its flash), the staggered menu item entrance, the tap right after the menu starts closing (it reaches the page, and the menu button reopens a closing menu), the category counts following the search with their tick, the check mark drawn on a success toast, the dice roll and the copy feedback.
+- `npm test` loads `index.html` and `app.js` in jsdom and checks the item counts (kept in one `N` object), the five category sections and their counts, the feature filters (AND, URL `?f=`, clearing from the results bar and from a shared link), the top picks row, the stats bar buttons, data integrity (no duplicate hosts, every site in a known group, `ALIAS` matching the alias group, static counts in `index.html` and the manifest), search normalization, separator-only queries, category filters, shared links, a saved English choice in the URL, Back/Forward language restore, Enter on a focused card, the category chip pop, repeated copy restore, Esc clearing the search from anywhere, the sticky-safe root overflow rule, the stray-space blur cleanup without a redraw, bringing the new results back into view when a search runs deep in the list, the mobile menu overlay rule, a tap outside the open menu (it only closes the menu and runs nothing under the finger), arrow-key card stepping with its step pulse, Home and End card jumps, the menu button and the search box staying live while the menu is open with the close X on the button, the header logo closing the open menu with focus kept on the logo, the Copy link button in the results bar (the copied URL and its flash), the staggered menu item entrance, the tap right after the menu starts closing (it reaches the page, and the menu button reopens a closing menu), the category counts following the search with their tick, the check mark drawn on a success toast, the dice roll and the copy feedback.
 - `npm run build` checks the `app.js` syntax, local asset links in `index.html` and `404.html`, the manifest icons, CSS brace balance and local `url()` files. It is a check, not a bundler: the site still deploys straight from the repository root.
 - A GitHub Pages deploy only needs the committed static files. `node_modules/`, `.npm/` and build output are ignored.
 
 ### 📐 Layout checks
 
-The page is checked in a real browser at **360px, 390px and 1440px** widths, in Persian (RTL) and English (LTR). At each width the document scroll width stays inside the viewport, so the page has no horizontal overflow. The header stays stuck to the top at every width, the desktop toolbar stays stuck under it while the list scrolls, and category chips scroll inside their own row on phones (the toolbar turns static on small screens). The root clips wide content with `overflow-x: clip` (with a `hidden` fallback for older browsers), so the sticky header and toolbar are not broken by a scroll container on `body`. The mobile menu is an overlay below the sticky header (absolutely positioned inside it), so opening it does not change the page height, and choosing a category or Gallery from the menu lands on the gallery heading at the same scroll position as the footer link. When the list changes while you are scrolled past it (for example typing in the sticky search box at the end of a long list), the toolbar and the top of the new results come back under the sticky header; the next tick starts the scroll, after the keystroke's own caret handling, so it is not cancelled. A language switch and Back/Forward keep the scroll position.
+The page is checked in headless Chromium at **320, 375, 768, 1024, 1280 and 1440px** widths (with screenshots at 375 and 1280), in Persian (RTL) and English (LTR). At each width the document scroll width stays inside the viewport, so the page has no horizontal overflow. The header stays stuck to the top at every width, the desktop toolbar stays stuck under it while the list scrolls, and category chips scroll inside their own row on phones (the toolbar turns static on small screens). The root clips wide content with `overflow-x: clip` (with a `hidden` fallback for older browsers), so the sticky header and toolbar are not broken by a scroll container on `body`. The mobile menu is an overlay below the sticky header (absolutely positioned inside it), so opening it does not change the page height, and choosing a category or Gallery from the menu lands on the gallery heading at the same scroll position as the footer link. When the list changes while you are scrolled past it (for example typing in the sticky search box at the end of a long list), the toolbar and the top of the new results come back under the sticky header; the next tick starts the scroll, after the keystroke's own caret handling, so it is not cancelled. A language switch and Back/Forward keep the scroll position.
 
 ### 🤝 Contributing
 
@@ -136,7 +140,7 @@ The page is checked in a real browser at **360px, 390px and 1440px** widths, in 
 | `Home` / `End` | On a focused card, jump to the first or last card |
 | Arrow keys | On a focused card, move to the next or previous card; left and right follow the page direction |
 
-The search, category, sort and language are kept in the URL (`?q=`, `?cat=`, `?sort=`, `?lang=`), so a link opens the same view and Back returns the earlier one, language included.
+The search, category, features, sort and language are kept in the URL (`?q=`, `?cat=`, `?f=`, `?sort=`, `?lang=`), so a link opens the same view and Back returns the earlier one, language included.
 
 Toast messages use a check icon for a success (copied, picked) and an info icon for a hint or a failure (nothing to copy, clipboard blocked).
 
@@ -177,13 +181,17 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## فارسی
 
-یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۹۷ سایت ایمیل موقت** و **۱۵ ربات تلگرامی**، با طراحی ذغالی تیره به سبک **Matrix Team**: فونت محلی وزیرمتن، هیرو گرادیانی با کارت‌های کج آیکون، باکس هشدار کهربایی، هدر چسبان با جستجو، چیپ دسته‌بندی و کارت‌های tile لوگو.
+یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۱۴۶ سایت ایمیل موقت** و **۱۵ ربات تلگرامی** در پنج بخش (۸۴ صندوق فوری، ۳۲ آدرس ماندگار/نام دلخواه، ۲۱ سرویس مستعار/فوروارد، ۹ سرویس API و تست، ۱۵ ربات تلگرام)، با طراحی ذغالی تیره به سبک **Matrix Team**: فونت محلی وزیرمتن، هیرو گرادیانی با کارت‌های کج آیکون، باکس هشدار کهربایی، هدر چسبان با جستجو، چیپ دسته‌بندی و کارت‌های tile لوگو.
 
 ## ✨ امکانات
 
 - 🔍 **جستجوی فوری** در هدر (با کلید میان‌بر `/` یا `Ctrl+K`، و پاک کردن با `Esc`) روی نام، دامنه و برچسب هر مورد، با هایلایت عبارت روی نام کارت
 - ⌨️ **حرکت با کیبورد بین کارت‌ها**: `Enter` یا `↓` در جعبه‌ی جستجو روی اولین نتیجه می‌نشیند و بعد کلیدهای جهت در جهت خواندن صفحه از کارتی به کارت دیگر می‌روند (چپ و راست در فارسی و انگلیسی جابه‌جا می‌شوند)؛ صفحه فقط وقتی اسکرول می‌شود که کارت تازه بیرون از صفحه یا پشت هدر یا نوار ابزار باشد. کارتی که فوکوس می‌گیرد یک پالس کوتاه حرکت می‌زند و `Home` و `End` به اولین یا آخرین کارت می‌پرند
-- 🗂 **چیپ دسته‌بندی**: همه / سایت‌ها / ربات‌ها / ایمیل مستعار + **مرتب‌سازی** (پیش‌فرض، A–Z، Z–A، محبوب‌ترین‌ها اول) با نشان ★ روی سرویس‌های پرکاربرد — عدد هر چیپ تعداد نتیجه‌های جستجوی فعلی در همان دسته را می‌گوید (بدون جستجو همان شمارش کل داده‌هاست)، پس پیش از انتخاب می‌بینید نتیجه‌ها کجا هستند
+- 🧱 **بخش‌بندی بر اساس دسته**: در ترتیب پیش‌فرض فهرست به پنج بخش تقسیم می‌شود — **صندوق فوری**، **آدرس ماندگار و نام دلخواه**، **مستعار و فوروارد**، **API و تست توسعه‌دهنده** و **ربات‌های تلگرام** — هر بخش با عنوان، توضیح یک‌خطی و تعداد موارد. با مرتب‌سازی A–Z، Z–A یا محبوب‌ترین‌ها فهرست یکپارچه می‌شود
+- 🏷 **فیلتر امکانات**: ردیف دوم نوار ابزار **API**، **دامنه‌ی شخصی**، **ماندگار** و **ارسال و پاسخ** را روشن/خاموش می‌کند (با هم و با دسته به‌صورت «و» ترکیب می‌شوند، تعداد نتیجه‌ی هر کدام را نشان می‌دهند و در آدرس به شکل `?f=api,domain` می‌مانند). هر کارت برچسب امکاناتش را نشان می‌دهد
+- ⭐ **پیشنهادهای برتر**: ردیفی از هشت سرویس منتخب (با دلیل یک‌خطی به دو زبان) بالای فهرست ساده؛ با جستجو، فیلتر یا مرتب‌سازی پنهان می‌شود و در موبایل لبه‌به‌لبه کشیده می‌شود
+- 📊 **نوار آمار فشرده** در هیرو: مجموع، فوری، ماندگار، مستعار، API و ربات‌ها؛ هر عدد دکمه‌ای است که فهرست را فیلتر می‌کند، همراه با تاریخ آخرین بررسی زنده‌بودن
+- 🗂 **چیپ دسته‌بندی**: همه / صندوق فوری / آدرس ماندگار / ایمیل مستعار / API و تست / ربات‌ها (`?cat=sites` برای همه‌ی سایت‌ها از فوتر و لینک‌های قدیمی هنوز کار می‌کند) + **مرتب‌سازی** (بر اساس دسته، A–Z، Z–A، محبوب‌ترین‌ها اول) با نشان ★ روی سرویس‌های پرکاربرد — عدد هر چیپ تعداد نتیجه‌های جستجوی فعلی در همان دسته را می‌گوید (بدون جستجو همان شمارش کل داده‌هاست)، پس پیش از انتخاب می‌بینید نتیجه‌ها کجا هستند
 - 📌 **چیپ فعال در دید می‌ماند**: انتخاب دسته از منو، فوتر یا لینک اشتراکی، ردیف چیپ‌ها را در موبایل اسکرول می‌کند تا چیپ فعال دیده شود؛ چیپ انتخاب‌شده یک پاپ کوتاه می‌زند و «پاک کردن همه» ردیف را به «همه» برمی‌گرداند
 - 🎯 **نتیجه‌ها در دید می‌مانند**: اگر پایین یک فهرست طولانی هستید و در جعبه‌ی جستجوی چسبان تایپ کنید یا فیلتر یا مرتب‌سازی را عوض کنید، نوار ابزار و بالای نتیجه‌های تازه زیر هدر چسبان برمی‌گردند تا فهرست فیلتر‌شده بیرون از صفحه جا نماند
 - 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلتر‌شده)
@@ -199,7 +207,7 @@ MIT. See [`LICENSE`](LICENSE).
 - 🎨 ظاهر تازه‌تر: بالا آمدن نرم و گلو‌ی کارت‌ها هنگام هاور، نور بالای کارت‌ها، هدر چسبان در همه‌ی اندازه‌ها و نوار ابزار چسبان در دسکتاپ (فیلترها، مرتب‌سازی، کپی همه و تصادفی هنگام اسکرول در دسترس می‌مانند)، منوی موبایل به‌صورت لایه‌ی روی صفحه زیر هدر (صفحه با باز و بسته شدن آن بالا و پایین نمی‌پرد؛ لمس بیرون منوی باز فقط آن را می‌بندد و کارت یا دکمه‌ی زیر انگشت را اجرا نمی‌کند؛ فوکوس روی جعبه‌ی جستجو هم منو را می‌بندد تا پنل روی نتیجه‌های تازه نماند؛ هدر هنگام باز بودن منو زنده می‌ماند: دکمه‌ی منو آن را می‌بندد و به X تبدیل می‌شود، جعبه‌ی جستجو و سوییچ زبان کار می‌کنند و انتخاب لوگو منوی باز را پیش از رفتن صفحه به بالا می‌بندد (فوکوس روی لوگو می‌ماند))، چیپ «MATRIX TEAM» در هیرو و ریتم یکدست بخش‌ها
 - 🔤 فونت **وزیرمتن محلی** در دو زیرمجموعه‌ی سبک‌تر (خط فارسی + لاتین، با لایسنس OFL) — بدون CDN خارجی
 - 🌐 **زبان**: فارسی (RTL) و انگلیسی (LTR)؛ با دکمه‌ی **FA / EN** در هدر عوض می‌شود (انتخاب شما ذخیره می‌شود، و `?lang=en` هم مستقیم انگلیسی را باز می‌کند)
-- 🔢 شمارنده‌ها (سایت‌ها، ربات‌ها، مستعار و مجموع) در هیرو و فوتر از داده‌های زنده پر می‌شوند؛ عددهای هیرو فقط در بارگذاری اول شمارش می‌شوند
+- 🔢 شمارنده‌ها (همه‌ی دسته‌ها و مجموع) در هیرو و فوتر از داده‌های زنده پر می‌شوند؛ عددهای هیرو فقط در بارگذاری اول شمارش می‌شوند
 - 📦 PWA-ready: `manifest.webmanifest` + آیکون‌های PNG/SVG + تصویر OG
 - 🔎 **سئو**: آدرس canonical، تگ‌های Open Graph و Twitter، داده‌ی ساخت‌یافته‌ی `WebSite` با اکشن جستجو، و عنوان و توضیح دوزبانه
 - 🎞 **انیمیشن نرم**: شنا کردن کارت‌های هیرو، چرخش آهسته‌ی مدارها، ورود کارت‌ها، باز و بسته شدن دراور با ورود پلکانی گزینه‌های منوی موبایل، ظاهر شدن توست همراه با کشیده شدن تیک روی توست موفقیت، پرش کوتاه عدد چیپی که با جستجو عوض می‌شود، پالس حرکت روی کارت فوکوس‌شده، تبدیل دکمه‌ی منو به X و چرخش تاس پیشنهاد تصادفی — همه با `prefers-reduced-motion` خاموش می‌شوند
@@ -212,7 +220,7 @@ MIT. See [`LICENSE`](LICENSE).
 |---|---|
 | `index.html` | صفحه‌ی اصلی |
 | `styles.css` | تمام استایل‌ها (طراحی + ریسپانسیو) |
-| `app.js` | داده‌ها (۹۷ سایت + ۱۵ ربات)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/کپی/تصادفی |
+| `app.js` | داده‌ها (۱۴۶ سایت + ۱۵ ربات، با دسته و امکانات هر سایت در `META`)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/فیلتر/بخش‌ها/کپی/تصادفی |
 | `package.json` و `package-lock.json` | اسکریپت‌های تست و بررسی فقط برای توسعه — سایت زنده به آن‌ها نیاز ندارد |
 | `tests/app.test.mjs` | تست‌های DOM برای شمارنده‌ها، جستجو، فیلترها، لینک‌های اشتراکی و بازخورد کپی (با jsdom) |
 | `scripts/check.mjs` | بررسی ثابت بیلد: سینتکس JS، فایل‌های محلی، آیکون‌های مانیفست و آکولادهای CSS |
@@ -246,7 +254,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## ✏️ افزودن مورد جدید
 
-در فایل `app.js` آدرس را به آرایه‌ی `SITES` (یا نام ربات را بدون `@` به `BOTS`) اضافه کنید. برای نشان‌دار کردن یک سایت به‌عنوان مستعار/فوروارد، آن را به مجموعه‌ی `ALIAS` اضافه کنید. شمارنده‌ها، فیلترها و جستجو خودکار به‌روز می‌شوند.
+در فایل `app.js` آدرس را به آرایه‌ی `SITES` (یا نام ربات را بدون `@` به `BOTS`) اضافه کنید و برای سایت یک خط در `META` به شکل `"group|features"` بنویسید: گروه یکی از `instant`، `long`، `alias` یا `api` است و امکانات هر کدام از `api`، `domain`، `life` و `reply` (مثلاً `"mail.tm": "long|api,life"`). سرویس مستعار/فوروارد را به مجموعه‌ی `ALIAS` هم اضافه کنید (تست‌ها یکی بودن این دو را بررسی می‌کنند). شمارنده‌ها، بخش‌ها، فیلترها و جستجو خودکار به‌روز می‌شوند؛ بعد شمارش‌های `N` در بالای `tests/app.test.mjs` و عددهای ثابت `index.html` و `manifest.webmanifest` را به‌روز کنید.
 
 ## 🌍 تغییر یا افزودن زبان
 
@@ -270,13 +278,13 @@ npm test        # اجرای tests/app.test.mjs (تست‌رانر Node + jsdom)
 npm run build   # اجرای scripts/check.mjs (بررسی ثابت، بدون باندل)
 ```
 
-- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی، ثبت انتخاب انگلیسی ذخیره‌شده در URL، برگشت زبان با دکمه‌های جلو/عقب، باز شدن کارت با `Enter`، پاپ چیپ دسته، بازگردانی آیکون پس از کپی دوباره، پاک کردن جستجو با Esc از هر جای صفحه، قاعده‌ی سرریز افقی که هدر چسبان را سالم نگه می‌دارد، تمیز شدن فاصله‌های اضافی هنگام ترک جستجو بدون بازسازی فهرست، بازگرداندن نتیجه‌های تازه به دید وقتی جستجو پایین فهرست انجام می‌شود، قاعده‌ی لایه‌بودن منوی موبایل، لمس بیرون منوی باز (فقط منو بسته می‌شود و چیزی زیر انگشت اجرا نمی‌شود)، حرکت با کلیدهای جهت بین کارت‌ها همراه پالس حرکت، پرش با Home و End، زنده ماندن دکمه‌ی منو و جعبه‌ی جستجو هنگام باز بودن منو همراه X روی دکمه، بسته شدن منوی باز با لوگوی هدر و ماندن فوکوس روی لوگو، دکمه‌ی کپی لینک نوار نتایج (آدرس کپی‌شده و تیک آن)، ورود پلکانی گزینه‌های منو، لمس بعد از شروع بسته شدن منو (که به صفحه می‌رسد و دکمه‌ی منو منوی در حال بسته شدن را دوباره باز می‌کند)، عدد چیپ‌های دسته با جستجو و پرش آن، کشیده شدن تیک روی توست موفقیت، چرخش تاس پیشنهاد تصادفی و بازخورد کپی را بررسی می‌کند.
+- `npm test` فایل‌های `index.html` و `app.js` را در jsdom بارگذاری می‌کند و بخش‌های پنج‌گانه و شمارش‌شان، فیلتر امکانات (ترکیب «و»، پارامتر `?f=`، پاک کردن از نوار نتایج و لینک اشتراکی)، ردیف پیشنهادهای برتر، دکمه‌های نوار آمار و سلامت داده‌ها (نبود دامنه‌ی تکراری، دسته‌ی معتبر برای هر سایت، یکی بودن `ALIAS` با دسته‌ی مستعار و عددهای ثابت `index.html` و manifest) را هم بررسی می‌کند؛ همچنین شمارنده‌ها، نرمال‌سازی جستجو، جستجوی فقط با علامت‌ها، فیلتر دسته‌بندی، لینک‌های اشتراکی، ثبت انتخاب انگلیسی ذخیره‌شده در URL، برگشت زبان با دکمه‌های جلو/عقب، باز شدن کارت با `Enter`، پاپ چیپ دسته، بازگردانی آیکون پس از کپی دوباره، پاک کردن جستجو با Esc از هر جای صفحه، قاعده‌ی سرریز افقی که هدر چسبان را سالم نگه می‌دارد، تمیز شدن فاصله‌های اضافی هنگام ترک جستجو بدون بازسازی فهرست، بازگرداندن نتیجه‌های تازه به دید وقتی جستجو پایین فهرست انجام می‌شود، قاعده‌ی لایه‌بودن منوی موبایل، لمس بیرون منوی باز (فقط منو بسته می‌شود و چیزی زیر انگشت اجرا نمی‌شود)، حرکت با کلیدهای جهت بین کارت‌ها همراه پالس حرکت، پرش با Home و End، زنده ماندن دکمه‌ی منو و جعبه‌ی جستجو هنگام باز بودن منو همراه X روی دکمه، بسته شدن منوی باز با لوگوی هدر و ماندن فوکوس روی لوگو، دکمه‌ی کپی لینک نوار نتایج (آدرس کپی‌شده و تیک آن)، ورود پلکانی گزینه‌های منو، لمس بعد از شروع بسته شدن منو (که به صفحه می‌رسد و دکمه‌ی منو منوی در حال بسته شدن را دوباره باز می‌کند)، عدد چیپ‌های دسته با جستجو و پرش آن، کشیده شدن تیک روی توست موفقیت، چرخش تاس پیشنهاد تصادفی و بازخورد کپی را بررسی می‌کند.
 - `npm run build` سینتکس `app.js`، پیوندهای فایل‌های محلی در `index.html` و `404.html`، آیکون‌های مانیفست، توازن آکولادهای CSS و فایل‌های `url()` محلی را بررسی می‌کند. این یک بررسی است، نه باندلر: سایت همچنان مستقیم از ریشه‌ی مخزن منتشر می‌شود.
 - انتشار روی GitHub Pages فقط به فایل‌های ثابت مخزن نیاز دارد. پوشه‌های `node_modules/`، `.npm/` و خروجی بیلد نادیده گرفته می‌شوند.
 
 ## 📐 بررسی چیدمان
 
-صفحه در یک مرورگر واقعی در عرض‌های **۳۶۰، ۳۹۰ و ۱۴۴۰ پیکسل** و در هر دو زبان فارسی (RTL) و انگلیسی (LTR) بررسی می‌شود. در هر عرض، عرض اسکرول سند داخل صفحه‌ی نمایش می‌ماند و سرریز افقی وجود ندارد. هدر در همه‌ی عرض‌ها بالای صفحه می‌ماند، نوار ابزار دسکتاپ زیر آن هنگام اسکرول فهرست چسبان می‌ماند و چیپ‌های دسته‌بندی در موبایل داخل ردیف خودشان اسکرول می‌شوند (نوار ابزار در صفحه‌های کوچک ثابت نمی‌ماند). ریشه‌ی صفحه محتوای عریض را با `overflow-x: clip` (و `hidden` به‌عنوان جایگزین برای مرورگرهای قدیمی‌تر) می‌بُرد، تا هدر و نوار ابزار چسبان با اسکرول‌کانتینر شدن `body` از کار نیفتند. منوی موبایل یک لایه‌ی مطلق زیر هدر چسبان است، پس باز کردنش ارتفاع صفحه را عوض نمی‌کند و انتخاب دسته یا گالری از آن دقیقاً همان‌جای لینک فوتر می‌نشیند. اگر فهرست عوض شود و بالای آن بالاتر از هدر چسبان پنهان باشد (مثلاً تایپ در جعبه‌ی جستجو در انتهای یک فهرست طولانی)، نوار ابزار و بالای نتیجه‌های تازه زیر هدر برمی‌گردند؛ اسکرول در تیک بعدی شروع می‌شود تا با جابه‌جایی مکان‌نما لغو نشود. تغییر زبان و دکمه‌های جلو و عقب جای اسکرول را نگه می‌دارند.
+صفحه در Chromium بدون رابط در عرض‌های **۳۲۰، ۳۷۵، ۷۶۸، ۱۰۲۴، ۱۲۸۰ و ۱۴۴۰ پیکسل** (با اسکرین‌شات در ۳۷۵ و ۱۲۸۰) و در هر دو زبان فارسی (RTL) و انگلیسی (LTR) بررسی می‌شود. در هر عرض، عرض اسکرول سند داخل صفحه‌ی نمایش می‌ماند و سرریز افقی وجود ندارد. هدر در همه‌ی عرض‌ها بالای صفحه می‌ماند، نوار ابزار دسکتاپ زیر آن هنگام اسکرول فهرست چسبان می‌ماند و چیپ‌های دسته‌بندی در موبایل داخل ردیف خودشان اسکرول می‌شوند (نوار ابزار در صفحه‌های کوچک ثابت نمی‌ماند). ریشه‌ی صفحه محتوای عریض را با `overflow-x: clip` (و `hidden` به‌عنوان جایگزین برای مرورگرهای قدیمی‌تر) می‌بُرد، تا هدر و نوار ابزار چسبان با اسکرول‌کانتینر شدن `body` از کار نیفتند. منوی موبایل یک لایه‌ی مطلق زیر هدر چسبان است، پس باز کردنش ارتفاع صفحه را عوض نمی‌کند و انتخاب دسته یا گالری از آن دقیقاً همان‌جای لینک فوتر می‌نشیند. اگر فهرست عوض شود و بالای آن بالاتر از هدر چسبان پنهان باشد (مثلاً تایپ در جعبه‌ی جستجو در انتهای یک فهرست طولانی)، نوار ابزار و بالای نتیجه‌های تازه زیر هدر برمی‌گردند؛ اسکرول در تیک بعدی شروع می‌شود تا با جابه‌جایی مکان‌نما لغو نشود. تغییر زبان و دکمه‌های جلو و عقب جای اسکرول را نگه می‌دارند.
 
 ## 🤝 مشارکت
 
