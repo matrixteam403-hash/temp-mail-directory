@@ -28,7 +28,8 @@
     "tmpkit.com", "tempmailportal.com", "tempinbox.dev", "1secmail.cc", "temppostal.com",
     "etempmail.com", "mytemp-mail.com", "tempmail.ninja",
     "eyepaste.com", "haribu.net", "spamdecoy.net", "throwaway.io", "inboxkitten.com",
-    "mailsac.com", "mailinator.com"
+    "mailsac.com", "mailinator.com",
+    "tempmail.lol", "moakt.com", "fakeinbox.com", "addy.io"
   ];
 
   const BOTS = [
@@ -40,7 +41,7 @@
   /* services that also forward to a real inbox (alias / forwarding) */
   const ALIAS = new Set([
     "simplelogin.io", "33mail.com", "burnermail.io",
-    "spamgourmet.com", "atomicmail.io",
+    "spamgourmet.com", "atomicmail.io", "addy.io",
     "adguard.com/en/adguard-temp-mail/overview.html"
   ]);
 

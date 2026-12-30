@@ -79,11 +79,11 @@ const cards = (window) => window.document.querySelectorAll("#grid .card").length
 test("renders all items and live counters from the data arrays", async () => {
   const dom = await loadApp();
   const d = dom.window.document;
-  assert.equal(cards(dom.window), 93);
-  assert.equal(d.querySelector("#ft-all").textContent, "۹۳");
-  assert.equal(d.querySelector("#ft-sites").textContent, "۷۸");
+  assert.equal(cards(dom.window), 97);
+  assert.equal(d.querySelector("#ft-all").textContent, "۹۷");
+  assert.equal(d.querySelector("#ft-sites").textContent, "۸۲");
   assert.equal(d.querySelector("#ft-bots").textContent, "۱۵");
-  assert.equal(d.querySelector("#ft-alias").textContent, "۶");
+  assert.equal(d.querySelector("#ft-alias").textContent, "۷");
   for (const el of d.querySelectorAll(".hero-stats .stat b")) {
     assert.match(el.textContent, /[۰-۹]+/);
   }
@@ -95,14 +95,14 @@ test("separator-only search words do not match every card", async () => {
   const dom = await loadApp();
   const w = dom.window;
 
-  /* "@" appears on bot cards only: it must return the 15 bots, not all 93 items */
+  /* "@" appears on bot cards only: it must return the 15 bots, not all 97 items */
   search(w, "@");
   assert.equal(cards(w), 15);
 
   /* "-" must only match names that really contain a hyphen */
   search(w, "-");
   const dashed = cards(w);
-  assert.ok(dashed > 0 && dashed < 93, `expected a subset, got ${dashed}`);
+  assert.ok(dashed > 0 && dashed < 97, `expected a subset, got ${dashed}`);
 
   /* ordinary multi-word and single-word search still work */
   search(w, "drop mail");
@@ -122,11 +122,11 @@ test("category filters use the data counts", async () => {
   const dom = await loadApp();
   const w = dom.window;
   w.document.querySelector('#cats .cat[data-cat="alias"]').click();
-  assert.equal(cards(w), 6);
+  assert.equal(cards(w), 7);
   w.document.querySelector('#cats .cat[data-cat="bots"]').click();
   assert.equal(cards(w), 15);
   w.document.querySelector('#cats .cat[data-cat="sites"]').click();
-  assert.equal(cards(w), 78);
+  assert.equal(cards(w), 82);
   dom.window.close();
 });
 
@@ -191,8 +191,8 @@ test("an English shared link keeps its language, search and direction", async ()
   assert.equal(d.documentElement.lang, "en");
   assert.equal(d.documentElement.dir, "ltr");
   assert.equal(d.querySelector("#q").value, "mail");
-  assert.match(d.title, /78 disposable email sites & 15 Telegram bots/);
-  assert.ok(cards(w) > 0 && cards(w) < 93);
+  assert.match(d.title, /82 disposable email sites & 15 Telegram bots/);
+  assert.ok(cards(w) > 0 && cards(w) < 97);
   assert.equal(d.querySelector("#copy-all span").textContent, "Copy all");
   dom.window.close();
 });
@@ -367,7 +367,7 @@ test("a saved English choice is written to the URL and kept on filter and Back",
   w.dispatchEvent(new w.PopStateEvent("popstate"));
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(d.documentElement.lang, "en");
-  assert.equal(cards(w), 93);
+  assert.equal(cards(w), 97);
   dom.window.close();
 });
 
@@ -382,7 +382,7 @@ test("a category change pops the active chip and Clear all pops All", async () =
   assert.equal(on.classList.contains("pop"), true);
   /* Clear all in the results bar returns to the full list and the All chip */
   d.querySelector('#resbar [data-clear="all"]').click();
-  assert.equal(cards(w), 93);
+  assert.equal(cards(w), 97);
   assert.equal(d.querySelector("#q").value, "");
   const all = d.querySelector("#cats .cat.on");
   assert.equal(all.dataset.cat, "all");
@@ -401,7 +401,7 @@ test("Esc clears an active search from anywhere outside another field", async ()
   card.focus();
   card.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   assert.equal(d.querySelector("#q").value, "");
-  assert.equal(cards(w), 93);
+  assert.equal(cards(w), 97);
   assert.equal(d.activeElement, d.querySelector("#q"));
   /* another field keeps its own Esc: the sort select must not clear the search */
   search(w, "yop");
@@ -667,7 +667,7 @@ test("Home and End jump to the first and last card and hold the page still at th
 test("unknown category and sort in a shared link fall back to defaults", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
   const w = dom.window;
-  assert.equal(cards(w), 93);
+  assert.equal(cards(w), 97);
   assert.equal(w.document.querySelector("#sort").value, "default");
   assert.equal(new URL(w.location.href).searchParams.get("cat"), null);
   assert.equal(new URL(w.location.href).searchParams.get("sort"), null);
@@ -829,19 +829,19 @@ test("the category counts follow the search and tick when they change", async ()
   const chipCounts = () => [chipNum("all"), chipNum("sites"), chipNum("bots"), chipNum("alias")];
 
   /* with no search the row shows the data counts */
-  assert.deepEqual(chipCounts(), [93, 78, 15, 6]);
+  assert.deepEqual(chipCounts(), [97, 82, 15, 7]);
 
   /* a search narrows every chip to its matches, in the header row and in the menu */
   search(w, "mail");
   const total = cards(w);
-  assert.ok(total > 0 && total < 93);
+  assert.ok(total > 0 && total < 97);
   assert.equal(chipNum("all"), total);
   assert.equal(chipNum("sites") + chipNum("bots"), total);
   assert.ok(chipNum("bots") > 0 && chipNum("bots") < 15);
   assert.equal(drawerNum("all"), total);
   assert.equal(drawerNum("bots"), chipNum("bots"));
   /* the hero and footer totals still count the whole list */
-  assert.equal(d.querySelector("#ft-all").textContent, "۹۳");
+  assert.equal(d.querySelector("#ft-all").textContent, "۹۷");
   /* only the number that changed flips, and the flip is off with reduced motion */
   assert.equal(d.querySelector('#cats .cat[data-cat="all"] em').classList.contains("tick"), true);
   assert.match(cssFile, /\.cat em\.tick,\.drawer-cats button em\.tick\{display:inline-block;animation:countTick \.3s var\(--ease\)\}/);
@@ -856,7 +856,7 @@ test("the category counts follow the search and tick when they change", async ()
   search(w, "zzzz");
   assert.deepEqual(chipCounts(), [0, 0, 0, 0]);
   search(w, "");
-  assert.deepEqual(chipCounts(), [93, 78, 15, 6]);
+  assert.deepEqual(chipCounts(), [97, 82, 15, 7]);
 
   /* the same counts show in English, with Latin digits */
   search(w, "mail");
