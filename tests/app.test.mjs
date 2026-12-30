@@ -268,7 +268,10 @@ test("modal mobile drawer makes background inert and restores it when closed", a
   w.document.querySelector("#burger").click();
   assert.equal(drawer.getAttribute("aria-modal"), "true");
   assert.equal(main.hasAttribute("inert"), true);
-  assert.equal(headerContent.hasAttribute("inert"), true);
+  assert.equal(w.document.querySelector(".ft").hasAttribute("inert"), true);
+  /* the header sits above the overlay and is not covered by it: its controls
+     stay live, so the menu button and the search box keep working */
+  assert.equal(headerContent.hasAttribute("inert"), false);
   assert.equal(drawer.classList.contains("hidden"), false);
 
   w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -276,6 +279,45 @@ test("modal mobile drawer makes background inert and restores it when closed", a
   assert.equal(headerContent.hasAttribute("inert"), false);
   assert.equal(w.document.activeElement.id, "burger");
   await waitFor(() => drawer.classList.contains("hidden"), 500);
+  dom.window.close();
+});
+
+test("the menu button and the search box keep working while the mobile menu is open", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const drawer = d.querySelector("#drawer");
+  const burger = d.querySelector("#burger");
+  const q = d.querySelector("#q");
+  const hidden = () => drawer.classList.contains("hidden");
+
+  burger.click();
+  assert.equal(hidden(), false);
+  /* nothing between the header controls and the document is inert */
+  assert.equal(q.closest("[inert]"), null);
+  assert.equal(burger.closest("[inert]"), null);
+  /* the same button closes the menu again (it is not buried under the overlay) */
+  burger.click();
+  await waitFor(hidden, 600);
+  assert.equal(burger.getAttribute("aria-expanded"), "false");
+  assert.equal(d.querySelector("#main").hasAttribute("inert"), false);
+
+  /* tapping the search box while the menu is open closes the menu and leaves
+     the caret in the box, so one tap is enough to start typing */
+  burger.click();
+  assert.equal(hidden(), false);
+  q.focus();
+  await waitFor(hidden, 600);
+  assert.equal(d.activeElement, q);
+  assert.equal(d.querySelector("#main").hasAttribute("inert"), false);
+
+  /* the button swaps its menu lines for a close X while the menu is open */
+  assert.ok(d.querySelector('#burger .burger-menu use[href="#i-menu"]'), "expected the menu icon inside the button");
+  assert.ok(d.querySelector('#burger .burger-x use[href="#i-x"]'), "expected a close icon inside the menu button");
+  burger.click();
+  assert.equal(hidden(), false);
+  assert.equal(burger.getAttribute("aria-label"), "بستن منو");
+  assert.match(cssFile, /\.hd-burger\[aria-expanded="true"\] \.burger-x\{/);
   dom.window.close();
 });
 
@@ -461,6 +503,167 @@ test("the mobile menu overlays the page instead of pushing it down", () => {
   assert.match(rule[1], /(?:^|;)inset-inline:0(?:;|$)/);
 });
 
+test("a tap outside the open mobile menu only closes it and runs nothing underneath", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const drawer = d.querySelector("#drawer");
+  const burger = d.querySelector("#burger");
+  const hidden = () => drawer.classList.contains("hidden");
+
+  /* the menu opens over the list */
+  burger.click();
+  assert.equal(hidden(), false);
+
+  /* tapping a card link under the overlay must not open the site: the first tap only closes the menu */
+  const link = d.querySelector("#grid .card .card-link");
+  let opened = 0;
+  link.addEventListener("click", (e) => { opened++; e.preventDefault(); });
+  link.click();
+  assert.equal(opened, 0);
+  await waitFor(hidden, 600);
+  assert.equal(d.activeElement, burger);
+
+  /* a Copy button under the overlay is not pressed either */
+  burger.click();
+  assert.equal(hidden(), false);
+  const copy = d.querySelector("#grid .card [data-copy]");
+  copy.click();
+  await waitFor(hidden, 600);
+  assert.equal(copy.classList.contains("copied"), false);
+
+  /* with the menu shut, the same tap reaches the card again */
+  link.click();
+  assert.equal(opened, 1);
+
+  /* opening the search box closes the menu, so the panel never covers the new results */
+  burger.click();
+  assert.equal(hidden(), false);
+  d.querySelector("#q").focus();
+  await waitFor(hidden, 600);
+  assert.equal(d.activeElement, d.querySelector("#q"));
+
+  /* a tap inside the panel still works: the category applies and the menu closes */
+  burger.click();
+  d.querySelector('#drawer-cats [data-cat="bots"]').click();
+  await waitFor(hidden, 600);
+  assert.equal(cards(w), 15);
+  dom.window.close();
+});
+
+test("arrow keys step between cards and pulse the card that took focus", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const key = (el, k) => el.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  search(w, "mail");
+  const q = d.querySelector("#q");
+  q.focus();
+  key(q, "Enter");
+  const list = [...d.querySelectorAll("#grid .card")];
+  assert.ok(list.length > 3);
+  assert.equal(d.activeElement, list[0]);
+
+  /* Persian is RTL: ArrowLeft moves forward, ArrowRight moves back; at an edge the focus stays */
+  key(list[0], "ArrowRight");
+  assert.equal(d.activeElement, list[0]);
+  key(list[0], "ArrowLeft");
+  assert.equal(d.activeElement, list[1]);
+  assert.equal(list[1].classList.contains("stepping"), true);
+  key(list[1], "ArrowDown");
+  assert.equal(d.activeElement, list[2]);
+  key(list[2], "ArrowUp");
+  assert.equal(d.activeElement, list[1]);
+  /* the pulse clears itself */
+  await waitFor(() => !list[1].classList.contains("stepping"), 900);
+  assert.match(cssFile, /@keyframes cardStep\{/);
+
+  /* English is LTR: ArrowRight moves forward */
+  d.querySelector('.lang-btn[data-lang="en"]').click();
+  const en = [...d.querySelectorAll("#grid .card")];
+  en[0].focus();
+  key(en[0], "ArrowRight");
+  assert.equal(d.activeElement, en[1]);
+
+  /* Enter still opens the card that took the focus */
+  let opened = 0;
+  en[1].querySelector(".card-link").addEventListener("click", (e) => { opened++; e.preventDefault(); });
+  key(en[1], "Enter");
+  assert.equal(opened, 1);
+
+  /* at the last card, ArrowDown leaves the focus alone, and an inner button keeps its own keys */
+  const last = en[en.length - 1];
+  last.focus();
+  key(last, "ArrowDown");
+  assert.equal(d.activeElement, last);
+  en[0].querySelector("[data-copy]").focus();
+  key(d.activeElement, "ArrowDown");
+  assert.notEqual(d.activeElement, en[1]);
+
+  /* a next card below the screen scrolls up by the smallest amount that keeps
+     it clear of the sticky toolbar, and a card already in view does not scroll */
+  const rect = (top, h) => ({ x: 0, y: top, top, left: 0, right: 200, bottom: top + h, width: 200, height: h, toJSON() {} });
+  const calls = [];
+  w.scrollTo = (opts) => { calls.push(opts); };
+  w.Element.prototype.getBoundingClientRect = function () {
+    if (this.id === "hd") return rect(0, 73);
+    if (this.classList && this.classList.contains("gal-bar")) return rect(82, 68);
+    if (this.classList && this.classList.contains("card") && en.includes(this)) {
+      return rect(en.indexOf(this) === 0 ? 300 : 820, 260);
+    }
+    return rect(0, 100);
+  };
+  en[0].focus();
+  key(en[0], "ArrowRight");
+  assert.equal(d.activeElement, en[1]);
+  assert.equal(calls.length, 1);
+  assert.equal(Math.round(calls[0].top), 820 + 260 - 768 + 16);
+  assert.equal(calls[0].behavior, "smooth");
+  /* back to the first card, which is already on screen: no scroll */
+  key(en[1], "ArrowLeft");
+  assert.equal(d.activeElement, en[0]);
+  assert.equal(calls.length, 1);
+  dom.window.close();
+});
+
+test("Home and End jump to the first and last card and hold the page still at the edges", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const key = (el, k) => el.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  search(w, "mail");
+  const q = d.querySelector("#q");
+  q.focus();
+  key(q, "Enter");
+  const list = [...d.querySelectorAll("#grid .card")];
+  assert.ok(list.length > 3);
+  assert.equal(d.activeElement, list[0]);
+
+  /* End lands on the last card with its step pulse; Home goes back to the first */
+  assert.equal(key(list[0], "End"), false);
+  assert.equal(d.activeElement, list[list.length - 1]);
+  assert.equal(list[list.length - 1].classList.contains("stepping"), true);
+  assert.equal(key(list[list.length - 1], "Home"), false);
+  assert.equal(d.activeElement, list[0]);
+
+  /* these keys stay with the list at the edges too: the page must not scroll
+     to its top or bottom while the focus stays on the first or last card */
+  assert.equal(key(list[0], "Home"), false);
+  assert.equal(d.activeElement, list[0]);
+  assert.equal(key(list[0], "ArrowUp"), false);
+  assert.equal(d.activeElement, list[0]);
+  list[list.length - 1].focus();
+  assert.equal(key(list[list.length - 1], "End"), false);
+  assert.equal(key(list[list.length - 1], "ArrowDown"), false);
+  assert.equal(d.activeElement, list[list.length - 1]);
+
+  /* keys the list does not handle are left to the browser */
+  assert.equal(key(list[0], "a"), true);
+  /* the last card is a real jump, so it takes the step pulse after the first one faded */
+  await waitFor(() => !list[list.length - 1].classList.contains("stepping"), 900);
+  dom.window.close();
+});
+
 test("unknown category and sort in a shared link fall back to defaults", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
   const w = dom.window;
@@ -468,5 +671,231 @@ test("unknown category and sort in a shared link fall back to defaults", async (
   assert.equal(w.document.querySelector("#sort").value, "default");
   assert.equal(new URL(w.location.href).searchParams.get("cat"), null);
   assert.equal(new URL(w.location.href).searchParams.get("sort"), null);
+  dom.window.close();
+});
+
+test("the header logo closes the open mobile menu and keeps focus on the logo", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const drawer = d.querySelector("#drawer");
+  const burger = d.querySelector("#burger");
+  const logo = d.querySelector("#hd .hd-in .logo");
+
+  burger.click();
+  assert.equal(drawer.classList.contains("hidden"), false);
+  assert.equal(drawer.contains(d.activeElement), true);
+
+  /* the header is live while the menu is open, so the logo link can be chosen:
+     the menu must close instead of staying on top of the page it jumped to,
+     and the focus of the panel must not fall to the body */
+  logo.click();
+  assert.equal(burger.getAttribute("aria-expanded"), "false");
+  assert.equal(d.querySelector("#main").hasAttribute("inert"), false);
+  await waitFor(() => drawer.classList.contains("hidden"), 600);
+  await waitFor(() => d.activeElement === logo, 200);
+  assert.equal(d.activeElement, logo);
+
+  /* opening the menu again still moves focus into the panel */
+  burger.click();
+  assert.equal(drawer.classList.contains("hidden"), false);
+  assert.equal(drawer.contains(d.activeElement), true);
+  dom.window.close();
+});
+
+test("the results bar copies a link to the current view", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  /* the plain list has nothing to share */
+  assert.equal(d.querySelector("#resbar [data-share]"), null);
+  const copied = [];
+  w.navigator.clipboard.writeText = async (v) => { copied.push(v); };
+
+  search(w, "mail");
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  const share = d.querySelector("#resbar [data-share]");
+  assert.ok(share, "expected a copy-link button in the results bar");
+  assert.match(share.textContent, /کپی لینک/);
+  share.click();
+  await waitFor(() => copied.length === 1, 400);
+  assert.equal(copied[0], w.location.href);
+  assert.equal(new URL(copied[0]).searchParams.get("q"), "mail");
+  assert.equal(new URL(copied[0]).searchParams.get("cat"), "bots");
+
+  /* a short check flash, then the copy icon and the label come back */
+  await waitFor(() => share.classList.contains("copied"), 300);
+  assert.equal(share.querySelector("use").getAttribute("href"), "#i-check");
+  await waitFor(() => d.querySelector("#toast-text").textContent.length > 0, 400);
+  assert.match(d.querySelector("#toast-text").textContent, /لینک کپی شد/);
+  await waitFor(() => !share.classList.contains("copied"), 1600);
+  assert.equal(share.querySelector("use").getAttribute("href"), "#i-copy");
+  assert.match(share.textContent, /کپی لینک/);
+
+  /* the English view says it in English and copies the English link */
+  d.querySelector('.lang-btn[data-lang="en"]').click();
+  const enShare = d.querySelector("#resbar [data-share]");
+  assert.match(enShare.textContent, /Copy link/);
+  enShare.click();
+  await waitFor(() => copied.length === 2, 400);
+  assert.equal(new URL(copied[1]).searchParams.get("lang"), "en");
+  assert.equal(new URL(copied[1]).searchParams.get("q"), "mail");
+  dom.window.close();
+});
+
+test("the mobile menu items settle in one after another", () => {
+  assert.match(cssFile, /@keyframes drawerItemIn\{/);
+  assert.match(cssFile, /\.drawer:not\(\.closing\) \.drawer-cats button,\n\.drawer:not\(\.closing\) \.drawer-links a\{animation:drawerItemIn/);
+  assert.match(cssFile, /\.drawer:not\(\.closing\) \.drawer-cats button:nth-child\(2\)\{animation-delay:/);
+  assert.match(cssFile, /\.drawer:not\(\.closing\) \.drawer-links a:nth-child\(3\)\{animation-delay:/);
+  /* the stagger is off when the system asks for reduced motion */
+  assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\.drawer:not\(\.closing\) \.drawer-cats button,\.drawer:not\(\.closing\) \.drawer-links a\{animation:none\}\}/);
+});
+
+test("a tap right after the mobile menu starts closing reaches the page", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const drawer = d.querySelector("#drawer");
+  const burger = d.querySelector("#burger");
+  const hidden = () => drawer.classList.contains("hidden");
+  const key = (k) => d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+
+  /* the close fade must not keep catching taps: the panel lets clicks through */
+  assert.match(cssFile, /\.drawer\.closing\{animation:drawerOut \.16s var\(--ease\) forwards;pointer-events:none\}/);
+
+  /* a tap outside starts the close */
+  burger.click();
+  const link = d.querySelector("#grid .card .card-link");
+  let opened = 0;
+  link.addEventListener("click", (e) => { opened++; e.preventDefault(); });
+  link.click();
+  assert.equal(opened, 0);
+  assert.equal(drawer.classList.contains("closing"), true);
+  await waitFor(hidden, 600);
+
+  /* tap outside, then a quick second tap on a card while the panel fades out:
+     the second tap belongs to the page and is not swallowed */
+  burger.click();
+  link.click();
+  assert.equal(drawer.classList.contains("closing"), true);
+  link.click();
+  assert.equal(opened, 1);
+
+  /* a category chip works during the fade too, and the menu still hides itself */
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  assert.equal(cards(w), 15);
+  assert.equal(new URL(w.location.href).searchParams.get("cat"), "bots");
+  await waitFor(hidden, 600);
+  assert.equal(drawer.classList.contains("closing"), false);
+  assert.equal(d.querySelector("#main").hasAttribute("inert"), false);
+
+  /* Esc during the fade is the page's Esc: it clears the search and does not
+     pull focus back to the menu button */
+  search(w, "yop");
+  burger.click();
+  burger.click();
+  assert.equal(drawer.classList.contains("closing"), true);
+  key("Escape");
+  assert.equal(d.querySelector("#q").value, "");
+  assert.equal(d.activeElement, d.querySelector("#q"));
+  assert.equal(new URL(w.location.href).searchParams.get("q"), null);
+  await waitFor(hidden, 600);
+
+  /* the menu button tapped while the panel slides out opens it again */
+  burger.click();
+  assert.equal(drawer.classList.contains("hidden"), false);
+  burger.click();
+  assert.equal(drawer.classList.contains("closing"), true);
+  burger.click();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(drawer.classList.contains("hidden"), false);
+  assert.equal(drawer.classList.contains("closing"), false);
+  assert.equal(burger.getAttribute("aria-expanded"), "true");
+  assert.equal(drawer.contains(d.activeElement), true);
+  /* it stays open: the cancelled close timer does not hide it behind the user */
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(drawer.classList.contains("hidden"), false);
+  dom.window.close();
+});
+
+test("the category counts follow the search and tick when they change", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const faDigits = (s) => Number(String(s).replace(/[۰-۹]/g, (x) => "۰۱۲۳۴۵۶۷۸۹".indexOf(x)));
+  const chipNum = (cat) => faDigits(d.querySelector(`#cats .cat[data-cat="${cat}"] em`).textContent);
+  const drawerNum = (cat) => faDigits(d.querySelector(`#drawer-cats button[data-cat="${cat}"] em`).textContent);
+  const chipCounts = () => [chipNum("all"), chipNum("sites"), chipNum("bots"), chipNum("alias")];
+
+  /* with no search the row shows the data counts */
+  assert.deepEqual(chipCounts(), [93, 78, 15, 6]);
+
+  /* a search narrows every chip to its matches, in the header row and in the menu */
+  search(w, "mail");
+  const total = cards(w);
+  assert.ok(total > 0 && total < 93);
+  assert.equal(chipNum("all"), total);
+  assert.equal(chipNum("sites") + chipNum("bots"), total);
+  assert.ok(chipNum("bots") > 0 && chipNum("bots") < 15);
+  assert.equal(drawerNum("all"), total);
+  assert.equal(drawerNum("bots"), chipNum("bots"));
+  /* the hero and footer totals still count the whole list */
+  assert.equal(d.querySelector("#ft-all").textContent, "۹۳");
+  /* only the number that changed flips, and the flip is off with reduced motion */
+  assert.equal(d.querySelector('#cats .cat[data-cat="all"] em').classList.contains("tick"), true);
+  assert.match(cssFile, /\.cat em\.tick,\.drawer-cats button em\.tick\{display:inline-block;animation:countTick \.3s var\(--ease\)\}/);
+  assert.match(cssFile, /@keyframes countTick\{/);
+  assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\n  \.cat em\.tick,\.drawer-cats button em\.tick\{animation:none\}/);
+
+  /* the number is the real size of that category under the active search */
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  assert.equal(cards(w), chipNum("bots"));
+
+  /* a search with no match shows zero everywhere, and clearing brings the plain counts back */
+  search(w, "zzzz");
+  assert.deepEqual(chipCounts(), [0, 0, 0, 0]);
+  search(w, "");
+  assert.deepEqual(chipCounts(), [93, 78, 15, 6]);
+
+  /* the same counts show in English, with Latin digits */
+  search(w, "mail");
+  const faCounts = chipCounts();
+  d.querySelector('.lang-btn[data-lang="en"]').click();
+  assert.deepEqual(
+    ["all", "sites", "bots", "alias"].map((c) => d.querySelector(`#cats .cat[data-cat="${c}"] em`).textContent),
+    faCounts.map(String)
+  );
+  dom.window.close();
+});
+
+test("the toast check mark draws itself in for a success", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const toastEl = d.querySelector("#toast");
+
+  /* a hint keeps the info icon and gets no draw animation */
+  search(w, "zzzz");
+  const q = d.querySelector("#q");
+  q.focus();
+  q.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  assert.equal(toastEl.classList.contains("info"), true);
+  assert.equal(d.querySelector("#toast-ic use").getAttribute("href"), "#i-info");
+
+  /* copying a card shows the check, without the info class, so it draws in */
+  search(w, "");
+  d.querySelector("#grid .card [data-copy]").click();
+  await waitFor(() => !toastEl.classList.contains("info"), 400);
+  await waitFor(() => d.querySelector("#toast-text").textContent.length > 0, 400);
+  assert.equal(d.querySelector("#toast-ic use").getAttribute("href"), "#i-check");
+  assert.equal(toastEl.classList.contains("show"), true);
+
+  /* the sprite path is measured for the dash draw, and the draw is off with reduced motion */
+  assert.match(htmlFile, /<symbol id="i-check" viewBox="0 0 24 24"><path pathLength="1"/);
+  assert.match(cssFile, /#toast-ic use\{stroke-dasharray:1;stroke-dashoffset:0\}/);
+  assert.match(cssFile, /\.toast\.show:not\(\.info\) #toast-ic use\{animation:toastCheck \.5s var\(--ease\) both\}/);
+  assert.match(cssFile, /@keyframes toastCheck\{0%\{stroke-dashoffset:1\}55%\{stroke-dashoffset:0\}100%\{stroke-dashoffset:0\}\}/);
+  assert.match(cssFile, /\.toast\.show:not\(\.info\) #toast-ic use\{animation:none\}/);
   dom.window.close();
 });
