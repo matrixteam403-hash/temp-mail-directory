@@ -10,26 +10,34 @@
   /* ---------- data ---------- */
   const SITES = [
     "mail.tm", "temp-mail.org", "guerrillamail.com", "10minutemail.com", "yopmail.com",
-    "dropmail.me", "temp-mail.io", "tempmail.plus",
-    "adguard.com/en/adguard-temp-mail/overview.html", "internxt.com/temporary-email",
-    "mail.td", "mail.cx", "emailnator.com", "smailpro.com",
-    "simplelogin.io", "33mail.com", "burnermail.io", "altmails.com", "erine.email",
-    "spamgourmet.com", "atomicmail.io", "tempail.com", "tempr.email",
-    "emailondeck.com", "mohmal.com", "generator.email", "emailfake.com", "fakemail.net",
-    "temporarymail.com", "inboxes.com", "mailpoof.com",
-    "mailnesia.com", "tempinbox.xyz", "trash-mail.com", "crazymailing.com", "tempmailo.com",
-    "tempmailo.me", "incognitomail.com", "tempmail100.com",
-    "tempmail365.com", "byom.de", "tempfastmail.com", "beeinbox.com", "temp-mail.app",
-    "tempmailbox.net", "tempmail.ing", "tempmail.rip",
-    "tempmailg.com", "mailgw.com", "tememail.org", "temporaryemail.in", "tempmailmaster.io",
-    "boomlify.com", "firetempmail.com", "tmpinbox.com",
-    "tempmail.sbs", "securetempmail.com", "meowmail.in", "mytempmail.pro", "tempmaily.co",
-    "harakirimail.com", "bananainbox.com", "tenmin.app",
-    "tmpkit.com", "tempmailportal.com", "tempinbox.dev", "1secmail.cc", "temppostal.com",
-    "etempmail.com", "mytemp-mail.com", "tempmail.ninja",
-    "eyepaste.com", "haribu.net", "spamdecoy.net", "throwaway.io", "inboxkitten.com",
-    "mailsac.com", "mailinator.com",
-    "tempmail.lol", "moakt.com", "fakeinbox.com", "addy.io"
+    "dropmail.me", "temp-mail.io", "tempmail.plus", "adguard.com/en/adguard-temp-mail/overview.html",
+    "internxt.com/temporary-email", "mail.td", "mail.cx", "emailnator.com", "smailpro.com",
+    "simplelogin.io", "33mail.com", "burnermail.io", "relay.firefox.com", "addy.io",
+    "altmails.com", "erine.email", "spamgourmet.com", "atomicmail.io", "tempail.com",
+    "tempr.email", "emailondeck.com", "mohmal.com", "generator.email", "emailfake.com",
+    "fakemail.net", "temporarymail.com", "inboxes.com", "mailnesia.com", "tempinbox.xyz",
+    "trash-mail.com", "crazymailing.com", "tempmailo.com", "tempmailo.me", "incognitomail.com",
+    "tempmail100.com", "tempmail365.com", "byom.de", "tempfastmail.com", "beeinbox.com",
+    "temp-mail.app", "tempmail.ing", "tempmailg.com", "mailgw.com", "tememail.org", "temporaryemail.in",
+    "tempmailmaster.io", "boomlify.com", "firetempmail.com", "tmpinbox.com", "tempmail.sbs",
+    "securetempmail.com", "meowmail.in", "tempmaily.co", "harakirimail.com", "bananainbox.com",
+    "tenmin.app", "tmpkit.com", "tempmailportal.com", "tempinbox.dev", "1secmail.cc",
+    "temppostal.com", "etempmail.com", "mytemp-mail.com", "tempmail.ninja", "eyepaste.com",
+    "haribu.net", "spamdecoy.net", "throwaway.io", "inboxkitten.com", "mailsac.com",
+    "mailinator.com", "moakt.com", "maildrop.cc", "10minutemail.net", "tmailor.com",
+    "fakemailgenerator.com", "anonbox.net", "tempmail.lol", "fakeinbox.com", "minuteinbox.com", "mailforspam.com",
+    "tempm.com", "mintemail.com", "emailtemp.org", "tmail.gg", "spambox.xyz", "tempmail.email",
+    "duckduckgo.com/email", "proton.me/pass/aliases", "tempy.email", "poofy.email", "puretempmail.com",
+    "mailcatch.com", "linshiyouxiang.net", "24mail.chacuo.net", "tempemail.co",
+    "muellmail.com", "spoofmail.de", "tempmail.net", "burner.kiwi", "temporary-mail.net",
+    "snapmail.cc", "20minutemail.com", "mail.gw", "temp-mail.now", "mailtemp.net", "tempmails.net",
+    "tempmail.co", "trashmail.ws", "temp-mail.us", "emailfake.org", "tempmailer.net",
+    "mailgolem.com", "tempinbox.co", "emailtemporaire.com", "fake-mail.net", "lroid.com",
+    "tempmail.club", "fakemail.io", "mailtemp.io", "tempmail.monster", "temp-mail.lol",
+    "emailtemporalgratis.com", "nowmymail.com", "tempmail.so", "emailtemporario.com.br",
+    "smail.pw", "testmail.app", "mailslurp.com", "mailosaur.com", "ethereal.email", "putsbox.com",
+    "mailper.com", "minutemail.co", "forwardemail.net", "improvmx.com", "cloaked.com", "spamex.com", "e4ward.com",
+    "trashmail.com", "forwardmx.io", "fastmail.com/features/masked-email"
   ];
 
   const BOTS = [
@@ -40,10 +48,169 @@
 
   /* services that also forward to a real inbox (alias / forwarding) */
   const ALIAS = new Set([
-    "simplelogin.io", "33mail.com", "burnermail.io",
-    "spamgourmet.com", "atomicmail.io", "addy.io",
-    "adguard.com/en/adguard-temp-mail/overview.html"
+    "adguard.com/en/adguard-temp-mail/overview.html", "simplelogin.io", "33mail.com",
+    "burnermail.io", "relay.firefox.com", "addy.io", "altmails.com", "erine.email", "spamgourmet.com",
+    "atomicmail.io", "mailgw.com", "duckduckgo.com/email", "proton.me/pass/aliases",
+    "forwardemail.net", "improvmx.com", "cloaked.com", "spamex.com", "e4ward.com", "trashmail.com",
+    "forwardmx.io", "fastmail.com/features/masked-email"
   ]);
+
+  /* how each site is used, as "group|features":
+     group    instant = a ready inbox in one click, gone after a while
+              long    = an address you can keep, name yourself or come back to
+              alias   = forwards to your real inbox (same as the ALIAS set)
+              api     = built for developers and automated tests
+     features api, domain (custom domain), life (long-lived address), reply (send / reply)
+     A site missing here counts as "instant" with no features. */
+  const META = {
+    "mail.tm": "long|api,life",
+    "temp-mail.org": "instant|api",
+    "guerrillamail.com": "instant|api,reply",
+    "10minutemail.com": "instant|",
+    "yopmail.com": "long|life",
+    "dropmail.me": "instant|api",
+    "temp-mail.io": "instant|api",
+    "tempmail.plus": "long|life,reply",
+    "adguard.com/en/adguard-temp-mail/overview.html": "alias|",
+    "internxt.com/temporary-email": "instant|",
+    "mail.td": "long|api,domain,life",
+    "mail.cx": "long|api,domain",
+    "emailnator.com": "long|api,life",
+    "smailpro.com": "long|api,life",
+    "simplelogin.io": "alias|api,domain,reply,life",
+    "33mail.com": "alias|domain,reply,life",
+    "burnermail.io": "alias|reply,life",
+    "relay.firefox.com": "alias|reply,life",
+    "addy.io": "alias|api,domain,reply,life",
+    "altmails.com": "alias|life",
+    "erine.email": "alias|life",
+    "spamgourmet.com": "alias|life",
+    "atomicmail.io": "alias|domain,life",
+    "tempail.com": "instant|",
+    "tempr.email": "long|domain,life,reply",
+    "emailondeck.com": "long|life",
+    "mohmal.com": "instant|",
+    "generator.email": "long|domain,life",
+    "emailfake.com": "long|domain,life",
+    "fakemail.net": "instant|",
+    "temporarymail.com": "instant|",
+    "inboxes.com": "instant|api",
+    "mailnesia.com": "long|life",
+    "tempinbox.xyz": "instant|api",
+    "trash-mail.com": "long|life",
+    "crazymailing.com": "instant|api",
+    "tempmailo.com": "instant|",
+    "tempmailo.me": "instant|",
+    "incognitomail.com": "instant|",
+    "tempmail100.com": "instant|",
+    "tempmail365.com": "instant|",
+    "byom.de": "long|api,life",
+    "tempfastmail.com": "instant|api",
+    "beeinbox.com": "instant|",
+    "temp-mail.app": "instant|",
+    "tempmail.ing": "instant|",
+    "tempmailg.com": "long|api,domain,life",
+    "mailgw.com": "alias|life",
+    "tememail.org": "instant|",
+    "temporaryemail.in": "instant|",
+    "tempmailmaster.io": "instant|",
+    "boomlify.com": "long|api,domain,life",
+    "firetempmail.com": "instant|api",
+    "tmpinbox.com": "instant|",
+    "tempmail.sbs": "instant|",
+    "securetempmail.com": "instant|api",
+    "meowmail.in": "instant|api",
+    "tempmaily.co": "instant|",
+    "harakirimail.com": "long|life",
+    "bananainbox.com": "instant|api",
+    "tenmin.app": "instant|",
+    "tmpkit.com": "instant|api",
+    "tempmailportal.com": "instant|api",
+    "tempinbox.dev": "instant|",
+    "1secmail.cc": "instant|api,domain",
+    "temppostal.com": "instant|api",
+    "etempmail.com": "long|life",
+    "mytemp-mail.com": "instant|",
+    "tempmail.ninja": "instant|",
+    "eyepaste.com": "long|life",
+    "haribu.net": "instant|",
+    "spamdecoy.net": "instant|",
+    "throwaway.io": "instant|",
+    "inboxkitten.com": "long|life",
+    "mailsac.com": "api|api,domain",
+    "mailinator.com": "api|api,domain",
+    "moakt.com": "instant|",
+    "maildrop.cc": "long|api,life",
+    "10minutemail.net": "instant|",
+    "tmailor.com": "long|api,life",
+    "fakemailgenerator.com": "instant|",
+    "anonbox.net": "instant|",
+    "tempmail.lol": "instant|api",
+    "fakeinbox.com": "instant|",
+    "minuteinbox.com": "instant|",
+    "mailforspam.com": "long|life",
+    "tempm.com": "instant|domain",
+    "mintemail.com": "instant|",
+    "emailtemp.org": "instant|",
+    "tmail.gg": "instant|api,domain",
+    "spambox.xyz": "instant|",
+    "tempmail.email": "instant|",
+    "duckduckgo.com/email": "alias|life",
+    "proton.me/pass/aliases": "alias|domain,reply,life",
+    "tempy.email": "instant|api",
+    "poofy.email": "instant|api",
+    "puretempmail.com": "instant|",
+    "mailcatch.com": "long|life",
+    "linshiyouxiang.net": "long|api,life",
+    "24mail.chacuo.net": "instant|",
+    "tempemail.co": "instant|",
+    "muellmail.com": "long|life",
+    "spoofmail.de": "long|life",
+    "tempmail.net": "instant|",
+    "burner.kiwi": "instant|api",
+    "temporary-mail.net": "long|life",
+    "snapmail.cc": "long|life",
+    "20minutemail.com": "long|life",
+    "mail.gw": "long|api,life",
+    "temp-mail.now": "instant|",
+    "mailtemp.net": "instant|",
+    "tempmails.net": "instant|",
+    "tempmail.co": "instant|api",
+    "trashmail.ws": "instant|",
+    "temp-mail.us": "instant|",
+    "emailfake.org": "instant|",
+    "tempmailer.net": "instant|",
+    "mailgolem.com": "instant|",
+    "tempinbox.co": "instant|",
+    "emailtemporaire.com": "instant|",
+    "fake-mail.net": "instant|",
+    "lroid.com": "instant|",
+    "tempmail.club": "instant|",
+    "fakemail.io": "instant|",
+    "mailtemp.io": "instant|",
+    "tempmail.monster": "instant|",
+    "temp-mail.lol": "instant|api",
+    "emailtemporalgratis.com": "instant|",
+    "nowmymail.com": "instant|",
+    "tempmail.so": "long|api,domain,life",
+    "emailtemporario.com.br": "instant|",
+    "smail.pw": "instant|",
+    "testmail.app": "api|api",
+    "mailslurp.com": "api|api,domain,reply",
+    "mailosaur.com": "api|api,domain",
+    "ethereal.email": "api|api",
+    "putsbox.com": "api|api",
+    "mailper.com": "api|api",
+    "minutemail.co": "api|api",
+    "forwardemail.net": "alias|api,domain,reply,life",
+    "improvmx.com": "alias|api,domain,life",
+    "cloaked.com": "alias|reply,life",
+    "spamex.com": "alias|life",
+    "e4ward.com": "alias|domain,reply,life",
+    "trashmail.com": "alias|reply,life",
+    "forwardmx.io": "alias|api,domain,life",
+    "fastmail.com/features/masked-email": "alias|api,domain,reply,life"
+  };
 
 
   /* ---------- i18n ---------- */
@@ -88,7 +255,12 @@
       "stat.all": "مجموع موارد",
       "stat.sites": "سایت ایمیل موقت",
       "stat.bots": "ربات تلگرام",
-      "stat.alias": "ایمیل مستعار / فوروارد",
+      "stat.alias": "مستعار / فوروارد",
+      "stat.instant": "صندوق فوری",
+      "stat.long": "آدرس ماندگار",
+      "stat.api": "API و تست",
+      "stat.aria": "آمار فهرست؛ برای فیلتر روی هر عدد بزنید",
+      "stat.checked": "بررسی زنده‌بودن: ۹ دی ۱۴۰۵",
       "tag.search": "جستجوی فوری",
       "tag.copy": "کپی با یک کلیک",
       "tag.lang": "رابط فارسی و انگلیسی",
@@ -108,7 +280,7 @@
       "gal.hint": "کلید / یا Ctrl+K برای جستجو · Esc برای پاک کردن · روی موبایل کارت را لمس کنید",
       "cats.aria": "فیلتر دسته‌بندی",
       "sort.aria": "مرتب‌سازی",
-      "sort.default": "مرتب‌سازی: پیش‌فرض",
+      "sort.default": "مرتب‌سازی: بر اساس دسته",
       "sort.az": "نام: A تا Z",
       "sort.za": "نام: Z تا A",
       "sort.popular": "محبوب‌ترین‌ها اول",
@@ -131,8 +303,34 @@
       "cat.sites": "سایت‌ها",
       "cat.bots": "ربات‌ها",
       "cat.alias": "ایمیل مستعار",
+      "cat.instant": "صندوق فوری",
+      "cat.long": "آدرس ماندگار",
+      "cat.api": "API و تست",
+      "feats.aria": "فیلتر امکانات",
+      "feats.label": "امکانات:",
+      "feat.api": "API",
+      "feat.domain": "دامنه‌ی شخصی",
+      "feat.life": "ماندگار",
+      "feat.reply": "ارسال و پاسخ",
+      "grp.instant": "صندوق فوری",
+      "grp.instant.d": "با باز کردن سایت یک آدرس آماده است؛ برای کد تأیید و ثبت‌نام یک‌باره.",
+      "grp.long": "آدرس ماندگار و نام دلخواه",
+      "grp.long.d": "آدرس را خودتان انتخاب می‌کنید یا بعداً به همان صندوق برمی‌گردید.",
+      "grp.alias": "مستعار و فوروارد",
+      "grp.alias.d": "نامه‌ها را به صندوق واقعی شما می‌فرستند و هر وقت خواستید خاموش می‌شوند.",
+      "grp.api": "API و تست توسعه‌دهنده",
+      "grp.api.d": "صندوق‌های قابل برنامه‌نویسی برای تست خودکار ثبت‌نام و کد یک‌بارمصرف.",
+      "grp.bots": "ربات‌های تلگرام",
+      "grp.bots.d": "ایمیل موقت بدون خروج از تلگرام.",
+      "grp.count": (n) => `${nf(n)} مورد`,
+      "picks.title": "پیشنهادهای برتر",
+      "picks.sub": "اگر وقت ندارید، از این‌ها شروع کنید",
+      "picks.aria": "پیشنهادهای برتر",
       "item.site": "سایت ایمیل موقت",
-      "item.alias": "سایت · ایمیل مستعار / فوروارد",
+      "item.alias": "مستعار / فوروارد",
+      "item.instant": "صندوق فوری",
+      "item.long": "آدرس ماندگار",
+      "item.api": "API و تست",
       "item.bot": "ربات تلگرام",
       "res.count": (n) => `<b>${nf(n)}</b> مورد`,
       "res.search": (q) => `جستجو: «${q}»`,
@@ -154,6 +352,9 @@
       "ft.sites": "سایت‌ها",
       "ft.bots": "ربات‌های تلگرام",
       "ft.alias": "ایمیل مستعار",
+      "ft.instant": "صندوق فوری",
+      "ft.long": "آدرس ماندگار",
+      "ft.api": "API و تست",
       "ft.links": "پیوندها",
       "ft.github": "مخزن گیت‌هاب",
       "ft.matrix": "سایت Matrix Team",
@@ -197,6 +398,11 @@
       "stat.sites": "Temp-mail sites",
       "stat.bots": "Telegram bots",
       "stat.alias": "Alias / forwarding",
+      "stat.instant": "Instant inbox",
+      "stat.long": "Long-lived",
+      "stat.api": "API & testing",
+      "stat.aria": "Directory stats; tap a number to filter",
+      "stat.checked": "Liveness checked: 30 Dec 2026",
       "tag.search": "Instant search",
       "tag.copy": "One-click copy",
       "tag.lang": "Persian & English UI",
@@ -216,7 +422,7 @@
       "gal.hint": "Press / or Ctrl+K to search · Esc clears · on mobile, tap a card",
       "cats.aria": "Filter by category",
       "sort.aria": "Sort",
-      "sort.default": "Sort: default",
+      "sort.default": "Sort: by category",
       "sort.az": "Name: A to Z",
       "sort.za": "Name: Z to A",
       "sort.popular": "Popular first",
@@ -239,8 +445,34 @@
       "cat.sites": "Sites",
       "cat.bots": "Bots",
       "cat.alias": "Aliases",
+      "cat.instant": "Instant",
+      "cat.long": "Long-lived",
+      "cat.api": "API & testing",
+      "feats.aria": "Filter by feature",
+      "feats.label": "Features:",
+      "feat.api": "API",
+      "feat.domain": "Custom domain",
+      "feat.life": "Long-lived",
+      "feat.reply": "Send & reply",
+      "grp.instant": "Instant inbox",
+      "grp.instant.d": "An address is ready as soon as the site opens; for one-off codes and sign-ups.",
+      "grp.long": "Long-lived & custom address",
+      "grp.long.d": "Pick your own name or come back to the same inbox later.",
+      "grp.alias": "Alias & forwarding",
+      "grp.alias.d": "Forward mail to your real inbox and switch an address off whenever you like.",
+      "grp.api": "API & developer testing",
+      "grp.api.d": "Programmable inboxes for automated sign-up and one-time-code tests.",
+      "grp.bots": "Telegram bots",
+      "grp.bots.d": "Temporary email without leaving Telegram.",
+      "grp.count": (n) => `${nf(n)} ${n === 1 ? "item" : "items"}`,
+      "picks.title": "Top picks",
+      "picks.sub": "Short on time? Start with these",
+      "picks.aria": "Top picks",
       "item.site": "Temp-mail site",
-      "item.alias": "Site · alias / forwarding",
+      "item.alias": "Alias / forwarding",
+      "item.instant": "Instant inbox",
+      "item.long": "Long-lived address",
+      "item.api": "API & testing",
       "item.bot": "Telegram bot",
       "res.count": (n) => `<b>${nf(n)}</b> ${n === 1 ? "item" : "items"}`,
       "res.search": (q) => `Search: “${q}”`,
@@ -262,6 +494,9 @@
       "ft.sites": "Sites",
       "ft.bots": "Telegram bots",
       "ft.alias": "Aliases",
+      "ft.instant": "Instant inbox",
+      "ft.long": "Long-lived",
+      "ft.api": "API & testing",
       "ft.links": "Links",
       "ft.github": "GitHub repository",
       "ft.matrix": "Matrix Team website",
@@ -309,25 +544,61 @@
   /* extra search words per kind, in both languages */
   const KIND_WORDS = {
     bot: "telegram t.me ربات تلگرام",
-    alias: "alias forwarding مستعار فوروارد",
+    alias: "alias forwarding مستعار فوروارد site website سایت وب‌سایت",
     site: "site website سایت وب‌سایت"
+  };
+  /* the groups a card can sit in, in the order the sections show them */
+  const GROUPS = ["instant", "long", "alias", "api", "bots"];
+  const GROUP_WORDS = {
+    instant: "instant inbox فوری",
+    long: "long-lived custom address ماندگار نام دلخواه",
+    alias: "",
+    api: "api developer testing توسعه‌دهنده تست",
+    bots: ""
+  };
+  const FEATS = ["api", "domain", "life", "reply"];
+  const FEAT_WORDS = {
+    api: "api",
+    domain: "custom domain دامنه شخصی",
+    life: "long-lived ماندگار",
+    reply: "send reply ارسال پاسخ"
+  };
+  const parseMeta = (name) => {
+    const [group, feats] = (META[name] || "instant|").split("|");
+    return { group, feats: feats ? feats.split(",").filter((f) => FEATS.includes(f)) : [] };
   };
   /* well-known services: they get a small badge and come first in the
      "popular" sort. The list order is the ranking, so it stays stable. */
   const POPULAR = [
     "mail.tm", "temp-mail.org", "guerrillamail.com", "10minutemail.com", "yopmail.com",
-    "dropmail.me", "temp-mail.io", "tempmail.plus", "mail.cx", "emailnator.com"
+    "dropmail.me", "temp-mail.io", "tempmail.plus", "mail.cx", "emailnator.com",
+    "maildrop.cc", "mailinator.com", "simplelogin.io", "duckduckgo.com/email", "addy.io",
+    "relay.firefox.com", "mailsac.com", "tempmail.lol", "mail.gw", "DropmailBot"
+  ];
+  /* the top picks row: a short, hand-picked start for people in a hurry */
+  const PICKS = [
+    { name: "mail.tm", fa: "API رایگان و صندوق با رمز", en: "Free API, password-protected inbox" },
+    { name: "temp-mail.org", fa: "شناخته‌شده‌ترین، با اپ موبایل", en: "The best known, with mobile apps" },
+    { name: "guerrillamail.com", fa: "ارسال و پاسخ، فعال از ۲۰۰۶", en: "Send and reply, running since 2006" },
+    { name: "yopmail.com", fa: "هر نامی، بدون ساختن صندوق", en: "Any name, no inbox to create" },
+    { name: "simplelogin.io", fa: "مستعار متن‌باز با پاسخ", en: "Open-source aliases with reply" },
+    { name: "duckduckgo.com/email", fa: "فوروارد رایگان و حذف ردیاب", en: "Free forwarding that strips trackers" },
+    { name: "mailsac.com", fa: "API و صندوق عمومی برای تست", en: "API and public inboxes for tests" },
+    { name: "DropmailBot", fa: "ایمیل موقت داخل تلگرام", en: "Temporary email inside Telegram" }
   ];
   const POP_RANK = new Map(POPULAR.map((n, i) => [n, i]));
   /* the kind word is in the search text but not shown, so a match on it
      gets no highlight (there is nothing on the card to mark) */
   const makeItem = (o) => {
     const kind = o.type === "bot" ? "bot" : o.alias ? "alias" : "site";
+    const meta = o.type === "bot" ? { group: "bots", feats: [] } : parseMeta(o.name);
+    /* the ALIAS set decides the alias group, so the two can never disagree */
+    const group = o.type === "bot" ? "bots" : o.alias ? "alias" : meta.group === "alias" ? "instant" : meta.group;
     /* the words a card actually shows; the label is translated at use time,
        so a language switch keeps this correct */
     const shown = o.name + " " + o.display + " " + (kind === "bot" ? "t.me " : "") + o.host;
-    const hay = normalize(shown + " " + KIND_WORDS[kind]);
-    return Object.assign(o, { hay, hayC: compact(hay), shown: normalize(shown), labelKey: "item." + kind, kind, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity });
+    const hay = normalize(shown + " " + KIND_WORDS[kind] + " " + GROUP_WORDS[group] + " " + meta.feats.map((f) => FEAT_WORDS[f]).join(" "));
+    return Object.assign(o, { hay, hayC: compact(hay), shown: normalize(shown), labelKey: kind === "bot" ? "item.bot" : "item." + group, kind, group, feats: meta.feats, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity });
   };
   /* true when the word is part of the text on the card, so it can be marked */
   const shownHas = (it, w) => (it.shown + " " + normalize(t(it.labelKey))).includes(w);
@@ -342,12 +613,18 @@
     }))
   ];
 
+  /* the chip row: every group gets a chip. "sites" (every website) stays a
+     valid filter for links and the footer, without a chip of its own */
   const CATS = [
-    { key: "all",   icon: "i-layers" },
-    { key: "sites", icon: "i-globe"  },
-    { key: "bots",  icon: "i-bot"    },
-    { key: "alias", icon: "i-mail"   }
+    { key: "all",     icon: "i-layers" },
+    { key: "instant", icon: "i-bolt"   },
+    { key: "long",    icon: "i-key"    },
+    { key: "alias",   icon: "i-mail"   },
+    { key: "api",     icon: "i-code"   },
+    { key: "bots",    icon: "i-bot"    }
   ];
+  const CAT_KEYS = ["all", "sites", "instant", "long", "alias", "api", "bots"];
+  const GROUP_ICON = { instant: "i-bolt", long: "i-key", alias: "i-mail", api: "i-code", bots: "i-bot" };
 
   const itemLabel = (it) => t(it.labelKey);
 
@@ -355,10 +632,13 @@
     cat === "all" ? true :
     cat === "sites" ? it.type === "site" :
     cat === "bots" ? it.type === "bot" :
-    it.alias;
+    cat === "alias" ? it.alias :
+    it.group === cat;
+  /* every chosen feature must be on the item (AND) */
+  const hasFeats = (it, feats) => feats.every((f) => it.feats.includes(f));
 
   /* ---------- state ---------- */
-  const state = { q: "", raw: "", cat: "all", sort: "default" };
+  const state = { q: "", raw: "", cat: "all", sort: "default", feats: [] };
 
   /* ---------- card template ---------- */
   /* wrap the typed words in <mark>, so people see why a card matched.
@@ -400,6 +680,7 @@
       <div class="card-meta">
         <span class="card-name" title="${esc(it.display)}">${markMatch(it.display, it)}</span>
         <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${esc(itemLabel(it))}${it.pop !== Infinity ? `<span class="pop" title="${esc(t("card.popular"))}">★</span>` : ""}</span>
+        ${it.feats.length ? `<span class="card-tags">${it.feats.map((f) => `<i class="ftag${state.feats.includes(f) ? " on" : ""}" data-f="${f}">${esc(t("feat." + f))}</i>`).join("")}</span>` : ""}
       </div>
     </article>`;
   }
@@ -430,13 +711,31 @@
   });
   /* how many items each category holds for the current search; with no search
      these are the plain data counts */
-  function catCounts(words) {
-    const n = (cat) => ITEMS.filter((it) => inCat(it, cat) && matchesWords(it, words)).length;
-    return { all: n("all"), sites: n("sites"), bots: n("bots"), alias: n("alias") };
+  /* feats: the feature filters to apply (the plain totals pass none) */
+  function catCounts(words, feats = state.feats) {
+    const n = (cat) => ITEMS.filter((it) => inCat(it, cat) && hasFeats(it, feats) && matchesWords(it, words)).length;
+    const out = {};
+    CAT_KEYS.forEach((k) => { out[k] = n(k); });
+    return out;
   }
+  /* how many items each feature chip would leave, on top of the search,
+     the category and the features already chosen */
+  function featCounts() {
+    const words = queryWords();
+    const out = {};
+    FEATS.forEach((f) => {
+      const fs = state.feats.includes(f) ? state.feats : [...state.feats, f];
+      out[f] = ITEMS.filter((it) => inCat(it, state.cat) && hasFeats(it, fs) && matchesWords(it, words)).length;
+    });
+    return out;
+  }
+  /* the default order is the sectioned view: groups in a fixed order, and the
+     data order inside each group */
+  const sectioned = () => state.sort === "default";
   function visibleItems() {
     const words = queryWords();
-    let list = ITEMS.filter((it) => inCat(it, state.cat) && matchesWords(it, words));
+    let list = ITEMS.filter((it) => inCat(it, state.cat) && hasFeats(it, state.feats) && matchesWords(it, words));
+    if (sectioned()) list = [...list].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.id - b.id);
     /* sort with the page language, so digits and letters order the same way in both UI languages */
     if (state.sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name, lang));
     if (state.sort === "za") list = [...list].sort((a, b) => b.name.localeCompare(a.name, lang));
@@ -494,7 +793,7 @@
   function renderCats() {
     /* the hero and footer numbers always count the whole list; the chip numbers
        count the matches for the current search (kept in step by updateCatCounts) */
-    const totals = catCounts([]);
+    const totals = catCounts([], []);
     const counts = catCounts(queryWords());
     /* rebuilding the chips drops keyboard focus: remember which one had it */
     const focusEl = document.activeElement;
@@ -510,6 +809,7 @@
       <button class="${state.cat === c.key ? "on" : ""}" data-cat="${c.key}" aria-pressed="${state.cat === c.key}" type="button">
         ${t("cat." + c.key)}<em>${nf(counts[c.key])}</em>
       </button>`).join("");
+    renderFeats();
     if (focusKey) {
       const again = (focusDrawer ? $("#drawer-cats") : $("#cats"))?.querySelector(`[data-cat="${focusKey}"]`);
       if (again) again.focus({ preventScroll: true });
@@ -519,18 +819,49 @@
     /* the hero numbers count up once on first load, then set directly */
     if (!statsCounted) {
       statsCounted = true;
-      [["#chip-all", totals.all], ["#chip-sites", totals.sites], ["#chip-bots", totals.bots], ["#chip-alias", totals.alias]]
-        .forEach(([sel, target]) => countUp($(sel), target));
+      CAT_KEYS.forEach((k) => countUp($("#chip-" + k), totals[k]));
     } else {
-      setText("#chip-all", nf(totals.all));
-      setText("#chip-sites", nf(totals.sites));
-      setText("#chip-bots", nf(totals.bots));
-      setText("#chip-alias", nf(totals.alias));
+      CAT_KEYS.forEach((k) => setText("#chip-" + k, nf(totals[k])));
     }
-    setText("#ft-all", nf(totals.all));
-    setText("#ft-sites", nf(totals.sites));
-    setText("#ft-bots", nf(totals.bots));
-    setText("#ft-alias", nf(totals.alias));
+    CAT_KEYS.forEach((k) => setText("#ft-" + k, nf(totals[k])));
+  }
+
+  /* the feature chips: toggles that narrow any category (AND), each with the
+     number of items it would leave */
+  function renderFeats() {
+    const box = $("#feats");
+    if (!box) return;
+    const focusEl = document.activeElement;
+    const focusF = focusEl && focusEl.closest && focusEl.closest("#feats [data-feat]") ? focusEl.dataset.feat : null;
+    const counts = featCounts();
+    box.innerHTML = `<span class="feats-l" aria-hidden="true">${esc(t("feats.label"))}</span>` + FEATS.map((f) => {
+      const on = state.feats.includes(f);
+      return `<button class="feat${on ? " on" : ""}" type="button" data-feat="${f}" aria-pressed="${on}">${on ? icon("i-check") : ""}${esc(t("feat." + f))}<em>${nf(counts[f])}</em></button>`;
+    }).join("");
+    if (focusF) { const again = box.querySelector(`[data-feat="${focusF}"]`); if (again) again.focus({ preventScroll: true }); }
+  }
+
+  /* the top picks row: only on the plain list, where a newcomer starts */
+  function renderPicks() {
+    const box = $("#picks");
+    if (!box) return;
+    const show = !state.raw && state.cat === "all" && !state.feats.length && state.sort === "default";
+    box.hidden = !show;
+    if (!show || box.dataset.lang === lang) return;
+    box.dataset.lang = lang;
+    const byName = new Map(ITEMS.map((it) => [it.name, it]));
+    $("#picks-row").innerHTML = PICKS.map((p, i) => {
+      const it = byName.get(p.name);
+      if (!it) return "";
+      const fig = it.type === "bot"
+        ? `<svg class="bot-ic" aria-hidden="true"><use href="#i-bot"/></svg>`
+        : `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(it.host)}&sz=64" alt="" loading="lazy" decoding="async" data-letter="${esc(it.host[0].toUpperCase())}">`;
+      return `<a class="pick" href="${it.href}" target="_blank" rel="noopener noreferrer" data-pick="${esc(it.name)}">
+        <span class="pick-n" aria-hidden="true">${nf(i + 1)}</span>
+        <span class="pick-ic tile">${fig}</span>
+        <span class="pick-t"><b>${esc(it.display)}</b><small>${esc(lang === "fa" ? p.fa : p.en)}</small></span>
+      </a>`;
+    }).join("");
   }
 
   /* keep the chip numbers in step with the search: a typed word narrows every
@@ -538,10 +869,11 @@
      Only a number that really changed gets the short tick (see styles.css). */
   function updateCatCounts() {
     const counts = catCounts(queryWords());
-    $$("#cats .cat, #drawer-cats button").forEach((b) => {
+    const fcounts = featCounts();
+    $$("#cats .cat, #drawer-cats button, #feats [data-feat]").forEach((b) => {
       const em = b.querySelector("em");
       if (!em) return;
-      const next = nf(counts[b.dataset.cat]);
+      const next = nf(b.dataset.feat ? fcounts[b.dataset.feat] : counts[b.dataset.cat]);
       if (em.textContent === next) return;
       em.textContent = next;
       em.classList.remove("tick");
@@ -565,9 +897,9 @@
 
   /* why the list is empty: the search term, the category, both, or nothing */
   function emptyWhy() {
-    if (state.raw && state.cat !== "all") return t("empty.forCat", state.raw);
+    if (state.raw && (state.cat !== "all" || state.feats.length)) return t("empty.forCat", state.raw);
     if (state.raw) return t("empty.for", state.raw);
-    if (state.cat !== "all") return t("empty.cat");
+    if (state.cat !== "all" || state.feats.length) return t("empty.cat");
     return "";
   }
 
@@ -584,13 +916,17 @@
       parts.push(`<span class="fchip">${esc(t("cat." + state.cat))}
         <button type="button" data-clear="cat" aria-label="${esc(t("res.clearFilter"))}">${icon("i-x")}</button></span>`);
     }
+    state.feats.forEach((f) => {
+      parts.push(`<span class="fchip">${esc(t("feat." + f))}
+        <button type="button" data-clear="f:${f}" aria-label="${esc(t("res.clearFilter"))}">${icon("i-x")}</button></span>`);
+    });
     if (state.sort !== "default") {
       parts.push(`<span class="fchip">${esc(t("sort." + state.sort))}
         <button type="button" data-clear="sort" aria-label="${esc(t("res.clearSort"))}">${icon("i-x")}</button></span>`);
     }
     /* a filtered view has a deep link (?q=, ?cat=, ?sort=, ?lang=): let people
        copy it in one click instead of editing the address bar by hand */
-    if (state.raw || state.cat !== "all" || state.sort !== "default") {
+    if (state.raw || state.cat !== "all" || state.sort !== "default" || state.feats.length) {
       parts.push(`<button class="reslink" type="button" data-share="1">${icon("i-copy")}<span>${t("res.copyLink")}</span></button>`);
       parts.push(`<button class="linkish" type="button" data-clear="all">${t("res.clearAll")}</button>`);
     }
@@ -598,10 +934,10 @@
     const resFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#resbar [data-clear]") ? document.activeElement.dataset.clear : null;
     $("#resbar").innerHTML = parts.join(" ");
     if (resFocus) { const again = $(`#resbar [data-clear="${resFocus}"]`); if (again) again.focus({ preventScroll: true }); }
-    const sig = n + "|" + state.raw + "|" + state.cat + "|" + state.sort + "|" + lang;
+    const sig = n + "|" + state.raw + "|" + state.cat + "|" + state.feats.join(",") + "|" + state.sort + "|" + lang;
     if (sig !== lastAnnounce) {
       lastAnnounce = sig;
-      $("#announce").textContent = n === 0 ? emptyWhy() || t("empty.title") : t("res.count", n).replace(/<[^>]+>/g, "") + (state.raw ? " · " + t("res.search", state.raw) : "") + (state.cat !== "all" ? " · " + t("cat." + state.cat) : "") + (state.sort !== "default" ? " · " + t("sort." + state.sort) : "");
+      $("#announce").textContent = n === 0 ? emptyWhy() || t("empty.title") : t("res.count", n).replace(/<[^>]+>/g, "") + (state.raw ? " · " + t("res.search", state.raw) : "") + (state.cat !== "all" ? " · " + t("cat." + state.cat) : "") + state.feats.map((f) => " · " + t("feat." + f)).join("") + (state.sort !== "default" ? " · " + t("sort." + state.sort) : "");
     }
   }
 
@@ -652,7 +988,24 @@
     /* the list fades in on a filter change; while typing it must stay still */
     const typing = pendingTyped;
     pendingTyped = false;
-    grid.innerHTML = list.map((it, i) => cardHTML(it, i)).join("");
+    /* the default order shows a heading over each group, with its count */
+    let html = "", prev = null;
+    const groupN = {};
+    if (sectioned()) list.forEach((it) => { groupN[it.group] = (groupN[it.group] || 0) + 1; });
+    list.forEach((it, i) => {
+      if (sectioned() && it.group !== prev) {
+        prev = it.group;
+        html += `<div class="grp-h" role="heading" aria-level="3" data-group="${it.group}">
+          <span class="grp-ic" aria-hidden="true">${icon(GROUP_ICON[it.group])}</span>
+          <span class="grp-t"><b>${esc(t("grp." + it.group))}</b><small>${esc(t("grp." + it.group + ".d"))}</small></span>
+          <em class="grp-n">${esc(t("grp.count", groupN[it.group]))}</em>
+        </div>`;
+      }
+      html += cardHTML(it, i);
+    });
+    grid.innerHTML = html;
+    grid.classList.toggle("sectioned", sectioned());
+    renderPicks();
     /* while typing, the rebuilt cards must not replay their entrance, or the list jumps on every key */
     grid.classList.toggle("typing", typing);
     grid.classList.remove("refreshed", "from-up", "from-down");
@@ -755,7 +1108,7 @@
 
   /* ---------- events ---------- */
   function setCat(cat) {
-    if (!["all", "sites", "bots", "alias"].includes(cat)) return;
+    if (!CAT_KEYS.includes(cat)) return;
     /* clicking the active chip again would only replay the list fade,
        but still bring the chip back into view if the row was scrolled */
     if (state.cat === cat) { revealActiveCat(); return; }
@@ -768,6 +1121,19 @@
     render();
     revealActiveCat();
     popActiveCat();
+    syncUrl("push");
+  }
+
+  /* turn one feature filter on or off; features combine with AND */
+  function setFeat(f, on) {
+    if (!FEATS.includes(f)) return;
+    const has = state.feats.includes(f);
+    const next = on === undefined ? !has : on;
+    if (next === has) return;
+    /* keep the fixed FEATS order, so the URL and the chips read the same way */
+    state.feats = FEATS.filter((x) => (x === f ? next : state.feats.includes(x)));
+    renderFeats();
+    render();
     syncUrl("push");
   }
 
@@ -787,7 +1153,8 @@
      instead of three renders and two pushes */
   function clearAll() {
     pendingTyped = false;
-    state.raw = ""; state.q = ""; state.cat = "all"; state.sort = "default";
+    state.raw = ""; state.q = ""; state.cat = "all"; state.sort = "default"; state.feats = [];
+    renderFeats();
     $("#q").value = "";
     $("#hd-search").classList.remove("has-value");
     $("#q-clear").hidden = true;
@@ -828,6 +1195,7 @@
       const u = new URL(location.href);
       if (state.raw) u.searchParams.set("q", state.raw); else u.searchParams.delete("q");
       if (state.cat !== "all") u.searchParams.set("cat", state.cat); else u.searchParams.delete("cat");
+      if (state.feats.length) u.searchParams.set("f", state.feats.join(",")); else u.searchParams.delete("f");
       if (state.sort !== "default") u.searchParams.set("sort", state.sort); else u.searchParams.delete("sort");
       const next = u.pathname + u.search + u.hash;
       if (next === location.pathname + location.search + location.hash) return;
@@ -841,7 +1209,13 @@
   function applyUrlState() {
     const p = new URLSearchParams(location.search);
     const cat = p.get("cat"), sort = p.get("sort"), q = p.get("q") || "";
-    state.cat = ["all", "sites", "bots", "alias"].includes(cat) ? cat : "all";
+    state.cat = CAT_KEYS.includes(cat) ? cat : "all";
+    /* features: a comma list, unknown names dropped, kept in the fixed order */
+    const fRaw = p.get("f");
+    const fWant = (fRaw || "").split(",").map((x) => x.trim());
+    state.feats = FEATS.filter((x) => fWant.includes(x));
+    const fClean = fRaw !== null && fRaw !== state.feats.join(",");
+    renderFeats();
     /* Back/forward also slides the list, in the direction of the new order */
     const order = ["default", "popular", "az", "za"];
     const nextSort = ["default", "az", "za", "popular"].includes(sort) ? sort : "default";
@@ -856,7 +1230,7 @@
     /* a shared link longer than the input limit, with only spaces, or with
        an unknown category or sort is cleaned in the URL too; the default
        Persian needs no lang parameter, just like persistLang writes it */
-    if (q.length > 120 || q.trim() !== q || !["all", "sites", "bots", "alias"].includes(cat) || !["default", "az", "za", "popular"].includes(sort)) syncUrl();
+    if (q.length > 120 || q.trim() !== q || !CAT_KEYS.includes(cat) || !["default", "az", "za", "popular"].includes(sort) || fClean) syncUrl();
     if (p.get("lang") === "fa") {
       try { const u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u); } catch (_) { /* history unavailable */ }
     }
@@ -1180,14 +1554,20 @@
         if (catBtn.closest(".ft-list")) e.preventDefault();
         setCat(catBtn.dataset.cat);
         setDrawer(false);
-        if (catBtn.closest(".ft-list") || catBtn.closest(".drawer")) {
+        if (catBtn.closest(".ft-list") || catBtn.closest(".drawer") || catBtn.closest(".stats-bar")) {
           $("#logos").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
           const chip = $(`#cats .cat[data-cat="${catBtn.dataset.cat}"]`);
           if (chip) chip.focus({ preventScroll: true });
         }
       }
+      const featBtn = e.target.closest("#feats [data-feat]");
+      if (featBtn) setFeat(featBtn.dataset.feat);
       const clear = e.target.closest("[data-clear]");
-      if (clear) {
+      if (clear && clear.dataset.clear.startsWith("f:")) {
+        setFeat(clear.dataset.clear.slice(2), false);
+        const chip = $(`#feats [data-feat="${clear.dataset.clear.slice(2)}"]`);
+        if (chip) chip.focus({ preventScroll: true });
+      } else if (clear) {
         const what = clear.dataset.clear;
         if (what === "all") clearAll();
         else if (what === "q") { $("#q").value = ""; setQuery(""); }

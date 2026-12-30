@@ -76,18 +76,21 @@ function search(window, text) {
 
 const cards = (window) => window.document.querySelectorAll("#grid .card").length;
 
+/* the directory counts, kept in one place: 147 sites (85 instant, 32
+   long-lived, 21 alias, 9 API) + 15 Telegram bots */
+const N = { all: 162, sites: 147, instant: 85, long: 32, alias: 21, api: 9, bots: 15 };
+const fa = (n) => Number(n).toLocaleString("fa-IR");
+
 test("renders all items and live counters from the data arrays", async () => {
   const dom = await loadApp();
   const d = dom.window.document;
-  assert.equal(cards(dom.window), 97);
-  assert.equal(d.querySelector("#ft-all").textContent, "۹۷");
-  assert.equal(d.querySelector("#ft-sites").textContent, "۸۲");
-  assert.equal(d.querySelector("#ft-bots").textContent, "۱۵");
-  assert.equal(d.querySelector("#ft-alias").textContent, "۷");
+  assert.equal(cards(dom.window), N.all);
+  for (const k of Object.keys(N)) assert.equal(d.querySelector("#ft-" + k).textContent, fa(N[k]), k);
   for (const el of d.querySelectorAll(".hero-stats .stat b")) {
     assert.match(el.textContent, /[۰-۹]+/);
   }
-  assert.equal(d.querySelectorAll("#cats .cat").length, 4);
+  assert.equal(d.querySelectorAll("#cats .cat").length, 6);
+  assert.deepEqual([...d.querySelectorAll("#cats .cat")].map((b) => b.dataset.cat), ["all", "instant", "long", "alias", "api", "bots"]);
   dom.window.close();
 });
 
@@ -95,18 +98,18 @@ test("separator-only search words do not match every card", async () => {
   const dom = await loadApp();
   const w = dom.window;
 
-  /* "@" appears on bot cards only: it must return the 15 bots, not all 97 items */
+  /* "@" appears on bot cards only: it must return the 15 bots, not all items */
   search(w, "@");
   assert.equal(cards(w), 15);
 
   /* "-" must only match names that really contain a hyphen */
   search(w, "-");
   const dashed = cards(w);
-  assert.ok(dashed > 0 && dashed < 97, `expected a subset, got ${dashed}`);
+  assert.ok(dashed > 0 && dashed < N.all, `expected a subset, got ${dashed}`);
 
   /* ordinary multi-word and single-word search still work */
   search(w, "drop mail");
-  assert.equal(cards(w), 2);
+  assert.equal(cards(w), 3); /* dropmail.me, maildrop.cc and @DropmailBot */
   search(w, "yop");
   assert.equal(cards(w), 1);
 
@@ -121,12 +124,13 @@ test("separator-only search words do not match every card", async () => {
 test("category filters use the data counts", async () => {
   const dom = await loadApp();
   const w = dom.window;
-  w.document.querySelector('#cats .cat[data-cat="alias"]').click();
-  assert.equal(cards(w), 7);
-  w.document.querySelector('#cats .cat[data-cat="bots"]').click();
-  assert.equal(cards(w), 15);
-  w.document.querySelector('#cats .cat[data-cat="sites"]').click();
-  assert.equal(cards(w), 82);
+  for (const k of ["alias", "bots", "instant", "long", "api"]) {
+    w.document.querySelector(`#cats .cat[data-cat="${k}"]`).click();
+    assert.equal(cards(w), N[k], k);
+  }
+  /* "sites" has no chip but stays a valid filter for the footer and old links */
+  w.document.querySelector('.ft-list [data-cat="sites"]').click();
+  assert.equal(cards(w), N.sites);
   dom.window.close();
 });
 
@@ -191,8 +195,8 @@ test("an English shared link keeps its language, search and direction", async ()
   assert.equal(d.documentElement.lang, "en");
   assert.equal(d.documentElement.dir, "ltr");
   assert.equal(d.querySelector("#q").value, "mail");
-  assert.match(d.title, /82 disposable email sites & 15 Telegram bots/);
-  assert.ok(cards(w) > 0 && cards(w) < 97);
+  assert.match(d.title, new RegExp(`${N.sites} disposable email sites & ${N.bots} Telegram bots`));
+  assert.ok(cards(w) > 0 && cards(w) < N.all);
   assert.equal(d.querySelector("#copy-all span").textContent, "Copy all");
   dom.window.close();
 });
@@ -358,16 +362,16 @@ test("a saved English choice is written to the URL and kept on filter and Back",
   /* the saved choice becomes ?lang=en, so the URL never loses English */
   assert.equal(new URL(w.location.href).searchParams.get("lang"), "en");
   const before = w.location.href;
-  d.querySelector('#cats .cat[data-cat="sites"]').click();
+  d.querySelector('#cats .cat[data-cat="instant"]').click();
   const pushed = new URL(w.location.href);
-  assert.equal(pushed.searchParams.get("cat"), "sites");
+  assert.equal(pushed.searchParams.get("cat"), "instant");
   assert.equal(pushed.searchParams.get("lang"), "en");
   /* Back to the first entry must stay English, not flip to Persian */
   w.history.replaceState(w.history.state, "", before);
   w.dispatchEvent(new w.PopStateEvent("popstate"));
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(d.documentElement.lang, "en");
-  assert.equal(cards(w), 97);
+  assert.equal(cards(w), N.all);
   dom.window.close();
 });
 
@@ -382,7 +386,7 @@ test("a category change pops the active chip and Clear all pops All", async () =
   assert.equal(on.classList.contains("pop"), true);
   /* Clear all in the results bar returns to the full list and the All chip */
   d.querySelector('#resbar [data-clear="all"]').click();
-  assert.equal(cards(w), 97);
+  assert.equal(cards(w), N.all);
   assert.equal(d.querySelector("#q").value, "");
   const all = d.querySelector("#cats .cat.on");
   assert.equal(all.dataset.cat, "all");
@@ -401,7 +405,7 @@ test("Esc clears an active search from anywhere outside another field", async ()
   card.focus();
   card.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   assert.equal(d.querySelector("#q").value, "");
-  assert.equal(cards(w), 97);
+  assert.equal(cards(w), N.all);
   assert.equal(d.activeElement, d.querySelector("#q"));
   /* another field keeps its own Esc: the sort select must not clear the search */
   search(w, "yop");
@@ -667,7 +671,7 @@ test("Home and End jump to the first and last card and hold the page still at th
 test("unknown category and sort in a shared link fall back to defaults", async () => {
   const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?cat=nope&sort=weird");
   const w = dom.window;
-  assert.equal(cards(w), 97);
+  assert.equal(cards(w), N.all);
   assert.equal(w.document.querySelector("#sort").value, "default");
   assert.equal(new URL(w.location.href).searchParams.get("cat"), null);
   assert.equal(new URL(w.location.href).searchParams.get("sort"), null);
@@ -826,22 +830,23 @@ test("the category counts follow the search and tick when they change", async ()
   const faDigits = (s) => Number(String(s).replace(/[۰-۹]/g, (x) => "۰۱۲۳۴۵۶۷۸۹".indexOf(x)));
   const chipNum = (cat) => faDigits(d.querySelector(`#cats .cat[data-cat="${cat}"] em`).textContent);
   const drawerNum = (cat) => faDigits(d.querySelector(`#drawer-cats button[data-cat="${cat}"] em`).textContent);
-  const chipCounts = () => [chipNum("all"), chipNum("sites"), chipNum("bots"), chipNum("alias")];
+  const chipCounts = () => [chipNum("all"), chipNum("instant"), chipNum("long"), chipNum("alias"), chipNum("api"), chipNum("bots")];
+  const plain = [N.all, N.instant, N.long, N.alias, N.api, N.bots];
 
   /* with no search the row shows the data counts */
-  assert.deepEqual(chipCounts(), [97, 82, 15, 7]);
+  assert.deepEqual(chipCounts(), plain);
 
   /* a search narrows every chip to its matches, in the header row and in the menu */
   search(w, "mail");
   const total = cards(w);
-  assert.ok(total > 0 && total < 97);
+  assert.ok(total > 0 && total < N.all);
   assert.equal(chipNum("all"), total);
-  assert.equal(chipNum("sites") + chipNum("bots"), total);
+  assert.equal(chipNum("instant") + chipNum("long") + chipNum("alias") + chipNum("api") + chipNum("bots"), total);
   assert.ok(chipNum("bots") > 0 && chipNum("bots") < 15);
   assert.equal(drawerNum("all"), total);
   assert.equal(drawerNum("bots"), chipNum("bots"));
   /* the hero and footer totals still count the whole list */
-  assert.equal(d.querySelector("#ft-all").textContent, "۹۷");
+  assert.equal(d.querySelector("#ft-all").textContent, fa(N.all));
   /* only the number that changed flips, and the flip is off with reduced motion */
   assert.equal(d.querySelector('#cats .cat[data-cat="all"] em').classList.contains("tick"), true);
   assert.match(cssFile, /\.cat em\.tick,\.drawer-cats button em\.tick\{display:inline-block;animation:countTick \.3s var\(--ease\)\}/);
@@ -854,16 +859,16 @@ test("the category counts follow the search and tick when they change", async ()
 
   /* a search with no match shows zero everywhere, and clearing brings the plain counts back */
   search(w, "zzzz");
-  assert.deepEqual(chipCounts(), [0, 0, 0, 0]);
+  assert.deepEqual(chipCounts(), [0, 0, 0, 0, 0, 0]);
   search(w, "");
-  assert.deepEqual(chipCounts(), [97, 82, 15, 7]);
+  assert.deepEqual(chipCounts(), plain);
 
   /* the same counts show in English, with Latin digits */
   search(w, "mail");
   const faCounts = chipCounts();
   d.querySelector('.lang-btn[data-lang="en"]').click();
   assert.deepEqual(
-    ["all", "sites", "bots", "alias"].map((c) => d.querySelector(`#cats .cat[data-cat="${c}"] em`).textContent),
+    ["all", "instant", "long", "alias", "api", "bots"].map((c) => d.querySelector(`#cats .cat[data-cat="${c}"] em`).textContent),
     faCounts.map(String)
   );
   dom.window.close();
@@ -898,4 +903,117 @@ test("the toast check mark draws itself in for a success", async () => {
   assert.match(cssFile, /@keyframes toastCheck\{0%\{stroke-dashoffset:1\}55%\{stroke-dashoffset:0\}100%\{stroke-dashoffset:0\}\}/);
   assert.match(cssFile, /\.toast\.show:not\(\.info\) #toast-ic use\{animation:none\}/);
   dom.window.close();
+});
+
+test("the default order shows one section per category, with its count", async () => {
+  const dom = await loadApp();
+  const d = dom.window.document;
+  const heads = [...d.querySelectorAll("#grid .grp-h")];
+  assert.deepEqual(heads.map((h) => h.dataset.group), ["instant", "long", "alias", "api", "bots"]);
+  assert.deepEqual(heads.map((h) => h.querySelector(".grp-n").textContent), [N.instant, N.long, N.alias, N.api, N.bots].map((n) => `${fa(n)} مورد`));
+  /* every card sits under the heading of its own group */
+  let group = null;
+  for (const el of d.querySelectorAll("#grid > *")) {
+    if (el.classList.contains("grp-h")) group = el.dataset.group;
+    else assert.ok(el.classList.contains("card") && group);
+  }
+  /* a sorted list is one flat list without headings */
+  const select = d.querySelector("#sort");
+  select.value = "az";
+  select.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  assert.equal(d.querySelectorAll("#grid .grp-h").length, 0);
+  assert.equal(cards(dom.window), N.all);
+  dom.window.close();
+});
+
+test("feature filters combine with the category, live in the URL and clear from the results bar", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const feat = (f) => d.querySelector(`#feats [data-feat="${f}"]`);
+  assert.deepEqual([...d.querySelectorAll("#feats [data-feat]")].map((b) => b.dataset.feat), ["api", "domain", "life", "reply"]);
+  const apiCount = Number(feat("api").querySelector("em").textContent.replace(/[۰-۹]/g, (x) => "۰۱۲۳۴۵۶۷۸۹".indexOf(x)));
+  feat("api").click();
+  assert.equal(feat("api").getAttribute("aria-pressed"), "true");
+  assert.equal(cards(w), apiCount);
+  assert.equal(new URL(w.location.href).searchParams.get("f"), "api");
+  /* every visible card carries the API tag */
+  for (const c of d.querySelectorAll("#grid .card")) assert.ok(c.querySelector('.ftag[data-f="api"]'), c.dataset.name);
+  /* AND with a second feature and a category */
+  feat("domain").click();
+  d.querySelector('#cats .cat[data-cat="alias"]').click();
+  const u = new URL(w.location.href);
+  assert.equal(u.searchParams.get("f"), "api,domain");
+  assert.equal(u.searchParams.get("cat"), "alias");
+  assert.ok(cards(w) > 0 && cards(w) < N.alias);
+  /* the results bar clears one feature */
+  d.querySelector('#resbar [data-clear="f:domain"]').click();
+  assert.equal(new URL(w.location.href).searchParams.get("f"), "api");
+  /* Clear all drops the features too */
+  d.querySelector('#resbar [data-clear="all"]').click();
+  assert.equal(cards(w), N.all);
+  assert.equal(d.querySelectorAll("#feats .feat.on").length, 0);
+  dom.window.close();
+});
+
+test("a shared link restores features and drops unknown ones", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?f=reply,nope,api");
+  const w = dom.window;
+  const d = w.document;
+  assert.equal(new URL(w.location.href).searchParams.get("f"), "api,reply");
+  assert.deepEqual([...d.querySelectorAll("#feats .feat.on")].map((b) => b.dataset.feat), ["api", "reply"]);
+  assert.ok(cards(w) > 0);
+  for (const c of d.querySelectorAll("#grid .card")) {
+    assert.ok(c.querySelector('.ftag[data-f="api"]') && c.querySelector('.ftag[data-f="reply"]'), c.dataset.name);
+  }
+  dom.window.close();
+});
+
+test("top picks show on the plain list only and link to real entries", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  const picks = [...d.querySelectorAll("#picks .pick")];
+  assert.equal(picks.length, 8);
+  assert.equal(d.querySelector("#picks").hidden, false);
+  const names = new Set([...d.querySelectorAll("#grid .card")].map((c) => c.dataset.name.replace(/^@/, "")));
+  for (const p of picks) assert.ok(names.has(p.dataset.pick), p.dataset.pick);
+  search(w, "mail");
+  assert.equal(d.querySelector("#picks").hidden, true);
+  search(w, "");
+  assert.equal(d.querySelector("#picks").hidden, false);
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  assert.equal(d.querySelector("#picks").hidden, true);
+  dom.window.close();
+});
+
+test("the stats bar counts every category and filters the list when tapped", async () => {
+  const dom = await loadApp();
+  const w = dom.window;
+  const d = w.document;
+  await new Promise((r) => setTimeout(r, 900)); /* let the count-up finish */
+  for (const k of ["all", "instant", "long", "alias", "api", "bots"]) {
+    assert.equal(d.querySelector("#chip-" + k).textContent, fa(N[k]), k);
+  }
+  d.querySelector('.stats-bar [data-cat="api"]').click();
+  assert.equal(cards(w), N.api);
+  assert.equal(d.querySelector("#cats .cat.on").dataset.cat, "api");
+  dom.window.close();
+});
+
+test("the data has no duplicates and every site has a known group", () => {
+  const block = (name) => appFile.match(new RegExp(`const ${name} = (?:new Set\\()?\\[([\\s\\S]*?)\\]`))[1];
+  const list = (name) => [...block(name).matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const sites = list("SITES");
+  assert.equal(sites.length, N.sites);
+  assert.equal(new Set(sites).size, sites.length);
+  assert.equal(new Set(sites.map((x) => x.split("/")[0].replace(/^www\./, ""))).size, sites.length, "one entry per host");
+  const meta = Object.fromEntries([...appFile.match(/const META = \{([\s\S]*?)\n  \};/)[1].matchAll(/"([^"]+)": "([a-z]+)\|([a-z,]*)"/g)].map((m) => [m[1], m[2]]));
+  for (const x of sites) assert.ok(["instant", "long", "alias", "api"].includes(meta[x]), x);
+  const alias = list("ALIAS");
+  assert.deepEqual(new Set(alias), new Set(sites.filter((x) => meta[x] === "alias")));
+  assert.equal(list("BOTS").length, N.bots);
+  /* the static fallbacks in the HTML and the manifest match the data */
+  assert.match(htmlFile, new RegExp(`${N.sites} temporary email sites and ${N.bots} Telegram bots`));
+  assert.match(readFileSync(resolve(root, "manifest.webmanifest"), "utf8"), new RegExp(`${N.sites} temp-mail sites`));
 });

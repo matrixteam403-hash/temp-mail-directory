@@ -858,3 +858,143 @@ html[dir="ltr"] .select{background-position:right 10px center}
   .cat em.tick,.drawer-cats button em.tick{animation:none}
   .toast.show:not(.info) #toast-ic use{animation:none}
 }
+
+/* ============================================================
+   Design pass 2026-12-29 — fewer frames, edge-to-edge mobile
+   Borders that only framed a box are gone; surfaces separate by
+   tone instead. Hover/focus still draw an accent ring.
+   ============================================================ */
+.promo{border:0;box-shadow:0 30px 70px -38px rgba(0,0,0,.75)}
+.stat{border-color:transparent;background:rgba(3,20,10,.36)}
+.hero-stats .stat:hover{border-color:rgba(168,255,202,.28)}
+.alert{border:0}
+.intro article{border-color:transparent;background:var(--surface)}
+.intro article:hover{border-color:var(--accent-line)}
+.gal-bar{border:0}
+.card{border-color:transparent;background:var(--surface)}
+.card:hover,.card:focus-within{border-color:var(--accent-line)}
+#hd{border-bottom-color:rgba(255,255,255,.05)}
+@media (max-width:720px){
+  .wrap{padding-inline:14px}
+  .promo{margin-inline:-14px;border-radius:0;box-shadow:none}
+  .promo::before{inset-inline:0}
+  .alert{border-radius:14px}
+}
+@media (max-width:380px){
+  .wrap{padding-inline:12px}
+  .promo{margin-inline:-12px}
+}
+
+/* ============================================================
+   Layout 2026-12-30 — sections by category, compact cards,
+   feature filters, top picks and a compact stats bar.
+   Mobile stays borderless and edge to edge.
+   ============================================================ */
+/* the gallery section is .sec.wrap: ".sec{padding:62px 0 0}" reset its side
+   padding, so between the phone layout and the max width it touched the edges */
+@media (min-width:721px){.sec.wrap{padding-inline:24px}}
+
+/* --- compact stats bar in the hero: every number is a filter --- */
+.hero-stats.stats-bar{display:flex;flex-wrap:wrap;gap:6px;max-width:700px;margin-top:22px}
+.stats-bar .stat{flex:1 1 0;min-width:0;align-items:flex-start;text-align:start;font:inherit;color:inherit;cursor:pointer;padding:8px 11px;border:1px solid transparent;transition:background .2s,border-color .2s,transform .2s var(--ease)}
+.stats-bar .stat b{font-size:18px;line-height:1.35}
+.stats-bar .stat span{font-size:10.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats-bar .stat:hover{border-color:rgba(168,255,202,.28);transform:translateY(-1px)}
+.stats-bar .stat-all{background:rgba(34,197,94,.2)}
+.stats-note{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:11.5px;color:#cfe9db}
+.stats-note svg{width:14px;height:14px;flex:none;color:var(--accent-hi)}
+
+/* --- feature filters: a second row in the toolbar --- */
+.feats{display:flex;align-items:center;gap:6px;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px}
+.feats::-webkit-scrollbar{display:none}
+.feats-l{flex:none;font-size:11.5px;font-weight:700;color:var(--muted)}
+.feat{display:inline-flex;align-items:center;gap:6px;flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--text-2);font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.feat svg{width:13px;height:13px}
+.feat em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.feat:hover{border-color:var(--accent-line);color:var(--text)}
+.feat.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-hi)}
+.feat.on em{color:var(--accent-hi)}
+
+/* --- top picks row --- */
+.picks{margin-top:18px}
+.picks[hidden]{display:none}
+.picks-head{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:10px}
+.picks-head h3{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:15px;font-weight:900;color:var(--text)}
+.picks-head h3 svg{width:16px;height:16px;color:var(--accent-hi)}
+.picks-head p{margin:0;font-size:12px;color:var(--muted)}
+.picks-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pick{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:14px;background:linear-gradient(145deg,rgba(34,197,94,.12),var(--surface) 62%);transition:transform .2s var(--ease),box-shadow .2s}
+.pick:hover,.pick:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px var(--accent-line)}
+.pick-n{position:absolute;top:6px;inset-inline-end:10px;font-size:10px;font-weight:800;color:var(--muted-2);font-variant-numeric:tabular-nums}
+.pick .pick-ic.tile{width:40px;height:40px;flex:none;aspect-ratio:auto;padding:8px;border-radius:10px}
+.pick-ic .ph{font-size:18px}
+.pick-ic svg.bot-ic{width:70%;height:70%}
+.pick-t{display:flex;flex-direction:column;min-width:0}
+.pick-t b{font-size:13px;font-weight:800;direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[lang="en"] .pick-t b{text-align:left}
+.pick-t small{font-size:11px;line-height:1.6;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* --- section headings inside the grid (default order) --- */
+.grp-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-top:26px;padding:2px 2px 4px}
+#grid .grp-h:first-child{margin-top:6px}
+.grp-ic{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--accent-soft);color:var(--accent-hi)}
+.grp-ic svg{width:18px;height:18px}
+.grp-t{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.grp-t b{font-size:16px;font-weight:900;color:var(--text);line-height:1.5}
+.grp-t small{font-size:12px;line-height:1.6;color:var(--muted)}
+.grp-n{flex:none;font-style:normal;font-size:12px;font-weight:800;color:var(--accent-hi);background:var(--accent-soft);padding:4px 10px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* --- compact cards: logo, name and tags, actions at the end --- */
+#grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+#grid .card{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px}
+#grid .card:hover,#grid .card:focus-within{transform:translateY(-2px)}
+#grid .card .tile{width:46px;height:46px;aspect-ratio:auto;padding:9px;border-radius:11px}
+#grid .card .tile .ph{font-size:20px;font-weight:500}
+#grid .card .tile{order:0}
+#grid .card-meta{order:1;padding:0;min-width:0}
+#grid .card-name{font-size:13.5px}
+#grid .card .quick{order:2;position:static;inset:auto;opacity:1;transform:none;display:flex;gap:4px;margin:0}
+#grid .card .quick a,#grid .card .quick button{flex:none;width:34px;height:34px;padding:0;justify-content:center;border-radius:9px;background:var(--surface-2);border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--text-2)}
+#grid .card .quick a:hover,#grid .card .quick button:hover,#grid .card .quick button.copied{background:var(--accent);color:var(--accent-ink)}
+#grid .card .quick svg{width:15px;height:15px}
+#grid .card .quick-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.ftag{flex:none;font-style:normal;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--text-2);white-space:nowrap}
+.ftag.on{background:var(--accent-soft);color:var(--accent-hi)}
+
+@media (max-width:1000px){
+  .picks-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .hero-stats.stats-bar{margin-top:16px}
+  .stats-bar .stat{flex:1 1 calc(33.333% - 6px)}
+  .stats-bar .stat b{font-size:17px}
+  /* phones: picks swipe sideways, edge to edge */
+  .picks-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-14px;padding-inline:14px;scroll-padding-inline:14px}
+  .picks-row::-webkit-scrollbar{display:none}
+  .pick{flex:0 0 min(78%,300px);scroll-snap-align:start}
+  /* the list becomes full-bleed rows, separated by tone, not by frames */
+  #grid{grid-template-columns:minmax(0,1fr);gap:2px;margin-inline:-14px}
+  #grid .card{border-radius:0;padding:10px 14px;gap:10px}
+  #grid .card:hover,#grid .card:focus-within{transform:none}
+  .grp-h{padding-inline:14px;margin-top:20px}
+  .grp-t b{font-size:15px}
+}
+@media (max-width:380px){
+  .picks-row{margin-inline:-12px;padding-inline:12px;scroll-padding-inline:12px}
+  #grid{margin-inline:-12px}
+  #grid .card{padding:10px 12px;grid-template-columns:40px minmax(0,1fr) auto}
+  #grid .card .tile{width:40px;height:40px;padding:8px}
+  #grid .card .quick a,#grid .card .quick button{width:32px;height:32px}
+  .grp-h{padding-inline:12px;gap:10px}
+  .grp-t small{display:none}
+  .stats-bar .stat{padding:7px 8px}
+  .stats-bar .stat span{font-size:10px}
+}
+@media (hover:none) and (pointer:coarse){
+  #grid .card .quick a,#grid .card .quick button{width:40px;height:40px}
+  .feat{height:38px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pick,.stats-bar .stat{transition:none}
+}
