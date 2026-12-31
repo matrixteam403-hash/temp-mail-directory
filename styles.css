@@ -752,6 +752,8 @@ html[dir="ltr"] .select{background-position:right 10px center}
 
 /* --- popular badge, copy feedback, softer card entrance --- */
 .card-cat .pop{margin-inline-start:6px;color:var(--accent-hi);font-size:11px;vertical-align:1px}
+/* "New" badge on the latest additions: a soft accent tint, no border */
+.card-tags .new{flex:none;font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;background:rgba(34,197,94,.16);color:var(--accent-hi);white-space:nowrap}
 .card.copied{border-color:var(--accent);box-shadow:0 0 0 2px rgba(34,197,94,.28),0 18px 36px -18px rgba(0,0,0,.85)}
 @keyframes riseSoft{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 /* fill backwards: keep the hidden start during the delay, but release the
@@ -778,6 +780,11 @@ html[dir="ltr"] .select{background-position:right 10px center}
 .card-name mark{background:rgba(34,197,94,.28);color:inherit;border-radius:4px;padding:0 1px;box-shadow:0 0 0 1px rgba(34,197,94,.35) inset}
 .empty-why{margin:6px auto 0;font-size:12.5px;color:var(--text-2);max-width:420px;overflow-wrap:anywhere}
 .empty-why:empty{display:none}
+/* the suggest link under the empty state: a quiet text link, no border */
+.empty-suggest{display:flex;width:fit-content;max-width:100%;align-items:center;justify-content:center;gap:7px;margin:14px auto 0;padding:8px 4px;min-height:44px;font-size:13px;color:var(--text-2);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px;overflow-wrap:anywhere;transition:color .2s}
+.empty-suggest svg{width:15px;height:15px;margin:0;color:var(--muted);flex:none}
+.empty-suggest:hover{color:var(--accent-hi);text-decoration-color:currentColor}
+.empty-suggest:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 
 /* --- small polish --- */
 /* typing rebuilds the grid on every key: keep the cards still, or the entrance stagger replays and the list jumps */

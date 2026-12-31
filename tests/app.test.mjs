@@ -76,9 +76,9 @@ function search(window, text) {
 
 const cards = (window) => window.document.querySelectorAll("#grid .card").length;
 
-/* the directory counts, kept in one place: 147 sites (85 instant, 32
-   long-lived, 21 alias, 9 API) + 15 Telegram bots */
-const N = { all: 162, sites: 147, instant: 85, long: 32, alias: 21, api: 9, bots: 15 };
+/* the directory counts, kept in one place: 164 sites (95 instant, 33
+   long-lived, 24 alias, 12 API) + 18 Telegram bots */
+const N = { all: 182, sites: 164, instant: 95, long: 33, alias: 24, api: 12, bots: 18 };
 const fa = (n) => Number(n).toLocaleString("fa-IR");
 
 test("renders all items and live counters from the data arrays", async () => {
@@ -98,9 +98,9 @@ test("separator-only search words do not match every card", async () => {
   const dom = await loadApp();
   const w = dom.window;
 
-  /* "@" appears on bot cards only: it must return the 15 bots, not all items */
+  /* "@" appears on bot cards only: it must return the bots, not all items */
   search(w, "@");
-  assert.equal(cards(w), 15);
+  assert.equal(cards(w), N.bots);
 
   /* "-" must only match names that really contain a hyphen */
   search(w, "-");
@@ -551,7 +551,7 @@ test("a tap outside the open mobile menu only closes it and runs nothing underne
   burger.click();
   d.querySelector('#drawer-cats [data-cat="bots"]').click();
   await waitFor(hidden, 600);
-  assert.equal(cards(w), 15);
+  assert.equal(cards(w), N.bots);
   dom.window.close();
 });
 
@@ -788,7 +788,7 @@ test("a tap right after the mobile menu starts closing reaches the page", async 
 
   /* a category chip works during the fade too, and the menu still hides itself */
   d.querySelector('#cats .cat[data-cat="bots"]').click();
-  assert.equal(cards(w), 15);
+  assert.equal(cards(w), N.bots);
   assert.equal(new URL(w.location.href).searchParams.get("cat"), "bots");
   await waitFor(hidden, 600);
   assert.equal(drawer.classList.contains("closing"), false);
@@ -842,7 +842,7 @@ test("the category counts follow the search and tick when they change", async ()
   assert.ok(total > 0 && total < N.all);
   assert.equal(chipNum("all"), total);
   assert.equal(chipNum("instant") + chipNum("long") + chipNum("alias") + chipNum("api") + chipNum("bots"), total);
-  assert.ok(chipNum("bots") > 0 && chipNum("bots") < 15);
+  assert.ok(chipNum("bots") > 0 && chipNum("bots") < N.bots);
   assert.equal(drawerNum("all"), total);
   assert.equal(drawerNum("bots"), chipNum("bots"));
   /* the hero and footer totals still count the whole list */
@@ -1028,7 +1028,7 @@ test("the empty state names the search, the category and the feature filters", a
   /* a category with a feature filter and no search, then a second feature:
      both features are named, in the same order as the chips */
   feat("api").click();
-  assert.equal(cards(w), 51);
+  assert.equal(cards(w), 54);
   d.querySelector('#cats .cat[data-cat="bots"]').click();
   assert.equal(cards(w), 0);
   assert.equal(why(), "Nothing in Bots has API.");
@@ -1148,7 +1148,7 @@ test("the feature row keeps the active and toggled chip in view on phones", asyn
   w.history.replaceState(w.history.state, "", "/temp-mail-directory/?lang=en&f=reply");
   w.dispatchEvent(new w.PopStateEvent("popstate"));
   await new Promise((r) => setTimeout(r, 30));
-  assert.equal(cards(w), 15);
+  assert.equal(cards(w), 16);
   assert.equal(d.querySelector("#feats .feat.on").dataset.feat, "reply");
   assert.deepEqual(calls.at(-1), { left: 188, behavior: "smooth" });
   assert.equal(box.scrollLeft, 188);
@@ -1210,7 +1210,7 @@ test("the mobile menu filters by feature in step with the toolbar", async () => 
   burger.click();
   assert.equal(hidden(), false);
   btnF("api").click();
-  assert.equal(cards(w), 51);
+  assert.equal(cards(w), 54);
   assert.equal(new URL(w.location.href).searchParams.get("f"), "api");
   assert.equal(chipF("api").classList.contains("on"), true);
   assert.equal(chipF("api").getAttribute("aria-pressed"), "true");
@@ -1298,7 +1298,7 @@ test("a search for the label or the feature tag printed on a card finds its item
     ["API و تست", N.api], ["ربات تلگرام", N.bots],
     ["Instant inbox", N.instant], ["Long-lived address", N.long], ["Alias / forwarding", N.alias],
     ["API & testing", N.api], ["Telegram bot", N.bots],
-    ["دامنه‌ی شخصی", 25], ["ارسال و پاسخ", 15], ["Custom domain", 25], ["Send & reply", 15]
+    ["دامنه‌ی شخصی", 27], ["ارسال و پاسخ", 16], ["Custom domain", 27], ["Send & reply", 16]
   ];
   for (const [text, want] of typed) {
     search(w, text);
@@ -1355,7 +1355,7 @@ test("a search marks the label and the feature tag it matched on the card", asyn
   assert.equal(d.querySelectorAll("#grid .card .ftag mark").length, cards(w));
   d.querySelector('.lang-btn[data-lang="fa"]').click();
   search(w, "دامنه‌ی شخصی");
-  assert.equal(cards(w), 25);
+  assert.equal(cards(w), 27);
   for (const c of d.querySelectorAll("#grid .card")) {
     assert.equal(c.querySelector('.ftag[data-f="domain"] mark').textContent, "دامنه‌ی شخصی", c.dataset.name);
   }
@@ -1413,4 +1413,62 @@ test("the data has no duplicates and every site has a known group", () => {
   /* the static fallbacks in the HTML and the manifest match the data */
   assert.match(htmlFile, new RegExp(`${N.sites} temporary email sites and ${N.bots} Telegram bots`));
   assert.match(readFileSync(resolve(root, "manifest.webmanifest"), "utf8"), new RegExp(`${N.sites} temp-mail sites`));
+});
+
+test("the latest additions carry a New badge and lead the Newest first sort", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en");
+  const w = dom.window, d = w.document;
+  const block = appFile.match(/const NEW = \[([\s\S]*?)\]/)[1];
+  const fresh = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(fresh.length >= 10 && fresh.length <= 20, `expected 10-20 new entries, got ${fresh.length}`);
+  /* every new name is a real entry, and only those cards show the badge */
+  const shown = (n) => (n.startsWith("@") ? n.slice(1) : n);
+  const badged = [...d.querySelectorAll("#grid .card")].filter((c) => c.querySelector(".card-tags .new")).map((c) => shown(c.dataset.name));
+  assert.deepEqual(new Set(badged), new Set(fresh));
+  assert.equal(d.querySelector("#grid .card .card-tags .new").textContent, "New");
+  /* the sort puts them first, in the listed order, as one flat list */
+  const select = d.querySelector("#sort");
+  assert.ok([...select.options].some((o) => o.value === "new"));
+  select.value = "new";
+  select.dispatchEvent(new w.Event("change", { bubbles: true }));
+  const names = [...d.querySelectorAll("#grid .card")].map((c) => shown(c.dataset.name));
+  assert.deepEqual(names.slice(0, fresh.length), fresh);
+  assert.equal(names.length, N.all);
+  assert.equal(d.querySelectorAll("#grid .grp-h").length, 0);
+  assert.equal(new URL(w.location.href).searchParams.get("sort"), "new");
+  assert.match(select.options[select.selectedIndex].textContent, /Newest first/);
+  /* a shared ?sort=new link restores it, and the badge speaks Persian too */
+  dom.window.close();
+  const dom2 = await loadApp("https://matrixteam.cv/temp-mail-directory/?sort=new");
+  assert.equal(dom2.window.document.querySelector("#sort").value, "new");
+  assert.equal(shown(dom2.window.document.querySelector("#grid .card").dataset.name), fresh[0]);
+  assert.equal(dom2.window.document.querySelector("#grid .card .card-tags .new").textContent, "جدید");
+  dom2.window.close();
+  /* a soft tint, no border */
+  const rule = cssFile.match(/\.card-tags \.new\{([^}]*)\}/);
+  assert.ok(rule, "expected a .card-tags .new rule");
+  assert.equal(/border:/.test(rule[1]), false);
+});
+
+test("an empty search offers a prefilled GitHub suggestion link", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en");
+  const w = dom.window, d = w.document;
+  const link = d.querySelector("#empty-suggest");
+  assert.ok(link, "expected a suggest link in the empty state");
+  assert.equal(link.getAttribute("target"), "_blank");
+  assert.match(link.getAttribute("rel"), /noopener/);
+  search(w, "zzzzmail");
+  assert.equal(cards(w), 0);
+  assert.equal(d.querySelector("#empty").classList.contains("hidden"), false);
+  const u = new URL(link.href);
+  assert.equal(u.origin + u.pathname, "https://github.com/matrixteam403-hash/temp-mail-directory/issues/new");
+  assert.equal(u.searchParams.get("title"), "Suggest: zzzzmail");
+  assert.match(u.searchParams.get("body"), /Service: zzzzmail/);
+  assert.equal(link.textContent.trim(), "Missing a service? Suggest it on GitHub");
+  /* the label switches language with the page */
+  d.querySelector('.lang-btn[data-lang="fa"]').click();
+  assert.equal(d.querySelector("#empty-suggest").textContent.trim(), "سرویسی جا افتاده؟ در گیت‌هاب پیشنهاد بده");
+  /* the footer has the same way in, for a dead link or a new service */
+  assert.ok([...d.querySelectorAll(".ft-list a")].some((a) => a.href.startsWith("https://github.com/matrixteam403-hash/temp-mail-directory/issues/new")));
+  dom.window.close();
 });
