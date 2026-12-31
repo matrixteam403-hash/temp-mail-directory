@@ -1284,6 +1284,120 @@ test("a feature chip that turns on pops, draws its check and ticks with the sear
   dom.window.close();
 });
 
+test("a search for the label or the feature tag printed on a card finds its items", async () => {
+  const base = "https://matrixteam.cv/temp-mail-directory/";
+  const dom = await loadApp(base + "?lang=en");
+  const w = dom.window, d = w.document;
+
+  /* the text printed on the cards, typed as it is shown: the category label
+     and the feature tags, slash and ampersand included; before this, a search
+     for "صندوق فوری", "Alias / forwarding" or "API & testing" found nothing or
+     the wrong cards */
+  const typed = [
+    ["صندوق فوری", N.instant], ["آدرس ماندگار", N.long], ["مستعار / فوروارد", N.alias],
+    ["API و تست", N.api], ["ربات تلگرام", N.bots],
+    ["Instant inbox", N.instant], ["Long-lived address", N.long], ["Alias / forwarding", N.alias],
+    ["API & testing", N.api], ["Telegram bot", N.bots],
+    ["دامنه‌ی شخصی", 25], ["ارسال و پاسخ", 15], ["Custom domain", 25], ["Send & reply", 15]
+  ];
+  for (const [text, want] of typed) {
+    search(w, text);
+    assert.equal(cards(w), want, text);
+  }
+
+  /* only the cards that really show that label come back */
+  search(w, "Instant inbox");
+  for (const c of d.querySelectorAll("#grid .card")) assert.match(c.querySelector(".card-cat").textContent, /Instant inbox/);
+  search(w, "Alias / forwarding");
+  for (const c of d.querySelectorAll("#grid .card")) assert.match(c.querySelector(".card-cat").textContent, /Alias \/ forwarding/);
+
+  /* a label word and a name word still combine with AND */
+  search(w, "صندوق yop");
+  assert.equal(cards(w), 0);
+  assert.match(d.querySelector("#empty-why").textContent, /صندوق yop/);
+
+  /* a label adds no common word to every card: "mail" keeps its old reach */
+  search(w, "mail");
+  const mail = cards(w);
+  assert.ok(mail > 0 && mail < N.all);
+  search(w, "");
+  assert.equal(cards(w), N.all);
+
+  /* the labels are found from either interface language */
+  d.querySelector('.lang-btn[data-lang="fa"]').click();
+  search(w, "Telegram bot");
+  assert.equal(cards(w), N.bots);
+  assert.equal(new URL(w.location.href).searchParams.get("q"), "Telegram bot");
+  search(w, "صندوق فوری");
+  assert.equal(cards(w), N.instant);
+  for (const c of d.querySelectorAll("#grid .card")) assert.match(c.querySelector(".card-cat").textContent, /صندوق فوری/);
+  dom.window.close();
+});
+
+test("a search marks the label and the feature tag it matched on the card", async () => {
+  const base = "https://matrixteam.cv/temp-mail-directory/";
+  const dom = await loadApp(base + "?lang=en");
+  const w = dom.window, d = w.document;
+  const marks = (sel) => [...d.querySelectorAll(`#grid .card ${sel} mark`)].map((m) => m.textContent);
+
+  /* a label match: the word is marked in the card label, the name stays plain
+     (no site name holds "instant", while "inbox" is also in some names) */
+  search(w, "Instant");
+  assert.equal(cards(w), N.instant);
+  assert.equal(d.querySelector("#grid .card .card-name mark"), null);
+  assert.deepEqual(marks(".card-cat").slice(0, 2), ["Instant", "Instant"]);
+  /* every card that is back shows the label, so each one marks it */
+  assert.equal(d.querySelectorAll("#grid .card .card-cat mark").length, N.instant);
+
+  /* a feature tag match: the whole tag is marked, in both languages */
+  search(w, "Send & reply");
+  for (const c of d.querySelectorAll("#grid .card")) assert.ok(c.querySelector('.ftag[data-f="reply"] mark'), c.dataset.name);
+  assert.equal(d.querySelectorAll("#grid .card .ftag mark").length, cards(w));
+  d.querySelector('.lang-btn[data-lang="fa"]').click();
+  search(w, "دامنه‌ی شخصی");
+  assert.equal(cards(w), 25);
+  for (const c of d.querySelectorAll("#grid .card")) {
+    assert.equal(c.querySelector('.ftag[data-f="domain"] mark').textContent, "دامنه‌ی شخصی", c.dataset.name);
+  }
+
+  /* a name match marks the name only: labels and tags stay plain */
+  search(w, "yop");
+  assert.equal(cards(w), 1);
+  assert.deepEqual(marks(".card-name"), ["yop"]);
+  assert.equal(d.querySelectorAll("#grid .card .card-cat mark, #grid .card .ftag mark").length, 0);
+
+  /* clearing the search clears every mark */
+  search(w, "");
+  assert.equal(d.querySelectorAll("#grid .card mark").length, 0);
+  dom.window.close();
+});
+
+test("the search highlight wipes in on a filter change and stays still while typing", async () => {
+  const base = "https://matrixteam.cv/temp-mail-directory/";
+  const dom = await loadApp(base + "?lang=en");
+  const w = dom.window, d = w.document;
+
+  /* typing rebuilds the list on every key: the grid carries the typing class,
+     so the highlight does not replay on each letter */
+  search(w, "Instant");
+  assert.equal(d.querySelector("#grid").classList.contains("typing"), true);
+  assert.equal(d.querySelector("#grid .card .card-cat mark").tagName, "MARK");
+  /* a filter change redraws the list without the typing class: the wipe plays,
+     and the label of the cards that stay is still marked */
+  d.querySelector('#feats [data-feat="api"]').click();
+  assert.equal(d.querySelector("#grid").classList.contains("typing"), false);
+  assert.ok(d.querySelector("#grid .card .card-cat mark"), "the label is marked");
+  assert.ok(d.querySelector("#grid .card .ftag[data-f=\"api\"]"), "the API tag is still shown");
+
+  /* the rules behind the motion, and the reduced-motion switch */
+  assert.match(cssFile, /\.card-cat mark,\.ftag mark\{background:rgba\(34,197,94,\.28\);color:inherit;border-radius:4px;padding:0 1px;box-shadow:0 0 0 1px rgba\(34,197,94,\.35\) inset\}/);
+  assert.match(cssFile, /#grid \.card mark\{background:linear-gradient\(rgba\(34,197,94,\.32\),rgba\(34,197,94,\.32\)\) no-repeat 0 0\/100% 100%\}/);
+  assert.match(cssFile, /#grid:not\(\.typing\) \.card mark\{animation:markWipe \.42s var\(--ease\) \.06s both\}/);
+  assert.match(cssFile, /@keyframes markWipe\{from\{background-size:0% 100%\}to\{background-size:100% 100%\}\}/);
+  assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\n  #grid \.card mark\{animation:none\}\n\}/);
+  dom.window.close();
+});
+
 test("the data has no duplicates and every site has a known group", () => {
   const block = (name) => appFile.match(new RegExp(`const ${name} = (?:new Set\\()?\\[([\\s\\S]*?)\\]`))[1];
   const list = (name) => [...block(name).matchAll(/"([^"]+)"/g)].map((m) => m[1]);

@@ -597,6 +597,15 @@
     { name: "DropmailBot", fa: "ایمیل موقت داخل تلگرام", en: "Temporary email inside Telegram" }
   ];
   const POP_RANK = new Map(POPULAR.map((n, i) => [n, i]));
+  /* the words of a card's own label and feature tags, in both languages, as
+     whole words. A search for the text printed on a card ("صندوق فوری",
+     "Alias / forwarding", "Send & reply") then finds its items, while a
+     common word inside a longer label ("mail" in "Temp-mail site") does not
+     spread to every card */
+  const labelTokens = (keys) => new Set(
+    normalize(keys.map((k) => [DICT.fa[k], DICT.en[k]]).flat().filter((v) => typeof v === "string").join(" "))
+      .split(" ").filter((w) => /[\p{L}\p{N}]/u.test(w))
+  );
   /* the kind word is in the search text but not shown, so a match on it
      gets no highlight (there is nothing on the card to mark) */
   const makeItem = (o) => {
@@ -608,7 +617,9 @@
        so a language switch keeps this correct */
     const shown = o.name + " " + o.display + " " + (kind === "bot" ? "t.me " : "") + o.host;
     const hay = normalize(shown + " " + KIND_WORDS[kind] + " " + GROUP_WORDS[group] + " " + meta.feats.map((f) => FEAT_WORDS[f]).join(" "));
-    return Object.assign(o, { hay, hayC: compact(hay), shown: normalize(shown), labelKey: kind === "bot" ? "item.bot" : "item." + group, kind, group, feats: meta.feats, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity });
+    const labelKey = kind === "bot" ? "item.bot" : "item." + group;
+    const tokens = labelTokens([labelKey, ...meta.feats.map((f) => "feat." + f)]);
+    return Object.assign(o, { hay, hayC: compact(hay), tokens, shown: normalize(shown), labelKey, kind, group, feats: meta.feats, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity });
   };
   /* true when the word is part of the text on the card, so it can be marked */
   const shownHas = (it, w) => (it.shown + " " + normalize(t(it.labelKey))).includes(w);
@@ -653,13 +664,7 @@
   /* ---------- card template ---------- */
   /* wrap the typed words in <mark>, so people see why a card matched.
      Escapes every piece, and only marks literal runs of the raw query. */
-  function markMatch(text, it) {
-    const raw = state.raw;
-    if (!raw) return esc(text);
-    /* use the same normalized words as the search (ي→ی, ك→ک, digits), so a card
-       that matched also shows why; one-letter words still mark a hit, and a
-       word that only matched the hidden kind text is skipped */
-    const words = normalize(raw).split(" ").filter((w) => w.length > 0 && (!it || shownHas(it, w)));
+  function markText(text, words) {
     if (!words.length) return esc(text);
     /* match on the plain text, then escape each piece: never mark inside an entity.
        Only use the normalized text when its length is unchanged, so offsets stay valid */
@@ -673,6 +678,31 @@
       if (m.index === re.lastIndex) re.lastIndex++;
     }
     return out + esc(text.slice(last));
+  }
+  function markMatch(text, it) {
+    const raw = state.raw;
+    if (!raw) return esc(text);
+    /* use the same normalized words as the search (ي→ی, ك→ک, digits), so a card
+       that matched also shows why; one-letter words still mark a hit, and a
+       word that only matched the hidden kind text is skipped */
+    const words = normalize(raw).split(" ").filter((w) => w.length > 0 && (!it || shownHas(it, w)));
+    return markText(text, words);
+  }
+  /* the typed words as the search sees them, for the card label and tags */
+  const rawWords = () => (state.raw ? normalize(state.raw).split(" ").filter(Boolean) : []);
+  /* a card can match on its category label ("صندوق فوری", "Alias /
+     forwarding") instead of its name: mark the word where it is shown, or
+     the match looks random */
+  function markLabel(text) {
+    const norm = normalize(text);
+    const words = rawWords().filter((w) => norm.includes(w));
+    return words.length ? markText(text, words) : esc(text);
+  }
+  /* a feature tag is one or two words: mark the whole tag when the search
+     names it, which also covers a ZWNJ label like "دامنه‌ی شخصی" */
+  function markTag(f) {
+    const text = t("feat." + f);
+    return rawWords().some((w) => normalize(text).includes(w)) ? `<mark>${esc(text)}</mark>` : esc(text);
   }
 
   function cardHTML(it, i) {
@@ -689,8 +719,8 @@
       </div>
       <div class="card-meta">
         <span class="card-name" title="${esc(it.display)}">${markMatch(it.display, it)}</span>
-        <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${esc(itemLabel(it))}${it.pop !== Infinity ? `<span class="pop" title="${esc(t("card.popular"))}">★</span>` : ""}</span>
-        ${it.feats.length ? `<span class="card-tags">${it.feats.map((f) => `<i class="ftag${state.feats.includes(f) ? " on" : ""}" data-f="${f}">${esc(t("feat." + f))}</i>`).join("")}</span>` : ""}
+        <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${markLabel(itemLabel(it))}${it.pop !== Infinity ? `<span class="pop" title="${esc(t("card.popular"))}">★</span>` : ""}</span>
+        ${it.feats.length ? `<span class="card-tags">${it.feats.map((f) => `<i class="ftag${state.feats.includes(f) ? " on" : ""}" data-f="${f}">${markTag(f)}</i>`).join("")}</span>` : ""}
       </div>
     </article>`;
   }
@@ -713,12 +743,22 @@
   /* every typed word must match (AND): "guerrilla mail" finds guerrillamail.com,
      and each word may match in the plain text or in the compact form ("drop mail" -> dropmail) */
   const queryWords = () => state.q.split(" ").filter(Boolean);
-  const matchesWords = (it, words) => words.every((w) => {
-    /* a word made only of separators ("@", ".", "-") compacts to an empty
-       string, which every hayC includes: guard it, or such a query matches all */
-    const cw = compact(w);
-    return it.hay.includes(w) || (cw !== "" && it.hayC.includes(cw));
-  });
+  /* a word with a letter or a digit searches the text; a symbol-only word
+     ("@", "-", "/", "&") only says what symbol the card shows */
+  const WORD_CHAR = /[\p{L}\p{N}]/u;
+  const matchesWords = (it, words) => {
+    /* next to real words a lone symbol is ignored, so a label copied from a
+       card ("Alias / forwarding", "API & testing") still finds its items;
+       on its own it has to match, so "@" finds the bots and "-" the
+       hyphenated names */
+    const real = words.filter((w) => WORD_CHAR.test(w));
+    return (real.length ? real : words).every((w) => {
+      /* a word made only of separators ("@", ".", "-") compacts to an empty
+         string, which every hayC includes: guard it, or such a query matches all */
+      const cw = compact(w);
+      return it.hay.includes(w) || it.tokens.has(w) || (cw !== "" && it.hayC.includes(cw));
+    });
+  };
   /* how many items each category holds for the current search; with no search
      these are the plain data counts */
   /* feats: the feature filters to apply (the plain totals pass none) */
