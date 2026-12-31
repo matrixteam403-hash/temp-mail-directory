@@ -530,7 +530,7 @@
   /* ---------- helpers ---------- */
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const icon = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
