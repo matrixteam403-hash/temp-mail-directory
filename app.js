@@ -243,6 +243,7 @@
       "menu.close": "بستن منو",
       "drawer.aria": "منوی موبایل",
       "drawer.cats": "دسته‌بندی",
+      "drawer.feats": "امکانات",
       "drawer.links": "پیوندها",
       "drawer.gallery": "گالری ایمیل‌های فیک",
       "drawer.github": "مخزن گیت‌هاب",
@@ -389,6 +390,7 @@
       "menu.close": "Close menu",
       "drawer.aria": "Mobile menu",
       "drawer.cats": "Categories",
+      "drawer.feats": "Features",
       "drawer.links": "Links",
       "drawer.gallery": "Disposable email gallery",
       "drawer.github": "GitHub repository",
@@ -759,6 +761,15 @@
     cats.classList.toggle("at-end", atEnd || cats.scrollWidth <= cats.clientWidth);
   }
 
+  /* the same fade for the feature row: on phones the row scrolls sideways, so
+     the cut edge has to look like there is more to the side */
+  function updateFeatsMask() {
+    const feats = $("#feats");
+    if (!feats) return;
+    const atEnd = Math.abs(feats.scrollLeft) + feats.clientWidth >= feats.scrollWidth - 8;
+    feats.classList.toggle("at-end", atEnd || feats.scrollWidth <= feats.clientWidth);
+  }
+
   /* keep the active category chip visible inside its horizontal scroller
      (phones), without moving the page. Uses rect deltas so it works in RTL too. */
   function revealActiveCat() {
@@ -774,6 +785,36 @@
     } else {
       cats.scrollLeft += delta;
     }
+  }
+
+  /* keep a feature chip visible inside its horizontal scroller (phones),
+     without moving the page. Uses rect deltas so it works in RTL too. */
+  function revealFeatChip(chip) {
+    const feats = $("#feats");
+    if (!feats || !chip) return;
+    const r = feats.getBoundingClientRect(), c = chip.getBoundingClientRect();
+    if (r.width === 0) return;
+    const delta = c.left < r.left ? c.left - r.left - 8 : c.right > r.right ? c.right - r.right + 8 : 0;
+    if (!delta) return;
+    if (typeof feats.scrollBy === "function") {
+      feats.scrollBy({ left: delta, behavior: reducedMotion ? "auto" : "smooth" });
+    } else {
+      feats.scrollLeft += delta;
+    }
+    updateFeatsMask();
+  }
+
+  /* a short pop on the feature chip that just turned on, so the new filter is
+     easy to see; off with reduced motion */
+  function popActiveFeat(f) {
+    if (reducedMotion) return;
+    const chip = $(`#feats [data-feat="${f}"]`);
+    if (!chip) return;
+    chip.classList.remove("pop");
+    void chip.offsetWidth;
+    chip.classList.add("pop");
+    clearTimeout(chip._popTimer);
+    chip._popTimer = setTimeout(() => chip.classList.remove("pop"), 360);
   }
 
   /* a short pop on the active chip, so a category change is easy to see */
@@ -835,18 +876,35 @@
   }
 
   /* the feature chips: toggles that narrow any category (AND), each with the
-     number of items it would leave */
+     number of items it would leave. The mobile menu shows the same toggles, so
+     the filters stay in reach on a phone where the toolbar scrolls away. */
   function renderFeats() {
     const box = $("#feats");
     if (!box) return;
     const focusEl = document.activeElement;
-    const focusF = focusEl && focusEl.closest && focusEl.closest("#feats [data-feat]") ? focusEl.dataset.feat : null;
+    const focusBtn = focusEl && focusEl.closest && focusEl.closest("#feats [data-feat], #drawer-feats [data-feat]");
+    const focusF = focusBtn ? focusBtn.dataset.feat : null;
+    const focusDrawer = !!(focusBtn && focusBtn.closest("#drawer-feats"));
     const counts = featCounts();
     box.innerHTML = `<span class="feats-l" aria-hidden="true">${esc(t("feats.label"))}</span>` + FEATS.map((f) => {
       const on = state.feats.includes(f);
       return `<button class="feat${on ? " on" : ""}" type="button" data-feat="${f}" aria-pressed="${on}">${on ? icon("i-check") : ""}${esc(t("feat." + f))}<em>${nf(counts[f])}</em></button>`;
     }).join("");
-    if (focusF) { const again = box.querySelector(`[data-feat="${focusF}"]`); if (again) again.focus({ preventScroll: true }); }
+    const drawerBox = $("#drawer-feats");
+    if (drawerBox) {
+      drawerBox.innerHTML = FEATS.map((f) => {
+        const on = state.feats.includes(f);
+        return `<button class="${on ? "on" : ""}" type="button" data-feat="${f}" aria-pressed="${on}">${esc(t("feat." + f))}<em>${nf(counts[f])}</em></button>`;
+      }).join("");
+    }
+    if (focusF) {
+      const again = (focusDrawer ? drawerBox : box)?.querySelector(`[data-feat="${focusF}"]`);
+      if (again) {
+        again.focus({ preventScroll: true });
+        if (!focusDrawer) revealFeatChip(again);
+      }
+    }
+    updateFeatsMask();
   }
 
   /* the top picks row: only on the plain list, where a newcomer starts */
@@ -878,7 +936,7 @@
   function updateCatCounts() {
     const counts = catCounts(queryWords());
     const fcounts = featCounts();
-    $$("#cats .cat, #drawer-cats button, #feats [data-feat]").forEach((b) => {
+    $$("#cats .cat, #drawer-cats button, #feats [data-feat], #drawer-feats [data-feat]").forEach((b) => {
       const em = b.querySelector("em");
       if (!em) return;
       const next = nf(b.dataset.feat ? fcounts[b.dataset.feat] : counts[b.dataset.cat]);
@@ -888,6 +946,7 @@
       void em.offsetWidth;
       em.classList.add("tick");
     });
+    updateFeatsMask();
   }
 
   let statsCounted = false;
@@ -1166,6 +1225,10 @@
     state.feats = FEATS.filter((x) => (x === f ? next : state.feats.includes(x)));
     renderFeats();
     render();
+    /* a chip that just turned on pops and draws its check mark, and the row
+       scrolls to keep the toggled chip in view on a phone */
+    if (next) popActiveFeat(f);
+    revealFeatChip($(`#feats [data-feat="${f}"]`));
     syncUrl("push");
   }
 
@@ -1198,8 +1261,10 @@
     });
     $("#sort").value = "default";
     render();
-    /* on a phone the chip row may sit scrolled away from All: bring it back */
+    /* on a phone the chip row may sit scrolled away from All: bring it back,
+       and scroll the feature row back to its first chip the same way */
     revealActiveCat();
+    revealFeatChip($("#feats .feats-l") || $("#feats [data-feat]"));
     popActiveCat();
     syncUrl("push");
   }
@@ -1286,6 +1351,9 @@
     });
     syncStatBar();
     revealActiveCat();
+    /* a shared link can carry a feature filter: keep its chip in view on a phone */
+    const featOn = $("#feats .feat.on");
+    if (featOn) revealFeatChip(featOn);
     /* setQuery above already rendered once; a second render here only doubled the work */
   }
 
@@ -1594,13 +1662,26 @@
           if (chip) chip.focus({ preventScroll: true });
         }
       }
-      const featBtn = e.target.closest("#feats [data-feat]");
-      if (featBtn) setFeat(featBtn.dataset.feat);
+      const featBtn = e.target.closest("[data-feat]");
+      if (featBtn) {
+        const f = featBtn.dataset.feat;
+        /* a feature picked in the mobile menu takes the reader to the list,
+           like a category chip there, and lands on its chip in the toolbar */
+        const inDrawer = !!featBtn.closest(".drawer");
+        setFeat(f);
+        if (inDrawer) {
+          setDrawer(false);
+          $("#logos").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+          const chip = $(`#feats [data-feat="${f}"]`);
+          if (chip) { chip.focus({ preventScroll: true }); revealFeatChip(chip); }
+        }
+      }
       const clear = e.target.closest("[data-clear]");
       if (clear && clear.dataset.clear.startsWith("f:")) {
         setFeat(clear.dataset.clear.slice(2), false);
         const chip = $(`#feats [data-feat="${clear.dataset.clear.slice(2)}"]`);
-        if (chip) chip.focus({ preventScroll: true });
+        /* the chip can sit off screen on a phone: bring it in with the focus */
+        if (chip) { chip.focus({ preventScroll: true }); revealFeatChip(chip); }
       } else if (clear) {
         const what = clear.dataset.clear;
         if (what === "all") clearAll();
@@ -1752,9 +1833,11 @@
     window.addEventListener("online", () => toast(t("net.online")));
     if (!navigator.onLine) setTimeout(() => toast(t("net.offline")), 600);
 
-    /* category scroller fade */
+    /* category and feature scroller fade */
     $("#cats").addEventListener("scroll", updateCatsMask, { passive: true });
+    $("#feats").addEventListener("scroll", updateFeatsMask, { passive: true });
     window.addEventListener("resize", updateCatsMask, { passive: true });
+    window.addEventListener("resize", updateFeatsMask, { passive: true });
     /* above 900px the header shows the full nav and the burger is gone:
        an open drawer would float over the page, so close it */
     window.addEventListener("resize", () => {
@@ -1767,7 +1850,7 @@
       }
     }, { passive: true });
     /* chip widths change when the web font arrives: refresh the fade then */
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { updateCatsMask(); revealActiveCat(); }).catch(() => {});
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { updateCatsMask(); revealActiveCat(); const featOn = $("#feats .feat.on"); if (featOn) revealFeatChip(featOn); }).catch(() => {});
 
     /* header shadow + back-to-top fab */
     const hd = $("#hd"), fab = $("#to-top"), ring = $(".fab-ring circle");

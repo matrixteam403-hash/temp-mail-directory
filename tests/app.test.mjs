@@ -1115,6 +1115,175 @@ test("the hero stats bar shows which category is the active filter", async () =>
   assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\n  \.stats-bar \.stat\.on::after\{animation:none;transform:scaleX\(1\)\}\n\}/);
 });
 
+test("the feature row keeps the active and toggled chip in view on phones", async () => {
+  const base = "https://matrixteam.cv/temp-mail-directory/";
+  const dom = await loadApp(base + "?lang=en");
+  const w = dom.window, d = w.document;
+  const box = d.querySelector("#feats");
+
+  /* jsdom has no layout: fake the 390px row (327px wide, 490px of chips) and
+     the four chip positions, so the rect math and the scroll are real. The
+     geometry lives on the prototype, so rebuilt chips get it too */
+  const rect = (left, right) => ({ left, right, width: right - left, top: 0, bottom: 0, height: 0, x: left, y: 0, toJSON() {} });
+  const pos = { api: [81, 163], domain: [169, 292], life: [298, 408], reply: [414, 531] };
+  /* chip rects move with the scroll, like a real scroller */
+  w.Element.prototype.getBoundingClientRect = function () {
+    const shifted = (l, r) => rect(l - box.scrollLeft, r - box.scrollLeft);
+    if (this.id === "feats") return rect(24, 351);
+    if (this.dataset && this.dataset.feat && this.closest && this.closest("#feats")) { const [l, r] = pos[this.dataset.feat]; return shifted(l, r); }
+    if (this.classList && this.classList.contains("feats-l")) return shifted(24, 60);
+    return rect(0, 0);
+  };
+  Object.defineProperty(box, "clientWidth", { configurable: true, value: 327 });
+  Object.defineProperty(box, "scrollWidth", { configurable: true, value: 490 });
+  const calls = [];
+  box.scrollBy = (opts) => { calls.push({ left: opts.left, behavior: opts.behavior }); box.scrollLeft = Math.max(0, box.scrollLeft + opts.left); };
+  /* the mask cue refreshes on scroll: with the row at its start the fade shows */
+  box.dispatchEvent(new w.Event("scroll"));
+  assert.equal(box.classList.contains("at-end"), false);
+
+  /* a shared link can carry a feature filter: the reply chip sits past the
+     right edge at 390px, so the row scrolls it into view instead of hiding the
+     active filter off screen */
+  w.history.replaceState(w.history.state, "", "/temp-mail-directory/?lang=en&f=reply");
+  w.dispatchEvent(new w.PopStateEvent("popstate"));
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(cards(w), 15);
+  assert.equal(d.querySelector("#feats .feat.on").dataset.feat, "reply");
+  assert.deepEqual(calls.at(-1), { left: 188, behavior: "smooth" });
+  assert.equal(box.scrollLeft, 188);
+  /* at the end of the row the fade cue goes away; scrolled back it returns */
+  assert.equal(box.classList.contains("at-end"), true);
+  box.scrollLeft = 0;
+  box.dispatchEvent(new w.Event("scroll"));
+  assert.equal(box.classList.contains("at-end"), false);
+
+  /* clearing that chip from the results bar returns focus to the toolbar chip
+     and brings the chip into view with it, not to an invisible control */
+  const before = calls.length;
+  d.querySelector('#resbar [data-clear="f:reply"]').click();
+  const replyChip = d.querySelector('#feats [data-feat="reply"]');
+  assert.equal(d.activeElement, replyChip);
+  assert.equal(d.activeElement.dataset.feat, "reply");
+  assert.ok(calls.length > before);
+  assert.deepEqual(calls.at(-1), { left: 188, behavior: "smooth" });
+  assert.equal(box.scrollLeft, 188);
+  /* the focused chip is inside the visible row now */
+  const rr = replyChip.getBoundingClientRect();
+  assert.ok(rr.left >= 24 && rr.right <= 351);
+  replyChip.blur(); /* in a browser the clicked button had the focus, not the chip */
+
+  /* Clear all scrolls the feature row back to its first chip, like the chip row */
+  d.querySelector('#cats .cat[data-cat="bots"]').click();
+  box.scrollLeft = 150;
+  d.querySelector('#resbar [data-clear="all"]').click();
+  assert.deepEqual(calls.at(-1), { left: -158, behavior: "smooth" });
+  assert.equal(box.scrollLeft, 0);
+
+  /* the fade cue on the row is in the stylesheet, and off at the end */
+  assert.match(cssFile, /\.feats\{-webkit-mask-image:linear-gradient\(var\(--fade-dir\),#000 calc\(100% - 44px\),transparent\);mask-image:linear-gradient\(var\(--fade-dir\),#000 calc\(100% - 44px\),transparent\)\}/);
+  assert.match(cssFile, /\.feats\.at-end\{-webkit-mask-image:none;mask-image:none\}/);
+  dom.window.close();
+});
+
+test("the mobile menu filters by feature in step with the toolbar", async () => {
+  const base = "https://matrixteam.cv/temp-mail-directory/";
+  const dom = await loadApp(base + "?lang=en");
+  const w = dom.window, d = w.document;
+  const burger = d.querySelector("#burger");
+  const drawer = d.querySelector("#drawer");
+  const btnF = (f) => d.querySelector(`#drawer-feats [data-feat="${f}"]`);
+  const chipF = (f) => d.querySelector(`#feats [data-feat="${f}"]`);
+  const hidden = () => drawer.classList.contains("hidden");
+
+  /* the menu shows the same four toggles as the toolbar, with the live counts */
+  assert.match(d.querySelector("#drawer-feats").getAttribute("role"), /group/);
+  assert.match(d.querySelector("#drawer-feats").getAttribute("aria-label"), /feature/i);
+  assert.deepEqual([...d.querySelectorAll("#drawer-feats [data-feat]")].map((b) => b.dataset.feat), ["api", "domain", "life", "reply"]);
+  for (const f of ["api", "domain", "life", "reply"]) {
+    assert.equal(btnF(f).querySelector("em").textContent, chipF(f).querySelector("em").textContent, f);
+    assert.equal(btnF(f).getAttribute("aria-pressed"), "false", f);
+  }
+
+  /* picking a feature in the menu filters the list, closes the menu, scrolls
+     to the list and leaves focus on the matching toolbar chip */
+  burger.click();
+  assert.equal(hidden(), false);
+  btnF("api").click();
+  assert.equal(cards(w), 51);
+  assert.equal(new URL(w.location.href).searchParams.get("f"), "api");
+  assert.equal(chipF("api").classList.contains("on"), true);
+  assert.equal(chipF("api").getAttribute("aria-pressed"), "true");
+  assert.ok(chipF("api").querySelector('use[href="#i-check"]'));
+  assert.equal(btnF("api").classList.contains("on"), true);
+  assert.equal(btnF("api").getAttribute("aria-pressed"), "true");
+  assert.ok(d.querySelector('#resbar [data-clear="f:api"]'));
+  assert.equal(d.activeElement, chipF("api"));
+  await waitFor(hidden, 600);
+  assert.equal(d.querySelector("#main").hasAttribute("inert"), false);
+
+  /* the same toggle turns it off again from the menu */
+  burger.click();
+  btnF("api").click();
+  assert.equal(cards(w), N.all);
+  assert.equal(new URL(w.location.href).searchParams.get("f"), null);
+  assert.equal(chipF("api").getAttribute("aria-pressed"), "false");
+  assert.equal(btnF("api").getAttribute("aria-pressed"), "false");
+  await waitFor(hidden, 600);
+
+  /* the menu counts follow the search, like the toolbar chips */
+  search(w, "yop");
+  assert.equal(btnF("api").querySelector("em").textContent, "0");
+  assert.equal(btnF("life").querySelector("em").textContent, "1");
+  assert.equal(chipF("life").querySelector("em").textContent, "1");
+  search(w, "");
+
+  /* and the labels switch language with the rest of the page */
+  d.querySelector('.lang-btn[data-lang="fa"]').click();
+  assert.deepEqual([...d.querySelectorAll("#drawer-feats [data-feat]")].map((b) => b.childNodes[0].textContent), ["API", "دامنه‌ی شخصی", "ماندگار", "ارسال و پاسخ"]);
+  assert.equal(d.querySelector("#drawer-feats").getAttribute("aria-label"), "فیلتر امکانات");
+  dom.window.close();
+});
+
+test("a feature chip that turns on pops, draws its check and ticks with the search", async () => {
+  const base = "https://matrixteam.cv/temp-mail-directory/";
+  const dom = await loadApp(base + "?lang=en");
+  const w = dom.window, d = w.document;
+  const chip = () => d.querySelector('#feats [data-feat="api"]');
+
+  /* turning a feature on: the chip pops, its check mark draws in, and the pop
+     clears itself so the chip can pop again next time */
+  chip().click();
+  assert.equal(chip().classList.contains("pop"), true);
+  assert.ok(chip().querySelector('use[href="#i-check"]'));
+  await waitFor(() => !chip().classList.contains("pop"), 700);
+  /* turning it off is not a pop: the check is gone and the chip stays still */
+  chip().click();
+  assert.equal(chip().classList.contains("pop"), false);
+  assert.equal(chip().querySelector("use"), null);
+
+  /* a search that changes a feature count ticks it, in the toolbar and in the
+     mobile menu (before, only the category chips had the tick) */
+  search(w, "yop");
+  assert.equal(d.querySelector('#feats [data-feat="api"] em').classList.contains("tick"), true);
+  assert.equal(d.querySelector('#drawer-feats [data-feat="api"] em').classList.contains("tick"), true);
+  search(w, "");
+
+  /* the rules behind the motion, and the reduced-motion switch */
+  assert.match(cssFile, /\.feat em\.tick\{display:inline-block;animation:countTick \.3s var\(--ease\)\}/);
+  assert.match(cssFile, /\.feat\.pop\{animation:featPop \.32s var\(--ease\)\}/);
+  assert.match(cssFile, /@keyframes featPop\{0%\{transform:scale\(\.92\)\}55%\{transform:scale\(1\.06\)\}100%\{transform:none\}\}/);
+  assert.match(cssFile, /\.feat svg use\{stroke-dasharray:1;stroke-dashoffset:0\}/);
+  assert.match(cssFile, /\.feat\.pop svg use\{animation:featCheck \.34s var\(--ease\) both\}/);
+  assert.match(cssFile, /@keyframes featCheck\{0%\{stroke-dashoffset:1\}60%\{stroke-dashoffset:0\}100%\{stroke-dashoffset:0\}\}/);
+  assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\n  \.feat em\.tick\{animation:none\}\n  \.feat\.pop\{animation:none\}\n  \.feat\.pop svg use\{animation:none\}\n\}/);
+
+  /* the All stat no longer keeps a green fill when another category is pressed */
+  assert.equal(/\.stats-bar \.stat-all\{background/.test(cssFile), false);
+  assert.match(cssFile, /\.stats-bar \.stat\.on\{background:rgba\(34,197,94,\.26\)/);
+  dom.window.close();
+});
+
 test("the data has no duplicates and every site has a known group", () => {
   const block = (name) => appFile.match(new RegExp(`const ${name} = (?:new Set\\()?\\[([\\s\\S]*?)\\]`))[1];
   const list = (name) => [...block(name).matchAll(/"([^"]+)"/g)].map((m) => m[1]);

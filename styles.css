@@ -900,7 +900,6 @@ html[dir="ltr"] .select{background-position:right 10px center}
 .stats-bar .stat b{font-size:18px;line-height:1.35}
 .stats-bar .stat span{font-size:10.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stats-bar .stat:hover{border-color:rgba(168,255,202,.28);transform:translateY(-1px)}
-.stats-bar .stat-all{background:rgba(34,197,94,.2)}
 .stats-note{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:11.5px;color:#cfe9db}
 .stats-note svg{width:14px;height:14px;flex:none;color:var(--accent-hi)}
 
@@ -1014,4 +1013,30 @@ html[lang="en"] .pick-t b{text-align:left}
 @keyframes statSweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){
   .stats-bar .stat.on::after{animation:none;transform:scaleX(1)}
+}
+
+/* ============================================================
+   Round 11 upgrade: feature filters on phones — the row fades
+   at the cut edge, the toggled chip stays in view, and a chip
+   that turns on pops with its check mark drawing in
+   ============================================================ */
+/* more chips hide past the edge: fade that side, like the category row, so the
+   cut-off chips read as scrollable. The class lands only while they overflow */
+.feats{-webkit-mask-image:linear-gradient(var(--fade-dir),#000 calc(100% - 44px),transparent);mask-image:linear-gradient(var(--fade-dir),#000 calc(100% - 44px),transparent)}
+.feats.at-end{-webkit-mask-image:none;mask-image:none}
+/* a feature count that a search or another filter changes ticks like a category
+   count, and in the mobile menu the active count takes the accent color */
+.feat em.tick{display:inline-block;animation:countTick .3s var(--ease)}
+.drawer-cats button.on em{color:var(--accent-hi)}
+/* a feature chip that turns on pops, and its check mark draws in (pathLength=1
+   in the sprite, like the toast check); the chip keeps still with reduced motion */
+.feat.pop{animation:featPop .32s var(--ease)}
+@keyframes featPop{0%{transform:scale(.92)}55%{transform:scale(1.06)}100%{transform:none}}
+.feat svg use{stroke-dasharray:1;stroke-dashoffset:0}
+.feat.pop svg use{animation:featCheck .34s var(--ease) both}
+@keyframes featCheck{0%{stroke-dashoffset:1}60%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){
+  .feat em.tick{animation:none}
+  .feat.pop{animation:none}
+  .feat.pop svg use{animation:none}
 }
