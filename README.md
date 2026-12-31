@@ -4,7 +4,7 @@
 
 # ✉️ TempMail Kit — Disposable Email Directory
 
-A fast, single-page, fully responsive directory of **147 temporary (disposable) email sites** and **15 Telegram bots**, arranged in five sections (85 instant inboxes, 32 long-lived / custom addresses, 21 alias / forwarding services, 9 API & testing services, 15 Telegram bots), with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
+A fast, single-page, fully responsive directory of **164 temporary (disposable) email sites** and **18 Telegram bots**, arranged in five sections (95 instant inboxes, 33 long-lived / custom addresses, 24 alias / forwarding services, 12 API & testing services, 18 Telegram bots), with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
 
 - Zero build step, zero framework, zero external CDN. It is plain HTML, CSS and JavaScript.
 - All counts come from the data arrays, so adding an entry updates every number.
@@ -27,8 +27,10 @@ A fast, single-page, fully responsive directory of **147 temporary (disposable) 
 - 🏷 **Feature filters**: a second toolbar row toggles **API**, **Custom domain**, **Long-lived** and **Send & reply** (they combine with AND and with the category, show how many items each would leave, and are kept in the URL as `?f=api,domain`). Every card shows its feature tags. The mobile menu shows the same four toggles in step with the toolbar (pressed state, counts and language), so they stay in reach on a phone where the toolbar scrolls away; on phones the row fades at the cut edge and scrolls the active or toggled chip into view
 - ⭐ **Top picks**: a row of eight hand-picked services (with a one-line reason in both languages) sits above the plain list; it hides as soon as you search, filter or sort. On phones it swipes sideways, edge to edge
 - 📊 **Compact stats bar** in the hero: total, instant, long-lived, alias, API and bot counts, each one a button that filters the list, plus the date of the last liveness check. The stat of the active category is pressed (`aria-pressed`), filled and underlined with an accent bar, and it is the only filled stat, so the top of the page shows the current filter; the bar sweeps in when the filter changes
-- 🗂 **Category filters**: All, Instant, Long-lived, Aliases, API & testing, Bots (`?cat=sites` still works for every website, from the footer or old links), plus **sorting** (by category, A–Z, Z–A, popular first) with a ★ badge on well-known services. The number on each chip counts the matches of the current search in that category (the plain data counts when the search is empty), so the row shows where the matches are before you tap
+- 🗂 **Category filters**: All, Instant, Long-lived, Aliases, API & testing, Bots (`?cat=sites` still works for every website, from the footer or old links), plus **sorting** (by category, newest first, A–Z, Z–A, popular first) with a ★ badge on well-known services. The number on each chip counts the matches of the current search in that category (the plain data counts when the search is empty), so the row shows where the matches are before you tap
 - 📌 **Active chip stays in view**: choosing a category from the menu, the footer or a shared link scrolls the phone chip row to show the active chip; the chosen chip gives a short pop, and **Clear all** scrolls the row back to All. The feature row does the same: a shared `?f=` link, a tap in the mobile menu or a cleared feature chip in the results bar scrolls that chip into view (so keyboard focus never lands on an off-screen chip), and **Clear all** scrolls the feature row back to its first chip
+- 🆕 **New badge and Newest first sort**: entries added in the latest data update carry a small **New** badge, and the **Newest first** sort (`?sort=new`) lists them at the top, followed by the rest in category order
+- 💡 **Suggest a missing service**: when a search finds nothing, the empty state offers a **Suggest it on GitHub** link that opens a new issue with the search already in the title; the footer has a **Suggest a service or report a dead link** link too
 - 📋 **One-click copy** for every entry, and **copy all** for the currently visible list
 - 🔗 **Copy link to this view**: whenever a search, category or sort is active, the results bar shows a **Copy link** button that copies the current address (`?q=`, `?cat=`, `?sort=` and `?lang=` included) and flashes a check, so a filtered list can be shared as a deep link without editing the address bar
 - ✅ **Clear copy feedback**: the copied card and button flash green, the copy icon turns into a check mark and the card button label says “Copied” for a moment, and a toast confirms it
@@ -53,7 +55,7 @@ A fast, single-page, fully responsive directory of **147 temporary (disposable) 
 |---|---|
 | `index.html` | Main page |
 | `styles.css` | All styles (design, responsive layout, LTR/RTL) |
-| `app.js` | Data (147 sites + 15 bots, with each site's group and features in `META`), translations, search, filters, sections, copy and random pick |
+| `app.js` | Data (164 sites + 18 bots, with each site's group and features in `META`), translations, search, filters, sections, copy and random pick |
 | `package.json`, `package-lock.json` | Dev-only test and check scripts — the live site does not need them |
 | `tests/app.test.mjs` | DOM tests for counts, search, filters, shared links and copy feedback (jsdom) |
 | `scripts/check.mjs` | Static build check: JS syntax, local assets, manifest icons and CSS braces |
@@ -83,7 +85,7 @@ A fast, single-page, fully responsive directory of **147 temporary (disposable) 
 
 ### ✏️ Adding an entry
 
-Add the domain to the `SITES` array in `app.js`, or add a bot username (without `@`) to `BOTS`. Give the site a line in `META` as `"group|features"`: the group is `instant`, `long`, `alias` or `api`, and the features are any of `api`, `domain`, `life`, `reply` (for example `"mail.tm": "long|api,life"`). An alias / forwarding service also goes in the `ALIAS` set (the tests check that the two agree). Counts, sections, filters and search update automatically; then update the counts in `N` at the top of `tests/app.test.mjs` and the static numbers in `index.html` and `manifest.webmanifest`.
+Add the domain to the `SITES` array in `app.js`, or add a bot username (without `@`) to `BOTS`. Give the site a line in `META` as `"group|features"`: the group is `instant`, `long`, `alias` or `api`, and the features are any of `api`, `domain`, `life`, `reply` (for example `"mail.tm": "long|api,life"`). An alias / forwarding service also goes in the `ALIAS` set (the tests check that the two agree). Counts, sections, filters and search update automatically; then update the counts in `N` at the top of `tests/app.test.mjs` and the static numbers in `index.html` and `manifest.webmanifest`. To show the **New** badge and lead the **Newest first** sort, list the entry in `NEW` in `app.js` (replace that list on the next update).
 
 ### 🌍 Adding or changing a language
 
@@ -181,7 +183,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## فارسی
 
-یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۱۴۷ سایت ایمیل موقت** و **۱۵ ربات تلگرامی** در پنج بخش (۸۵ صندوق فوری، ۳۲ آدرس ماندگار/نام دلخواه، ۲۱ سرویس مستعار/فوروارد، ۹ سرویس API و تست، ۱۵ ربات تلگرام)، با طراحی ذغالی تیره به سبک **Matrix Team**: فونت محلی وزیرمتن، هیرو گرادیانی با کارت‌های کج آیکون، باکس هشدار کهربایی، هدر چسبان با جستجو، چیپ دسته‌بندی و کارت‌های tile لوگو.
+یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۱۶۴ سایت ایمیل موقت** و **۱۸ ربات تلگرامی** در پنج بخش (۹۵ صندوق فوری، ۳۳ آدرس ماندگار/نام دلخواه، ۲۴ سرویس مستعار/فوروارد، ۱۲ سرویس API و تست، ۱۸ ربات تلگرام)، با طراحی ذغالی تیره به سبک **Matrix Team**: فونت محلی وزیرمتن، هیرو گرادیانی با کارت‌های کج آیکون، باکس هشدار کهربایی، هدر چسبان با جستجو، چیپ دسته‌بندی و کارت‌های tile لوگو.
 
 ## ✨ امکانات
 
@@ -191,10 +193,12 @@ MIT. See [`LICENSE`](LICENSE).
 - 🏷 **فیلتر امکانات**: ردیف دوم نوار ابزار **API**، **دامنه‌ی شخصی**، **ماندگار** و **ارسال و پاسخ** را روشن/خاموش می‌کند (با هم و با دسته به‌صورت «و» ترکیب می‌شوند، تعداد نتیجه‌ی هر کدام را نشان می‌دهند و در آدرس به شکل `?f=api,domain` می‌مانند). هر کارت برچسب امکاناتش را نشان می‌دهد. منوی موبایل هم همین چهار کلید را هم‌گام با نوار ابزار نشان می‌دهد (وضعیت فشرده، شمارش و زبان)، پس در موبایل که نوار ابزار با اسکرول از دید می‌رود، فیلترها در دسترس می‌مانند؛ ردیف امکانات در موبایل لبه‌ی بریده را محو می‌کند و چیپ فعال یا انتخاب‌شده را به دید می‌آورد
 - ⭐ **پیشنهادهای برتر**: ردیفی از هشت سرویس منتخب (با دلیل یک‌خطی به دو زبان) بالای فهرست ساده؛ با جستجو، فیلتر یا مرتب‌سازی پنهان می‌شود و در موبایل لبه‌به‌لبه کشیده می‌شود
 - 📊 **نوار آمار فشرده** در هیرو: مجموع، فوری، ماندگار، مستعار، API و ربات‌ها؛ هر عدد دکمه‌ای است که فهرست را فیلتر می‌کند، همراه با تاریخ آخرین بررسی زنده‌بودن. دکمه‌ی دسته‌ی فعال (با `aria-pressed`) همراه با پرشدگی و خط اکسنت زیر آن نشان داده می‌شود و تنها دکمه‌ی پرشده است، تا فیلتر فعلی در بالای صفحه دیده شود؛ این خط با عوض شدن فیلتر کشیده می‌شود
-- 🗂 **چیپ دسته‌بندی**: همه / صندوق فوری / آدرس ماندگار / ایمیل مستعار / API و تست / ربات‌ها (`?cat=sites` برای همه‌ی سایت‌ها از فوتر و لینک‌های قدیمی هنوز کار می‌کند) + **مرتب‌سازی** (بر اساس دسته، A–Z، Z–A، محبوب‌ترین‌ها اول) با نشان ★ روی سرویس‌های پرکاربرد — عدد هر چیپ تعداد نتیجه‌های جستجوی فعلی در همان دسته را می‌گوید (بدون جستجو همان شمارش کل داده‌هاست)، پس پیش از انتخاب می‌بینید نتیجه‌ها کجا هستند
+- 🗂 **چیپ دسته‌بندی**: همه / صندوق فوری / آدرس ماندگار / ایمیل مستعار / API و تست / ربات‌ها (`?cat=sites` برای همه‌ی سایت‌ها از فوتر و لینک‌های قدیمی هنوز کار می‌کند) + **مرتب‌سازی** (بر اساس دسته، تازه‌اضافه‌شده‌ها اول، A–Z، Z–A، محبوب‌ترین‌ها اول) با نشان ★ روی سرویس‌های پرکاربرد — عدد هر چیپ تعداد نتیجه‌های جستجوی فعلی در همان دسته را می‌گوید (بدون جستجو همان شمارش کل داده‌هاست)، پس پیش از انتخاب می‌بینید نتیجه‌ها کجا هستند
 - 📌 **چیپ فعال در دید می‌ماند**: انتخاب دسته از منو، فوتر یا لینک اشتراکی، ردیف چیپ‌ها را در موبایل اسکرول می‌کند تا چیپ فعال دیده شود؛ چیپ انتخاب‌شده یک پاپ کوتاه می‌زند و «پاک کردن همه» ردیف را به «همه» برمی‌گرداند. ردیف امکانات هم همین کار را می‌کند: لینک اشتراکی با `?f=`، لمس در منوی موبایل یا پاک کردن چیپ امکانات در نوار نتایج، آن چیپ را به دید می‌آورد (تا فوکوس کیبورد روی چیپِ بیرون از دید ننشیند) و «پاک کردن همه» ردیف امکانات را به اولین چیپ برمی‌گرداند
 - 🎯 **نتیجه‌ها در دید می‌مانند**: اگر پایین یک فهرست طولانی هستید و در جعبه‌ی جستجوی چسبان تایپ کنید یا فیلتر یا مرتب‌سازی را عوض کنید، نوار ابزار و بالای نتیجه‌های تازه زیر هدر چسبان برمی‌گردند تا فهرست فیلتر‌شده بیرون از صفحه جا نماند
 - 📋 **کپی سریع** هر مورد با یک کلیک + **کپی کل لیست** (فقط موارد فیلتر‌شده)
+- 🆕 **نشان «جدید» و مرتب‌سازی «تازه‌اضافه‌شده‌ها اول»**: موردهایی که در آخرین به‌روزرسانی داده‌ها اضافه شده‌اند نشان کوچک **جدید** دارند و مرتب‌سازی **تازه‌اضافه‌شده‌ها اول** (`?sort=new`) آن‌ها را بالای فهرست می‌آورد و بقیه را به ترتیب دسته نشان می‌دهد
+- 💡 **پیشنهاد سرویس جاافتاده**: وقتی جستجو نتیجه‌ای ندارد، حالت خالی پیوند **در گیت‌هاب پیشنهاد بده** را نشان می‌دهد که یک issue تازه با همان عبارت جستجو در عنوان باز می‌کند؛ فوتر هم پیوند **پیشنهاد سرویس یا گزارش لینک خراب** را دارد
 - 🔗 **کپی لینک نما**: وقتی جستجو، دسته یا مرتب‌سازی فعال است، نوار نتایج دکمه‌ی **کپی لینک** را نشان می‌دهد که آدرس همین نما را (همراه با `?q=`، `?cat=`، `?sort=` و `?lang=`) کپی می‌کند و یک تیک کوتاه می‌زند؛ این‌طوری لینک فهرست فیلتر‌شده بدون دست‌کاری نوار آدرس به‌اشتراک گذاشته می‌شود
 - ✅ **بازخورد واضح کپی**: کارت و دکمه‌ی کپی موقتاً سبز می‌شوند، آیکون کپی لحظه‌ای به تیک تبدیل می‌شود و برچسب دکمه‌ی کارت موقتاً «کپی شد» می‌شود و توست هم کپی را تأیید می‌کند
 - 🎲 **پیشنهاد تصادفی** با هایلایت، اسکرول نرم، فوکوس روی کارت انتخاب‌شده و چرخش کوتاه تاس روی دکمه‌های تصادفی
@@ -220,7 +224,7 @@ MIT. See [`LICENSE`](LICENSE).
 |---|---|
 | `index.html` | صفحه‌ی اصلی |
 | `styles.css` | تمام استایل‌ها (طراحی + ریسپانسیو) |
-| `app.js` | داده‌ها (۱۴۷ سایت + ۱۵ ربات، با دسته و امکانات هر سایت در `META`)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/فیلتر/بخش‌ها/کپی/تصادفی |
+| `app.js` | داده‌ها (۱۶۴ سایت + ۱۸ ربات، با دسته و امکانات هر سایت در `META`)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/فیلتر/بخش‌ها/کپی/تصادفی |
 | `package.json` و `package-lock.json` | اسکریپت‌های تست و بررسی فقط برای توسعه — سایت زنده به آن‌ها نیاز ندارد |
 | `tests/app.test.mjs` | تست‌های DOM برای شمارنده‌ها، جستجو، فیلترها، لینک‌های اشتراکی و بازخورد کپی (با jsdom) |
 | `scripts/check.mjs` | بررسی ثابت بیلد: سینتکس JS، فایل‌های محلی، آیکون‌های مانیفست و آکولادهای CSS |
@@ -254,7 +258,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## ✏️ افزودن مورد جدید
 
-در فایل `app.js` آدرس را به آرایه‌ی `SITES` (یا نام ربات را بدون `@` به `BOTS`) اضافه کنید و برای سایت یک خط در `META` به شکل `"group|features"` بنویسید: گروه یکی از `instant`، `long`، `alias` یا `api` است و امکانات هر کدام از `api`، `domain`، `life` و `reply` (مثلاً `"mail.tm": "long|api,life"`). سرویس مستعار/فوروارد را به مجموعه‌ی `ALIAS` هم اضافه کنید (تست‌ها یکی بودن این دو را بررسی می‌کنند). شمارنده‌ها، بخش‌ها، فیلترها و جستجو خودکار به‌روز می‌شوند؛ بعد شمارش‌های `N` در بالای `tests/app.test.mjs` و عددهای ثابت `index.html` و `manifest.webmanifest` را به‌روز کنید.
+در فایل `app.js` آدرس را به آرایه‌ی `SITES` (یا نام ربات را بدون `@` به `BOTS`) اضافه کنید و برای سایت یک خط در `META` به شکل `"group|features"` بنویسید: گروه یکی از `instant`، `long`، `alias` یا `api` است و امکانات هر کدام از `api`، `domain`، `life` و `reply` (مثلاً `"mail.tm": "long|api,life"`). سرویس مستعار/فوروارد را به مجموعه‌ی `ALIAS` هم اضافه کنید (تست‌ها یکی بودن این دو را بررسی می‌کنند). شمارنده‌ها، بخش‌ها، فیلترها و جستجو خودکار به‌روز می‌شوند؛ بعد شمارش‌های `N` در بالای `tests/app.test.mjs` و عددهای ثابت `index.html` و `manifest.webmanifest` را به‌روز کنید. برای نشان **جدید** و آمدن در بالای مرتب‌سازی **تازه‌اضافه‌شده‌ها اول**، نام مورد را در فهرست `NEW` در `app.js` بنویسید (در به‌روزرسانی بعدی این فهرست را عوض کنید).
 
 ## 🌍 تغییر یا افزودن زبان
 

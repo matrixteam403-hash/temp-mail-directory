@@ -37,13 +37,16 @@
     "emailtemporalgratis.com", "nowmymail.com", "tempmail.so", "emailtemporario.com.br",
     "smail.pw", "testmail.app", "mailslurp.com", "mailosaur.com", "ethereal.email", "putsbox.com",
     "mailper.com", "minutemail.co", "forwardemail.net", "improvmx.com", "cloaked.com", "spamex.com", "e4ward.com",
-    "trashmail.com", "forwardmx.io", "fastmail.com/features/masked-email"
+    "trashmail.com", "forwardmx.io", "fastmail.com/features/masked-email",
+    "mailpoof.com", "mail-temp.com", "anonymmail.net", "tempumail.com", "temporary-email.com", "nospam.today", "emailgenerator.org", "sute.jp", "bccto.cc",
+    "mailhole.de", "m.kuku.lu", "mailtrap.io", "mailisk.com", "restmail.net", "startmail.com", "cloudflare.com/products/email-routing", "support.apple.com/en-us/105078"
   ];
 
   const BOTS = [
     "TempMail_org_bot", "DropmailBot", "TempMailBot", "tmpmailbot", "TapMailBBot",
     "TempMailer_bot", "fakemailbot", "mailtemprobot", "botmail_io_bot", "hidemail_bot",
-    "SenthyBot", "e2tgPM_bot", "smtpbot", "etlgr_bot", "telegaemail_bot"
+    "SenthyBot", "e2tgPM_bot", "smtpbot", "etlgr_bot", "telegaemail_bot",
+    "TempEmailBot", "TmpMail_bot", "TempMail_Tgbot"
   ];
 
   /* services that also forward to a real inbox (alias / forwarding) */
@@ -52,7 +55,8 @@
     "burnermail.io", "relay.firefox.com", "addy.io", "altmails.com", "erine.email", "spamgourmet.com",
     "atomicmail.io", "mailgw.com", "duckduckgo.com/email", "proton.me/pass/aliases",
     "forwardemail.net", "improvmx.com", "cloaked.com", "spamex.com", "e4ward.com", "trashmail.com",
-    "forwardmx.io", "fastmail.com/features/masked-email"
+    "forwardmx.io", "fastmail.com/features/masked-email",
+    "startmail.com", "cloudflare.com/products/email-routing", "support.apple.com/en-us/105078"
   ]);
 
   /* how each site is used, as "group|features":
@@ -209,7 +213,24 @@
     "e4ward.com": "alias|domain,reply,life",
     "trashmail.com": "alias|reply,life",
     "forwardmx.io": "alias|api,domain,life",
-    "fastmail.com/features/masked-email": "alias|api,domain,reply,life"
+    "fastmail.com/features/masked-email": "alias|api,domain,reply,life",
+    "mailpoof.com": "instant|",
+    "mail-temp.com": "instant|domain",
+    "anonymmail.net": "instant|",
+    "tempumail.com": "instant|",
+    "temporary-email.com": "instant|",
+    "nospam.today": "instant|",
+    "emailgenerator.org": "instant|",
+    "sute.jp": "instant|",
+    "bccto.cc": "instant|",
+    "mailhole.de": "instant|",
+    "m.kuku.lu": "long|life,reply",
+    "mailtrap.io": "api|api",
+    "mailisk.com": "api|api",
+    "restmail.net": "api|api",
+    "startmail.com": "alias|life",
+    "cloudflare.com/products/email-routing": "alias|domain,life",
+    "support.apple.com/en-us/105078": "alias|life"
   };
 
 
@@ -261,7 +282,7 @@
       "stat.long": "آدرس ماندگار",
       "stat.api": "API و تست",
       "stat.aria": "آمار فهرست؛ برای فیلتر روی هر عدد بزنید",
-      "stat.checked": "بررسی زنده‌بودن: ۹ دی ۱۴۰۵",
+      "stat.checked": "بررسی زنده‌بودن: ۱۰ دی ۱۴۰۵",
       "tag.search": "جستجوی فوری",
       "tag.copy": "کپی با یک کلیک",
       "tag.lang": "رابط فارسی و انگلیسی",
@@ -285,12 +306,15 @@
       "sort.az": "نام: A تا Z",
       "sort.za": "نام: Z تا A",
       "sort.popular": "محبوب‌ترین‌ها اول",
+      "sort.new": "تازه‌اضافه‌شده‌ها اول",
       "card.popular": "پرکاربرد",
+      "card.new": "جدید",
       "copyAll.title": "کپی همه‌ی موارد نمایش‌داده‌شده",
       "copyAll.label": "کپی همه",
       "random.label": "پیشنهاد تصادفی",
       "empty.title": "موردی پیدا نشد",
       "empty.text": "عبارت جستجو یا فیلترها را تغییر بده.",
+      "empty.suggest": "سرویسی جا افتاده؟ در گیت‌هاب پیشنهاد بده",
       "empty.reset": "پاک کردن جستجو و فیلتر",
       "empty.for": (q) => `چیزی برای «${q}» پیدا نشد.`,
       "empty.forCat": (q) => `در این دسته چیزی برای «${q}» پیدا نشد.`,
@@ -364,6 +388,7 @@
       "ft.github": "مخزن گیت‌هاب",
       "ft.matrix": "سایت Matrix Team",
       "ft.top": "بازگشت به بالا",
+      "ft.suggest": "پیشنهاد سرویس یا گزارش لینک خراب",
       "ft.copy": "TempMail Kit — فهرست ایمیل‌های فیک و موقت · متن‌باز با لایسنس MIT",
       "fab.top": "بازگشت به بالا",
       "net.offline": "آفلاین هستید؛ شاید لوگوها و فونت‌ها بارگذاری نشوند.",
@@ -408,7 +433,7 @@
       "stat.long": "Long-lived",
       "stat.api": "API & testing",
       "stat.aria": "Directory stats; tap a number to filter",
-      "stat.checked": "Liveness checked: 30 Dec 2026",
+      "stat.checked": "Liveness checked: 31 Dec 2026",
       "tag.search": "Instant search",
       "tag.copy": "One-click copy",
       "tag.lang": "Persian & English UI",
@@ -432,12 +457,15 @@
       "sort.az": "Name: A to Z",
       "sort.za": "Name: Z to A",
       "sort.popular": "Popular first",
+      "sort.new": "Newest first",
       "card.popular": "Popular",
+      "card.new": "New",
       "copyAll.title": "Copy all visible items",
       "copyAll.label": "Copy all",
       "random.label": "Random pick",
       "empty.title": "Nothing found",
       "empty.text": "Try a different search term or filter.",
+      "empty.suggest": "Missing a service? Suggest it on GitHub",
       "empty.reset": "Clear search and filters",
       "empty.for": (q) => `Nothing matches “${q}”.`,
       "empty.forCat": (q) => `Nothing matches “${q}” in this category.`,
@@ -511,6 +539,7 @@
       "ft.github": "GitHub repository",
       "ft.matrix": "Matrix Team website",
       "ft.top": "Back to top",
+      "ft.suggest": "Suggest a service or report a dead link",
       "ft.copy": "TempMail Kit — disposable & temporary email directory · open source under the MIT license",
       "fab.top": "Back to top",
       "net.offline": "You are offline; logos and fonts may not load.",
@@ -597,6 +626,19 @@
     { name: "DropmailBot", fa: "ایمیل موقت داخل تلگرام", en: "Temporary email inside Telegram" }
   ];
   const POP_RANK = new Map(POPULAR.map((n, i) => [n, i]));
+  /* entries added in the latest data update: they get a "New" badge and come
+     first in the "newest" sort, in this order. Clear the list (or replace it)
+     on the next update so the badge keeps meaning "recently added". */
+  const NEW = [
+    "mailpoof.com", "mail-temp.com", "anonymmail.net", "tempumail.com", "temporary-email.com",
+    "nospam.today", "emailgenerator.org", "sute.jp", "bccto.cc", "mailhole.de", "m.kuku.lu",
+    "mailtrap.io", "mailisk.com", "restmail.net", "startmail.com",
+    "cloudflare.com/products/email-routing", "support.apple.com/en-us/105078",
+    "TempEmailBot", "TmpMail_bot", "TempMail_Tgbot"
+  ];
+  const NEW_RANK = new Map(NEW.map((n, i) => [n, i]));
+  /* the sort options, in the order of the select (also the slide direction) */
+  const SORTS = ["default", "new", "popular", "az", "za"];
   /* the words of a card's own label and feature tags, in both languages, as
      whole words. A search for the text printed on a card ("صندوق فوری",
      "Alias / forwarding", "Send & reply") then finds its items, while a
@@ -619,7 +661,7 @@
     const hay = normalize(shown + " " + KIND_WORDS[kind] + " " + GROUP_WORDS[group] + " " + meta.feats.map((f) => FEAT_WORDS[f]).join(" "));
     const labelKey = kind === "bot" ? "item.bot" : "item." + group;
     const tokens = labelTokens([labelKey, ...meta.feats.map((f) => "feat." + f)]);
-    return Object.assign(o, { hay, hayC: compact(hay), tokens, shown: normalize(shown), labelKey, kind, group, feats: meta.feats, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity });
+    return Object.assign(o, { hay, hayC: compact(hay), tokens, shown: normalize(shown), labelKey, kind, group, feats: meta.feats, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity, fresh: NEW_RANK.has(o.name) ? NEW_RANK.get(o.name) : Infinity });
   };
   /* true when the word is part of the text on the card, so it can be marked */
   const shownHas = (it, w) => (it.shown + " " + normalize(t(it.labelKey))).includes(w);
@@ -720,7 +762,7 @@
       <div class="card-meta">
         <span class="card-name" title="${esc(it.display)}">${markMatch(it.display, it)}</span>
         <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${markLabel(itemLabel(it))}${it.pop !== Infinity ? `<span class="pop" title="${esc(t("card.popular"))}">★</span>` : ""}</span>
-        ${it.feats.length ? `<span class="card-tags">${it.feats.map((f) => `<i class="ftag${state.feats.includes(f) ? " on" : ""}" data-f="${f}">${markTag(f)}</i>`).join("")}</span>` : ""}
+        ${it.feats.length || it.fresh !== Infinity ? `<span class="card-tags">${it.fresh !== Infinity ? `<span class="new">${esc(t("card.new"))}</span>` : ""}${it.feats.map((f) => `<i class="ftag${state.feats.includes(f) ? " on" : ""}" data-f="${f}">${markTag(f)}</i>`).join("")}</span>` : ""}
       </div>
     </article>`;
   }
@@ -790,6 +832,8 @@
     if (state.sort === "az") list = [...list].sort((a, b) => a.name.localeCompare(b.name, lang));
     if (state.sort === "za") list = [...list].sort((a, b) => b.name.localeCompare(a.name, lang));
     if (state.sort === "popular") list = [...list].sort((a, b) => a.pop - b.pop || a.name.localeCompare(b.name, lang));
+    /* newest first: the latest additions in their listed order, then the rest by category */
+    if (state.sort === "new") list = [...list].sort((a, b) => a.fresh - b.fresh || GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.id - b.id);
     return list;
   }
 
@@ -1148,8 +1192,23 @@
     $("#empty").classList.toggle("hidden", list.length !== 0);
     /* say why the list is empty: the search term, the category, both, or nothing */
     $("#empty-why").textContent = list.length ? "" : emptyWhy();
+    /* a search that finds nothing may be a service we are missing: the
+       suggest link opens a GitHub issue with the search already in the title */
+    if (!list.length) $("#empty-suggest").href = suggestUrl(state.raw);
     updateCatsMask();
     if (!(opts && opts.holdScroll)) keepResultsInView();
+  }
+
+  /* a new GitHub issue, prefilled: "Suggest: <name>" for a missing service,
+     or a plain suggestion / dead-link report when there is no search */
+  const REPO_ISSUES = "https://github.com/matrixteam403-hash/temp-mail-directory/issues/new";
+  function suggestUrl(q) {
+    const u = new URL(REPO_ISSUES);
+    u.searchParams.set("title", q ? "Suggest: " + q : "Suggest a service / report a dead link");
+    u.searchParams.set("body", q
+      ? "Service: " + q + "\nLink: \nType (site / Telegram bot / alias / API): \n"
+      : "Service or entry: \nLink: \nWhat to change (add / remove / fix): \n");
+    return u.toString();
   }
 
   /* ---------- toast ---------- */
@@ -1273,9 +1332,9 @@
   }
 
   function setSort(v) {
-    if (!["default", "az", "za", "popular"].includes(v)) return;
+    if (!SORTS.includes(v)) return;
     if (state.sort === v) { $("#sort").value = v; return; }
-    const order = ["default", "popular", "az", "za"];
+    const order = SORTS;
     const from = order.indexOf(state.sort), to = order.indexOf(v);
     sortDir = to > from ? 1 : to < from ? -1 : 0;
     state.sort = v;
@@ -1355,8 +1414,8 @@
     const fClean = fRaw !== null && fRaw !== state.feats.join(",");
     renderFeats();
     /* Back/forward also slides the list, in the direction of the new order */
-    const order = ["default", "popular", "az", "za"];
-    const nextSort = ["default", "az", "za", "popular"].includes(sort) ? sort : "default";
+    const order = SORTS;
+    const nextSort = SORTS.includes(sort) ? sort : "default";
     sortDir = order.indexOf(nextSort) > order.indexOf(state.sort) ? 1 : order.indexOf(nextSort) < order.indexOf(state.sort) ? -1 : 0;
     state.sort = nextSort;
     $("#sort").value = state.sort;
@@ -1368,7 +1427,7 @@
     /* a shared link longer than the input limit, with only spaces, or with
        an unknown category or sort is cleaned in the URL too; the default
        Persian needs no lang parameter, just like persistLang writes it */
-    if (q.length > 120 || q.trim() !== q || !CAT_KEYS.includes(cat) || !["default", "az", "za", "popular"].includes(sort) || fClean) syncUrl();
+    if (q.length > 120 || q.trim() !== q || !CAT_KEYS.includes(cat) || !SORTS.includes(sort) || fClean) syncUrl();
     if (p.get("lang") === "fa") {
       try { const u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u); } catch (_) { /* history unavailable */ }
     }
