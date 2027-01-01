@@ -76,9 +76,9 @@ function search(window, text) {
 
 const cards = (window) => window.document.querySelectorAll("#grid .card").length;
 
-/* the directory counts, kept in one place: 164 sites (95 instant, 33
+/* the directory counts, kept in one place: 169 sites (100 instant, 33
    long-lived, 24 alias, 12 API) + 18 Telegram bots */
-const N = { all: 182, sites: 164, instant: 95, long: 33, alias: 24, api: 12, bots: 18 };
+const N = { all: 187, sites: 169, instant: 100, long: 33, alias: 24, api: 12, bots: 18 };
 const fa = (n) => Number(n).toLocaleString("fa-IR");
 
 test("renders all items and live counters from the data arrays", async () => {
@@ -1028,7 +1028,7 @@ test("the empty state names the search, the category and the feature filters", a
   /* a category with a feature filter and no search, then a second feature:
      both features are named, in the same order as the chips */
   feat("api").click();
-  assert.equal(cards(w), 54);
+  assert.equal(cards(w), 55);
   d.querySelector('#cats .cat[data-cat="bots"]').click();
   assert.equal(cards(w), 0);
   assert.equal(why(), "Nothing in Bots has API.");
@@ -1210,7 +1210,7 @@ test("the mobile menu filters by feature in step with the toolbar", async () => 
   burger.click();
   assert.equal(hidden(), false);
   btnF("api").click();
-  assert.equal(cards(w), 54);
+  assert.equal(cards(w), 55);
   assert.equal(new URL(w.location.href).searchParams.get("f"), "api");
   assert.equal(chipF("api").classList.contains("on"), true);
   assert.equal(chipF("api").getAttribute("aria-pressed"), "true");
