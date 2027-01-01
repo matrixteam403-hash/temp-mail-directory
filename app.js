@@ -660,8 +660,11 @@
     const shown = o.name + " " + o.display + " " + (kind === "bot" ? "t.me " : "") + o.host;
     const hay = normalize(shown + " " + KIND_WORDS[kind] + " " + GROUP_WORDS[group] + " " + meta.feats.map((f) => FEAT_WORDS[f]).join(" "));
     const labelKey = kind === "bot" ? "item.bot" : "item." + group;
-    const tokens = labelTokens([labelKey, ...meta.feats.map((f) => "feat." + f)]);
-    return Object.assign(o, { hay, hayC: compact(hay), tokens, shown: normalize(shown), labelKey, kind, group, feats: meta.feats, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity, fresh: NEW_RANK.has(o.name) ? NEW_RANK.get(o.name) : Infinity });
+    const fresh = NEW_RANK.has(o.name) ? NEW_RANK.get(o.name) : Infinity;
+    /* the "New" badge is printed on the card too, so a search for it returns
+       only the cards that show that badge */
+    const tokens = labelTokens([labelKey, ...meta.feats.map((f) => "feat." + f), ...(fresh !== Infinity ? ["card.new"] : [])]);
+    return Object.assign(o, { hay, hayC: compact(hay), tokens, shown: normalize(shown), labelKey, kind, group, feats: meta.feats, pop: POP_RANK.has(o.name) ? POP_RANK.get(o.name) : Infinity, fresh });
   };
   /* true when the word is part of the text on the card, so it can be marked */
   const shownHas = (it, w) => (it.shown + " " + normalize(t(it.labelKey))).includes(w);
@@ -752,7 +755,7 @@
     const figure = it.type === "bot"
       ? `<svg class="bot-ic" aria-hidden="true"><use href="#i-bot"/></svg>`
       : `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(it.host)}&sz=128" alt="${esc(t("card.logoAlt", it.host))}" loading="lazy" decoding="async" data-letter="${esc(it.host[0].toUpperCase())}">`;
-    return `<article class="card" data-id="${it.id}" data-name="${esc(it.display)}" tabindex="-1" style="animation-delay:${Math.min(i * 12, 360)}ms">
+    return `<article class="card" data-id="${it.id}" data-name="${esc(it.display)}" tabindex="-1" style="animation-delay:${Math.min(i * 12, 360)}ms;--i:${Math.min(i, 12)}">
       <a class="card-link" href="${it.href}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t("card.openAria", it.display))}"></a>
       <div class="tile ld">${figure}</div>
       <div class="quick">
@@ -762,7 +765,7 @@
       <div class="card-meta">
         <span class="card-name" title="${esc(it.display)}">${markMatch(it.display, it)}</span>
         <span class="card-cat">${it.type === "bot" ? '<span class="v">🤖</span> ' : ""}${markLabel(itemLabel(it))}${it.pop !== Infinity ? `<span class="pop" title="${esc(t("card.popular"))}">★</span>` : ""}</span>
-        ${it.feats.length || it.fresh !== Infinity ? `<span class="card-tags">${it.fresh !== Infinity ? `<span class="new">${esc(t("card.new"))}</span>` : ""}${it.feats.map((f) => `<i class="ftag${state.feats.includes(f) ? " on" : ""}" data-f="${f}">${markTag(f)}</i>`).join("")}</span>` : ""}
+        ${it.feats.length || it.fresh !== Infinity ? `<span class="card-tags">${it.fresh !== Infinity ? `<span class="new">${markLabel(t("card.new"))}</span>` : ""}${it.feats.map((f) => `<i class="ftag${state.feats.includes(f) ? " on" : ""}" data-f="${f}">${markTag(f)}</i>`).join("")}</span>` : ""}
       </div>
     </article>`;
   }
@@ -1106,18 +1109,26 @@
 
   /* When the list changes while the user is scrolled far past its top (for
      example typing in the sticky search box at the end of a long list), the
-     new results render above the screen and can be missed completely. Bring
-     the toolbar and the top of the new list back under the sticky header. */
+     new results render above the screen and can be missed completely. The
+     other way round, a search typed at the top of the page leaves the list
+     below the hero, off screen. In both cases bring the toolbar and the top
+     of the new list under the sticky header. */
   let keepTimer = 0;
   function keepResultsInView() {
     const resbar = $("#resbar"), bar = $(".gal-bar"), hd = $("#hd");
     if (!resbar || !bar || !hd) return;
-    if (resbar.getBoundingClientRect().top >= hd.getBoundingClientRect().bottom) return;
+    /* out of sight above (behind the sticky header), or, with a search active,
+       still below the fold (the hero fills the screen) */
+    const offScreen = () => {
+      const top = resbar.getBoundingClientRect().top;
+      return top < hd.getBoundingClientRect().bottom || (state.raw !== "" && top > window.innerHeight);
+    };
+    if (!offScreen()) return;
     /* scroll on the next tick: a keystroke's own caret handling runs right after
        the input event and would cancel a smooth scroll started inside it */
     clearTimeout(keepTimer);
     keepTimer = setTimeout(() => {
-      if (resbar.getBoundingClientRect().top >= hd.getBoundingClientRect().bottom) return;
+      if (!offScreen()) return;
       /* the toolbar is sticky on desktop, so its own rect shows the stuck box
          instead of its place in the list; work back from the results bar,
          which is not sticky, to the top of the toolbar */
@@ -1168,6 +1179,7 @@
     });
     grid.innerHTML = html;
     grid.classList.toggle("sectioned", sectioned());
+    grid.classList.toggle("newest", state.sort === "new");
     renderPicks();
     /* while typing, the rebuilt cards must not replay their entrance, or the list jumps on every key */
     grid.classList.toggle("typing", typing);

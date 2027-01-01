@@ -1398,6 +1398,126 @@ test("the search highlight wipes in on a filter change and stays still while typ
   dom.window.close();
 });
 
+test("a search for the New badge finds the newest entries and marks the badge", async () => {
+  const base = "https://matrixteam.cv/temp-mail-directory/";
+  const dom = await loadApp(base + "?lang=en");
+  const w = dom.window, d = w.document;
+  const block = appFile.match(/const NEW = \[([\s\S]*?)\]/)[1];
+  const fresh = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const shown = (n) => (n.startsWith("@") ? n.slice(1) : n);
+
+  /* "New" is printed on the newest cards, so typing it finds exactly those
+     cards (before this the search found nothing and offered to suggest the
+     service on GitHub, although the badge was already on the screen) */
+  search(w, "New");
+  assert.equal(cards(w), fresh.length);
+  assert.deepEqual([...d.querySelectorAll("#grid .card")].map((c) => shown(c.dataset.name)).sort(), [...fresh].sort());
+  /* the badge is marked on every card that is back, and nothing else is */
+  const marks = [...d.querySelectorAll("#grid .card .card-tags .new mark")];
+  assert.equal(marks.length, fresh.length);
+  assert.ok(marks.every((m) => m.textContent === "New"));
+  assert.equal(d.querySelectorAll("#grid .card mark").length, fresh.length);
+
+  /* the Persian word works from either interface language */
+  search(w, "جدید");
+  assert.equal(cards(w), fresh.length);
+  d.querySelector('.lang-btn[data-lang="fa"]').click();
+  search(w, "جدید");
+  assert.equal(cards(w), fresh.length);
+  assert.equal(d.querySelector("#grid .card .card-tags .new mark").textContent, "جدید");
+
+  /* it combines with AND, and a card without the badge never comes back */
+  search(w, "جدید nospam");
+  assert.equal(cards(w), 1);
+  assert.match(d.querySelector("#grid .card").dataset.name, /nospam\.today/);
+  search(w, "New yop");
+  assert.equal(cards(w), 0);
+  assert.match(d.querySelector("#empty-why").textContent, /New yop/);
+  search(w, "");
+  assert.equal(cards(w), N.all);
+  assert.equal(d.querySelectorAll("#grid .card .card-tags .new").length, fresh.length);
+  dom.window.close();
+});
+
+test("a search typed while the list is below the fold brings the results up under the header", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en");
+  const w = dom.window, d = w.document;
+  const rect = (top, height) => ({ x: 0, y: top, top, left: 0, right: 390, bottom: top + height, width: 390, height, toJSON() {} });
+  /* the hero fills the first screen, so the list sits below the fold */
+  let listTop = 1500;
+  const calls = [];
+  const bar = d.querySelector(".gal-bar");
+  Object.defineProperty(bar, "offsetHeight", { configurable: true, value: 68 });
+  w.Element.prototype.getBoundingClientRect = function () {
+    if (this.id === "hd") return rect(0, 60);
+    if (this.id === "resbar") return rect(listTop, 28);
+    return rect(0, 100);
+  };
+  w.scrollTo = (opts) => { calls.push(opts); listTop -= opts.top; };
+  const tick = () => new Promise((r) => setTimeout(r, 20));
+
+  /* typing a search at the top of the page brings the results bar (and the
+     toolbar above it) under the sticky header instead of leaving them off screen */
+  search(w, "mail");
+  await tick();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].top, 1500 - 68);
+  assert.equal(calls[0].behavior, "smooth");
+  assert.equal(listTop, 68);
+  /* the results are on screen now: the next letter must not move the page */
+  search(w, "mail t");
+  await tick();
+  assert.equal(calls.length, 1);
+
+  /* with no search the list stays where it is: clearing the box at the top of
+     the page does not jump down to the list */
+  listTop = 1500;
+  d.querySelector("#q-clear").click();
+  await tick();
+  assert.equal(calls.length, 1);
+  assert.equal(listTop, 1500);
+  /* a filter change with no search stays put too */
+  search(w, "");
+  d.querySelector('#feats [data-feat="api"]').click();
+  await tick();
+  assert.equal(calls.length, 1);
+  dom.window.close();
+});
+
+test("the New badges shine in one after another when the list is sorted newest first", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en");
+  const w = dom.window, d = w.document;
+  const grid = d.querySelector("#grid"), sel = d.querySelector("#sort");
+
+  /* the plain list keeps the badges still: the class only lands on the newest sort */
+  assert.equal(grid.classList.contains("newest"), false);
+  sel.value = "new";
+  sel.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal(grid.classList.contains("newest"), true);
+  /* each card carries its place in the stagger as a custom property */
+  const all = d.querySelectorAll("#grid .card");
+  assert.match(all[0].getAttribute("style"), /--i:0\b/);
+  assert.match(all[3].getAttribute("style"), /--i:3\b/);
+  /* typing rebuilds the list with the typing class, so the shine does not replay */
+  search(w, "mail");
+  assert.equal(grid.classList.contains("typing"), true);
+  assert.equal(grid.classList.contains("newest"), true);
+  /* any other sort takes the class away again */
+  sel.value = "az";
+  sel.dispatchEvent(new w.Event("change", { bubbles: true }));
+  assert.equal(grid.classList.contains("newest"), false);
+
+  /* the rules behind the motion, the RTL sweep direction and the off switch */
+  assert.match(cssFile, /\.card-tags \.new mark\{border-radius:4px;padding:0 1px;box-shadow:0 0 0 1px rgba\(168,255,202,\.5\) inset\}/);
+  assert.match(cssFile, /\.card-tags \.new\{position:relative;overflow:hidden\}/);
+  assert.match(cssFile, /\.card-tags \.new::after\{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient\(105deg,transparent 35%,rgba\(200,255,220,\.6\) 50%,transparent 65%\);transform:translateX\(calc\(-130% \* var\(--sheen,1\)\)\)\}/);
+  assert.match(cssFile, /#grid\.newest:not\(\.typing\) \.card \.card-tags \.new::after\{opacity:1;animation:newSheen \.62s var\(--ease\) both;animation-delay:calc\(var\(--i,0\) \* 32ms\)\}/);
+  assert.match(cssFile, /@keyframes newSheen\{from\{transform:translateX\(calc\(-130% \* var\(--sheen,1\)\)\)\}to\{transform:translateX\(calc\(130% \* var\(--sheen,1\)\)\)\}\}/);
+  assert.match(cssFile, /\[dir="rtl"\]\{--sheen:-1\}/);
+  assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\n  #grid \.card \.card-tags \.new::after\{display:none\}\n\}/);
+  dom.window.close();
+});
+
 test("the data has no duplicates and every site has a known group", () => {
   const block = (name) => appFile.match(new RegExp(`const ${name} = (?:new Set\\()?\\[([\\s\\S]*?)\\]`))[1];
   const list = (name) => [...block(name).matchAll(/"([^"]+)"/g)].map((m) => m[1]);

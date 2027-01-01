@@ -1066,3 +1066,23 @@ html[lang="en"] .pick-t b{text-align:left}
 @media (prefers-reduced-motion:reduce){
   #grid .card mark{animation:none}
 }
+
+/* ============================================================
+   Round 13 upgrade: the "New" badge can be searched, a search
+   typed at the top of the page brings the results up, and the
+   badges shine once when the list is sorted newest first
+   ============================================================ */
+/* a search for the badge ("New", "جدید") marks it like a card label; the
+   highlight background and the wipe come from the rules above */
+.card-tags .new mark{border-radius:4px;padding:0 1px;box-shadow:0 0 0 1px rgba(168,255,202,.5) inset}
+/* the New badges flash a thin light across the pill, one card after another,
+   when the list is sorted newest first. The light follows the reading
+   direction, and the list stays still while typing (the .typing class) */
+.card-tags .new{position:relative;overflow:hidden}
+.card-tags .new::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,transparent 35%,rgba(200,255,220,.6) 50%,transparent 65%);transform:translateX(calc(-130% * var(--sheen,1)))}
+#grid.newest:not(.typing) .card .card-tags .new::after{opacity:1;animation:newSheen .62s var(--ease) both;animation-delay:calc(var(--i,0) * 32ms)}
+@keyframes newSheen{from{transform:translateX(calc(-130% * var(--sheen,1)))}to{transform:translateX(calc(130% * var(--sheen,1)))}}
+[dir="rtl"]{--sheen:-1}
+@media (prefers-reduced-motion:reduce){
+  #grid .card .card-tags .new::after{display:none}
+}
