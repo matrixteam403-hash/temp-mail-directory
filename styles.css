@@ -1086,3 +1086,18 @@ html[lang="en"] .pick-t b{text-align:left}
 @media (prefers-reduced-motion:reduce){
   #grid .card .card-tags .new::after{display:none}
 }
+
+/* ============================================================
+   Round 14 upgrade: the total counter is right from the first
+   paint, a shared search link opens on the results, and the
+   result count pops when the number of matches changes
+   ============================================================ */
+/* the result count is a fixed-shape inline box, so the pop scales the number
+   itself without moving the words next to it; the results bar is rebuilt on
+   every render, so the pop plays once and the class is gone the next time */
+#resbar b{display:inline-block}
+#resbar b.pop{animation:resPop .3s var(--ease)}
+@keyframes resPop{0%{transform:scale(.8)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  #resbar b.pop{animation:none}
+}

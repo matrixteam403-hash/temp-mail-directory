@@ -48,6 +48,8 @@ async function loadApp(url = "https://matrixteam.cv/temp-mail-directory/", opts 
         configurable: true,
         value: { writeText: async () => {} }
       });
+      /* a test that needs to watch the page before app.js runs stubs it here */
+      if (opts.before) opts.before(window);
     }
   });
   const { window } = dom;
@@ -1518,6 +1520,67 @@ test("the New badges shine in one after another when the list is sorted newest f
   dom.window.close();
 });
 
+test("a shared link with a search opens on the results instead of the hero", async () => {
+  const rect = (top, height) => ({ x: 0, y: top, top, left: 0, right: 390, bottom: top + height, width: 390, height, toJSON() {} });
+  /* the hero fills the first screen, so the list sits below the fold */
+  const calls = [];
+  const hook = (w) => {
+    w.scrollTo = (opts) => { calls.push(opts); };
+    Object.defineProperty(w.HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      get() { return this.classList && this.classList.contains("gal-bar") ? 68 : 0; }
+    });
+    w.Element.prototype.getBoundingClientRect = function () {
+      if (this.id === "hd") return rect(0, 60);
+      if (this.id === "resbar") return rect(1440, 28);
+      return rect(0, 100);
+    };
+  };
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en&q=mail", { before: hook });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(dom.window.document.querySelectorAll("#grid .card").length, 138);
+  assert.equal(calls.length, 1, "expected the page to open on the results");
+  assert.equal(calls[0].top, 1440 - 68);
+  assert.equal(calls[0].behavior, "smooth");
+  dom.window.close();
+
+  /* a link with only a filter keeps the top of the page, as before */
+  const plain = [];
+  const dom2 = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en&cat=bots", {
+    before: (w) => { hook(w); w.scrollTo = (opts) => { plain.push(opts); }; }
+  });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(dom2.window.document.querySelectorAll("#grid .card").length, 18);
+  assert.equal(plain.length, 0);
+  dom2.window.close();
+});
+
+test("the result count pops when the number of matches changes", async () => {
+  const dom = await loadApp("https://matrixteam.cv/temp-mail-directory/?lang=en");
+  const w = dom.window, d = w.document;
+  const count = () => d.querySelector("#resbar b");
+  /* the first paint sets the number without a pop */
+  assert.equal(count().classList.contains("pop"), false);
+  search(w, "mail");
+  assert.equal(count().classList.contains("pop"), true);
+  assert.equal(count().textContent, "138");
+  /* switching the language keeps the same number, so it stays still */
+  d.querySelector('.lang-btn[data-lang="fa"]').click();
+  assert.equal(count().classList.contains("pop"), false);
+  assert.equal(count().textContent, fa(138));
+  /* a category change changes the number, so it pops once more */
+  d.querySelector('#cats .cat[data-cat="long"]').click();
+  assert.equal(count().classList.contains("pop"), true);
+  assert.equal(count().textContent, fa(d.querySelectorAll("#grid .card").length));
+  assert.notEqual(count().textContent, fa(138));
+  /* the rule, its keyframes and the off switch */
+  assert.match(cssFile, /#resbar b\{display:inline-block\}/);
+  assert.match(cssFile, /#resbar b\.pop\{animation:resPop \.3s var\(--ease\)\}/);
+  assert.match(cssFile, /@keyframes resPop\{0%\{transform:scale\(\.8\)\}55%\{transform:scale\(1\.16\)\}100%\{transform:scale\(1\)\}\}/);
+  assert.match(cssFile, /@media \(prefers-reduced-motion:reduce\)\{\n  #resbar b\.pop\{animation:none\}\n\}/);
+  dom.window.close();
+});
+
 test("the data has no duplicates and every site has a known group", () => {
   const block = (name) => appFile.match(new RegExp(`const ${name} = (?:new Set\\()?\\[([\\s\\S]*?)\\]`))[1];
   const list = (name) => [...block(name).matchAll(/"([^"]+)"/g)].map((m) => m[1]);
@@ -1533,6 +1596,12 @@ test("the data has no duplicates and every site has a known group", () => {
   /* the static fallbacks in the HTML and the manifest match the data */
   assert.match(htmlFile, new RegExp(`${N.sites} temporary email sites and ${N.bots} Telegram bots`));
   assert.match(readFileSync(resolve(root, "manifest.webmanifest"), "utf8"), new RegExp(`${N.sites} temp-mail sites`));
+  /* every static counter in the hero matches the data, so the first paint
+     (before app.js runs) never shows a stale total */
+  const chips = Object.fromEntries([...htmlFile.matchAll(/id="chip-([a-z]+)">([^<]+)</g)].map((m) => [m[1], m[2]]));
+  for (const k of ["all", "instant", "long", "alias", "api", "bots"]) assert.equal(chips[k], fa(N[k]), `static #chip-${k}`);
+  assert.equal(N.all, N.instant + N.long + N.alias + N.api + N.bots,
+    "the total must be the sum of the sections and the bots");
 });
 
 test("the latest additions carry a New badge and lead the Newest first sort", async () => {

@@ -1078,6 +1078,9 @@
   /* the live region only changes when the result set changes,
      so typing does not re-announce on every key */
   let lastAnnounce = "";
+  /* the count the results bar showed last: its number pops only when the
+     number of matches really changes (a language switch keeps it still) */
+  let lastCount = null;
   function renderResbar(n) {
     const parts = [t("res.count", n)];
     if (state.raw) {
@@ -1105,6 +1108,9 @@
     /* rebuilding the bar drops focus: remember which clear button had it */
     const resFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#resbar [data-clear]") ? document.activeElement.dataset.clear : null;
     $("#resbar").innerHTML = parts.join(" ");
+    const countEl = $("#resbar b");
+    if (countEl && lastCount !== null && lastCount !== n) countEl.classList.add("pop");
+    lastCount = n;
     if (resFocus) { const again = $(`#resbar [data-clear="${resFocus}"]`); if (again) again.focus({ preventScroll: true }); }
     const sig = n + "|" + state.raw + "|" + state.cat + "|" + state.feats.join(",") + "|" + state.sort + "|" + lang;
     if (sig !== lastAnnounce) {
@@ -1996,6 +2002,10 @@
 
     /* a shared link can carry the search, filter and sort: ?q=mail&cat=sites */
     applyUrlState();
+    /* a shared link with a search (?q=) opens on the results, the same way a
+       search typed at the top of the page brings them up, instead of leaving
+       the list below the hero; a filter-only link still opens at the top */
+    if (state.raw) keepResultsInView();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
