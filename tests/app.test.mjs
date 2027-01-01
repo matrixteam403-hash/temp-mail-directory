@@ -1592,3 +1592,15 @@ test("an empty search offers a prefilled GitHub suggestion link", async () => {
   assert.ok([...d.querySelectorAll(".ft-list a")].some((a) => a.href.startsWith("https://github.com/matrixteam403-hash/temp-mail-directory/issues/new")));
   dom.window.close();
 });
+
+test("POPULAR, PICKS and NEW only name entries that exist, without repeats", () => {
+  const block = (name) => appFile.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\n  \\];`))[1];
+  const known = new Set([...block("SITES").matchAll(/"([^"]+)"/g)].map((m) => m[1]).concat([...block("BOTS").matchAll(/"([^"]+)"/g)].map((m) => m[1])));
+  const popular = [...block("POPULAR").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const picks = [...block("PICKS").matchAll(/name: "([^"]+)"/g)].map((m) => m[1]);
+  const fresh = [...block("NEW").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  for (const [label, names] of [["POPULAR", popular], ["PICKS", picks], ["NEW", fresh]]) {
+    assert.equal(new Set(names).size, names.length, `${label} has a repeat`);
+    for (const n of names) assert.ok(known.has(n), `${label} names an unknown entry: ${n}`);
+  }
+});
