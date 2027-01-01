@@ -39,6 +39,7 @@
     "mailper.com", "minutemail.co", "forwardemail.net", "improvmx.com", "cloaked.com", "spamex.com", "e4ward.com",
     "trashmail.com", "forwardmx.io", "fastmail.com/features/masked-email",
     "mailpoof.com", "mail-temp.com", "anonymmail.net", "tempumail.com", "temporary-email.com", "nospam.today", "emailgenerator.org", "sute.jp", "bccto.cc",
+    "sharklasers.com", "temp-mail.gg", "tempmail.pw", "maildax.com", "emailtick.com",
     "mailhole.de", "m.kuku.lu", "mailtrap.io", "mailisk.com", "restmail.net", "startmail.com", "cloudflare.com/products/email-routing", "support.apple.com/en-us/105078"
   ];
 
@@ -145,6 +146,11 @@
     "mailinator.com": "api|api,domain",
     "moakt.com": "instant|",
     "maildrop.cc": "long|api,life",
+    "sharklasers.com": "instant|",
+    "temp-mail.gg": "instant|api",
+    "tempmail.pw": "instant|",
+    "maildax.com": "instant|",
+    "emailtick.com": "instant|",
     "10minutemail.net": "instant|",
     "tmailor.com": "long|api,life",
     "fakemailgenerator.com": "instant|",

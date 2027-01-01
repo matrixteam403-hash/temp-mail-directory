@@ -4,7 +4,7 @@
 
 # ✉️ TempMail Kit — Disposable Email Directory
 
-A fast, single-page, fully responsive directory of **164 temporary (disposable) email sites** and **18 Telegram bots**, arranged in five sections (95 instant inboxes, 33 long-lived / custom addresses, 24 alias / forwarding services, 12 API & testing services, 18 Telegram bots), with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
+A fast, single-page, fully responsive directory of **169 temporary (disposable) email sites** and **18 Telegram bots**, arranged in five sections (100 instant inboxes, 33 long-lived / custom addresses, 24 alias / forwarding services, 12 API & testing services, 18 Telegram bots), with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
 
 - Zero build step, zero framework, zero external CDN. It is plain HTML, CSS and JavaScript.
 - All counts come from the data arrays, so adding an entry updates every number.
@@ -55,7 +55,7 @@ A fast, single-page, fully responsive directory of **164 temporary (disposable) 
 |---|---|
 | `index.html` | Main page |
 | `styles.css` | All styles (design, responsive layout, LTR/RTL) |
-| `app.js` | Data (164 sites + 18 bots, with each site's group and features in `META`), translations, search, filters, sections, copy and random pick |
+| `app.js` | Data (169 sites + 18 bots, with each site's group and features in `META`), translations, search, filters, sections, copy and random pick |
 | `package.json`, `package-lock.json` | Dev-only test and check scripts — the live site does not need them |
 | `tests/app.test.mjs` | DOM tests for counts, search, filters, shared links and copy feedback (jsdom) |
 | `scripts/check.mjs` | Static build check: JS syntax, local assets, manifest icons and CSS braces |
@@ -183,7 +183,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## فارسی
 
-یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۱۶۴ سایت ایمیل موقت** و **۱۸ ربات تلگرامی** در پنج بخش (۹۵ صندوق فوری، ۳۳ آدرس ماندگار/نام دلخواه، ۲۴ سرویس مستعار/فوروارد، ۱۲ سرویس API و تست، ۱۸ ربات تلگرام)، با طراحی ذغالی تیره به سبک **Matrix Team**: فونت محلی وزیرمتن، هیرو گرادیانی با کارت‌های کج آیکون، باکس هشدار کهربایی، هدر چسبان با جستجو، چیپ دسته‌بندی و کارت‌های tile لوگو.
+یک صفحه‌ی تک‌فایلی، سریع و کاملاً ریسپانسیو شامل **۱۶۹ سایت ایمیل موقت** و **۱۸ ربات تلگرامی** در پنج بخش (۱۰۰ صندوق فوری، ۳۳ آدرس ماندگار/نام دلخواه، ۲۴ سرویس مستعار/فوروارد، ۱۲ سرویس API و تست، ۱۸ ربات تلگرام)، با طراحی ذغالی تیره به سبک **Matrix Team**: فونت محلی وزیرمتن، هیرو گرادیانی با کارت‌های کج آیکون، باکس هشدار کهربایی، هدر چسبان با جستجو، چیپ دسته‌بندی و کارت‌های tile لوگو.
 
 ## ✨ امکانات
 
@@ -224,7 +224,7 @@ MIT. See [`LICENSE`](LICENSE).
 |---|---|
 | `index.html` | صفحه‌ی اصلی |
 | `styles.css` | تمام استایل‌ها (طراحی + ریسپانسیو) |
-| `app.js` | داده‌ها (۱۶۴ سایت + ۱۸ ربات، با دسته و امکانات هر سایت در `META`)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/فیلتر/بخش‌ها/کپی/تصادفی |
+| `app.js` | داده‌ها (۱۶۹ سایت + ۱۸ ربات، با دسته و امکانات هر سایت در `META`)، ترجمه‌ی فارسی/انگلیسی و منطق جستجو/فیلتر/بخش‌ها/کپی/تصادفی |
 | `package.json` و `package-lock.json` | اسکریپت‌های تست و بررسی فقط برای توسعه — سایت زنده به آن‌ها نیاز ندارد |
 | `tests/app.test.mjs` | تست‌های DOM برای شمارنده‌ها، جستجو، فیلترها، لینک‌های اشتراکی و بازخورد کپی (با jsdom) |
 | `scripts/check.mjs` | بررسی ثابت بیلد: سینتکس JS، فایل‌های محلی، آیکون‌های مانیفست و آکولادهای CSS |
