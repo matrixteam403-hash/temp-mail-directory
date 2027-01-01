@@ -4,6 +4,8 @@
 
 # ✉️ TempMail Kit — Disposable Email Directory
 
+[![Live site](https://img.shields.io/badge/Live-site-0f766e?style=flat-square&logo=githubpages&logoColor=white)](https://matrixteam.cv/temp-mail-directory/) [![Telegram](https://img.shields.io/badge/Telegram-matrixteam403-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/matrixteam403) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+
 A fast, single-page, fully responsive directory of **169 temporary (disposable) email sites** and **18 Telegram bots**, arranged in five sections (100 instant inboxes, 33 long-lived / custom addresses, 24 alias / forwarding services, 12 API & testing services, 18 Telegram bots), with a charcoal dark design in the Matrix Team style: a locally hosted Vazirmatn font, a gradient hero with tilted icon cards, an amber security note and a FA / EN switch.
 
 - Zero build step, zero framework, zero external CDN. It is plain HTML, CSS and JavaScript.
