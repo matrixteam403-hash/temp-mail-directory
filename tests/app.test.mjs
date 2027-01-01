@@ -1673,3 +1673,10 @@ test("POPULAR, PICKS and NEW only name entries that exist, without repeats", () 
     for (const n of names) assert.ok(known.has(n), `${label} names an unknown entry: ${n}`);
   }
 });
+
+test("page ships a bilingual noscript fallback", () => {
+  const m = htmlFile.match(/<noscript>([\s\S]*?)<\/noscript>/);
+  assert.ok(m, "expected a noscript block");
+  assert.match(m[1], /جاوااسکریپت/);
+  assert.match(m[1], /JavaScript/);
+});
